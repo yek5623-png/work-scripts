@@ -5,8 +5,8 @@
  *            G4:M4  = 팀장 이름 (열마다 한 명)
  *            G5:M20 = 그 팀장 밑 상담사 이름 (위에서부터, 빈칸 나오면 멈춤)
  *
- * 실행하면 팀장마다 'xxx팀장' 탭을 새로 만들고
- * 셈플 B:E 를 B:E, G:J, L:O ... (한 칸씩 띄어서) 붙여넣은 뒤
+ * 실행하면 팀장마다 '팀장이름' 탭을 새로 만들고 (셈플 탭 복제 → 행 높이/열 너비 유지)
+ * B:E 세트를 G:J, L:O ... (한 칸씩 띄어서) 붙여넣은 뒤
  * 각 세트 2행 첫 칸(B2, G2, L2 ...)에 상담사 이름 입력
  * ※ 같은 이름 탭이 이미 있으면 지우고 새로 만듦
  */
@@ -14,8 +14,6 @@
 // ===== 설정 =====
 const SOURCE_SHEET = "셈플";
 const LIST_RANGE = "G4:M20";      // 4행 = 팀장, 5~20행 = 상담사
-const TEMPLATE_COLS = "B:E";      // 셈플에서 복사할 세트
-const TAB_SUFFIX = "팀장";        // 탭 이름 = 팀장이름 + "팀장"
 
 const SET_START_COL = 1;          // B (0부터 셈: A=0, B=1)
 const SET_WIDTH = 4;              // B:E = 4칸
@@ -27,22 +25,15 @@ function main(workbook: ExcelScript.Workbook) {
   const src = workbook.getWorksheet(SOURCE_SHEET);
   if (!src) throw new Error(`'${SOURCE_SHEET}' 탭을 찾을 수 없어요`);
 
-  // 템플릿 범위: 셈플 B:E 중 실제 사용된 마지막 행까지
-  const tplUsed = src.getRange(TEMPLATE_COLS).getUsedRange();
-  const tplRows = tplUsed ? tplUsed.getRowIndex() + tplUsed.getRowCount() : NAME_ROW + 1;
-  const tpl = src.getRangeByIndexes(0, SET_START_COL, tplRows, SET_WIDTH);
-
-  // 템플릿 열 너비 / 행 높이
+  // 템플릿 열 너비 (4번만 읽음)
   const widths: number[] = [];
   for (let k = 0; k < SET_WIDTH; k++) {
-    widths.push(src.getRangeByIndexes(0, SET_START_COL + k, 1, 1).getFormat().getColumnWidth());
-  }
-  const heights: number[] = [];
-  for (let r = 0; r < tplRows; r++) {
-    heights.push(src.getRangeByIndexes(r, 0, 1, 1).getFormat().getRowHeight());
+    widths.push(src.getRange(colRange(SET_START_COL + k, 1)).getFormat().getColumnWidth());
   }
 
   const data = src.getRange(LIST_RANGE).getTexts();
+  const tplCols = colRange(SET_START_COL, SET_WIDTH);                // "B:E"
+  const afterTpl = `${colLetter(SET_START_COL + SET_WIDTH)}:XFD`;    // "F:XFD"
   const log: string[] = [];
 
   for (let c = 0; c < data[0].length; c++) {
@@ -58,31 +49,48 @@ function main(workbook: ExcelScript.Workbook) {
     }
     if (agents.length === 0) { log.push(`⚠️ ${leader}: 상담사 없음`); continue; }
 
-    // 탭 이름 (이미 '팀장'으로 끝나면 그대로)
-    const tabName = leader.endsWith(TAB_SUFFIX) ? leader : leader + TAB_SUFFIX;
+    // 같은 이름 탭 있으면 지우고, 셈플 복제해서 새로 만들기
+    workbook.getWorksheet(leader)?.delete();
+    const sh = src.copy(ExcelScript.WorksheetPositionType.end);
+    sh.setName(leader);
 
-    // 있으면 지우고 새로 만들기
-    workbook.getWorksheet(tabName)?.delete();
-    const sh = workbook.addWorksheet(tabName);
+    // 템플릿(B:E) 오른쪽은 전부 비우기 (G:M 명단 등 제거)
+    sh.getRange(afterTpl).clear(ExcelScript.ClearApplyTo.all);
 
-    // 행 높이
-    for (let r = 0; r < tplRows; r++) {
-      sh.getRangeByIndexes(r, 0, 1, 1).getFormat().setRowHeight(heights[r]);
+    // 세트 붙여넣기 (열 통째로 복사 → 빠름)
+    const tpl = sh.getRange(tplCols);
+    for (let i = 1; i < agents.length; i++) {
+      const col = SET_START_COL + (SET_WIDTH + GAP) * i;   // G, L, Q ...
+      sh.getRange(colRange(col, SET_WIDTH)).copyFrom(tpl, ExcelScript.RangeCopyType.all, false, false);
+      for (let k = 0; k < SET_WIDTH; k++) {
+        sh.getRange(colRange(col + k, 1)).getFormat().setColumnWidth(widths[k]);
+      }
     }
 
-    // 세트 붙여넣기 + 상담사 이름
+    // 각 세트 2행 첫 칸에 상담사 이름
     agents.forEach((name, i) => {
-      const col = SET_START_COL + (SET_WIDTH + GAP) * i;   // B, G, L, Q ...
-      sh.getRangeByIndexes(0, col, tplRows, SET_WIDTH)
-        .copyFrom(tpl, ExcelScript.RangeCopyType.all, false, false);
-      for (let k = 0; k < SET_WIDTH; k++) {
-        sh.getRangeByIndexes(0, col + k, 1, 1).getFormat().setColumnWidth(widths[k]);
-      }
-      sh.getRangeByIndexes(NAME_ROW, col, 1, 1).setValue(name);
+      sh.getRangeByIndexes(NAME_ROW, SET_START_COL + (SET_WIDTH + GAP) * i, 1, 1).setValue(name);
     });
 
-    log.push(`✅ ${tabName}: ${agents.length}명`);
+    log.push(`✅ ${leader}: ${agents.length}명`);
   }
 
   console.log(log.join("\n") || "처리할 팀장이 없어요");
+}
+
+// 0부터 센 열 번호 → 열 문자 (0 → A, 1 → B ...)
+function colLetter(idx: number): string {
+  let s = "";
+  let n = idx + 1;
+  while (n > 0) {
+    const m = (n - 1) % 26;
+    s = String.fromCharCode(65 + m) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
+
+// 열 통째 범위 문자열 (예: colRange(1, 4) → "B:E")
+function colRange(start: number, width: number): string {
+  return `${colLetter(start)}:${colLetter(start + width - 1)}`;
 }
