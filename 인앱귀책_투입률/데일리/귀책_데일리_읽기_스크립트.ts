@@ -1,6 +1,7 @@
 // [귀책] 데일리 읽기 스크립트 (인앱귀책 투입률)
 // 데일리 원본을 수정하지 않고 읽기만 합니다.
 // 반환된 result를 Power Automate에서 데일리.json에 저장합니다.
+// 20261130: 이름이 "-" 인 줄은 명단에서 뺍니다.
 // 20261130: 향후 날짜 명단에 팀장(I열)·사번(C열)도 담습니다 — 날짜별 보기·다음 달 팀 구성 미리보기용.
 // 20261121: 속도 개선 — 시트마다 큰 범위 2번만 읽습니다 (예전엔 시트마다 7~15번).
 //  - 모드 "" (기본): 이번 달 파일에서 오늘 데일리 + 내일 시트 전체 + 향후 9일 예상을 읽습니다.
@@ -177,7 +178,8 @@ function readForecast(workbook: ExcelScript.Workbook, today: string): { forecast
     const eg = get("E6:G180"), ik = get("I6:K180"), cc = get("C6:C180");
     const staff: Cell[][] = [];
     for (let i = 0; i < eg.length; i++) {
-      if (String(eg[i][0] ?? "").trim() === "") continue;
+      const nm = String(eg[i][0] ?? "").trim();
+      if (nm === "" || nm === "-") continue; // 이름 칸이 "-" 인 줄은 나눠진 시프트 줄이라 사람이 아닙니다.
       // 0 이름, 1 시프트, 2 근무시간, 3 팀장(I열), 4 사번(C열) — 0~2번은 예전과 같습니다.
       staff.push([eg[i][0], eg[i][2], ik[i][1], String(ik[i][0] ?? "").trim(), String(cc[i][0] ?? "").trim()]);
     }
