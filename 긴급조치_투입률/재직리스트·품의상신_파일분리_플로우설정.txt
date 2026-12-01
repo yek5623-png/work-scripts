@@ -1,21 +1,21 @@
-재직 리스트 · 품의상신을 공유 항목(6만자)에서 분리해 별도 JSON 파일로 저장·공유하기
+재직 리스트 · 품의상신을 공유 항목(6만자)에서 분리하기 (html만 20261201.9 이상)
 
-화면(html만 20261201.8 이상)이 하는 일
-- 재직 리스트 저장  → 공유 저장 폴더\재직리스트\재직리스트.json
-- 품의상신 체크·제외·가져오기 → 공유 저장 폴더\품의상신\품의상신.json
-- 두 파일은 공유 항목(입력 폴더 JSON)에 더 이상 들어가지 않습니다.
-- 플로우가 이 두 파일을 읽어 HTML에 sharedRoster / sharedAppr 로 넣으면, 폴더를 연결하지 않은 팀장님도 화면만 열면 봅니다.
+화면이 하는 일
+- 재직 리스트 저장 → 공유 저장 폴더\재직리스트\ 에 새 JSON 파일 (저장할 때마다 새 이름, 입력 폴더와 같은 방식)
+- 품의상신 체크·제외·가져오기 → 공유 저장 폴더\품의상신\ 에 새 JSON 파일
+- 두 데이터는 공유 항목(입력 폴더)에 더 이상 들어가지 않습니다.
+- HTML 안에서는 sharedRoster / sharedAppr 항목으로 읽습니다 (Payload 열 안의 JSON).
 
-플로우에서 할 일 (기존 플로우에 단계만 추가)
-1. 두 파일을 먼저 한 번 만들어 둡니다 (내용은 {} 한 줄). 위 두 경로에 같은 이름으로.
-   - 화면에서 재직 리스트를 한 번 저장하고 품의상신을 한 번 체크하면 자동으로 만들어지기도 합니다.
-2. Get_shared 옆에 SharePoint [경로로 파일 콘텐츠 가져오기] 작업 2개 추가
-   - Get_roster : 파일 경로 /…/긴조웹/재직리스트/재직리스트.json
-   - Get_appr   : 파일 경로 /…/긴조웹/품의상신/품의상신.json
-3. 작성(Compose) 식을 아래로 교체 (fx에서 적용)
+플로우 설정 (기존 입력 폴더 플로우와 똑같이 두 벌 더)
+A. SharePoint 목록 GinjoShared에 항목 2개 추가: 제목 '재직리스트'(ID 확인), 제목 '품의상신'(ID 확인). Payload는 비워 둠.
+B. 플로우 A2: 트리거 [폴더에 파일이 만들어질 때] = 재직리스트 폴더 → [파일 콘텐츠 가져오기] → [항목 업데이트] (목록 GinjoShared, ID = 재직리스트 항목, Payload = 파일 콘텐츠)
+C. 플로우 A3: 트리거 = 품의상신 폴더 → 파일 콘텐츠 → 항목 업데이트 (ID = 품의상신 항목, Payload = 파일 콘텐츠)
+   (기존 입력 폴더 플로우를 복사해 폴더와 ID만 바꾸면 됩니다.)
+D. 화면 만드는 플로우(3번): Get_shared 옆에 [항목 가져오기] 2개 추가
+   - Get_roster : GinjoShared, ID = 재직리스트 항목
+   - Get_appr   : GinjoShared, ID = 품의상신 항목
+E. 작성 식의 base64(...) 부분을 아래로 교체 (바깥 replace(…템플릿…)는 그대로)
 
-base64(string(setProperty(setProperty(setProperty(json(string(outputs('SharePoint_라이브러리에서_스크립트_실행')?['body/result'])), 'sharedInput', body('Get_shared')), 'sharedRoster', string(body('Get_roster'))), 'sharedAppr', string(body('Get_appr')))))
+base64(string(setProperty(setProperty(setProperty(json(string(outputs('SharePoint_라이브러리에서_스크립트_실행')?['body/result'])), 'sharedInput', body('Get_shared')), 'sharedRoster', body('Get_roster')), 'sharedAppr', body('Get_appr'))))
 
-   (바깥 replace(…템플릿…) 부분은 기존 식 그대로 두고, 안쪽 base64(...) 부분만 위처럼 바뀝니다.)
-
-인앱귀책 쪽은 이 파일 분리를 쓰지 않습니다(재직 리스트·품의상신은 긴조 전용).
+인앱귀책 쪽은 재직 리스트·품의상신이 없으므로 해당 없음.
