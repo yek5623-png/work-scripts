@@ -1,0 +1,21 @@
+재직 리스트 · 품의상신을 공유 항목(6만자)에서 분리해 별도 JSON 파일로 저장·공유하기
+
+화면(html만 20261201.8 이상)이 하는 일
+- 재직 리스트 저장  → 공유 저장 폴더\재직리스트\재직리스트.json
+- 품의상신 체크·제외·가져오기 → 공유 저장 폴더\품의상신\품의상신.json
+- 두 파일은 공유 항목(입력 폴더 JSON)에 더 이상 들어가지 않습니다.
+- 플로우가 이 두 파일을 읽어 HTML에 sharedRoster / sharedAppr 로 넣으면, 폴더를 연결하지 않은 팀장님도 화면만 열면 봅니다.
+
+플로우에서 할 일 (기존 플로우에 단계만 추가)
+1. 두 파일을 먼저 한 번 만들어 둡니다 (내용은 {} 한 줄). 위 두 경로에 같은 이름으로.
+   - 화면에서 재직 리스트를 한 번 저장하고 품의상신을 한 번 체크하면 자동으로 만들어지기도 합니다.
+2. Get_shared 옆에 SharePoint [경로로 파일 콘텐츠 가져오기] 작업 2개 추가
+   - Get_roster : 파일 경로 /…/긴조웹/재직리스트/재직리스트.json
+   - Get_appr   : 파일 경로 /…/긴조웹/품의상신/품의상신.json
+3. 작성(Compose) 식을 아래로 교체 (fx에서 적용)
+
+base64(string(setProperty(setProperty(setProperty(json(string(outputs('SharePoint_라이브러리에서_스크립트_실행')?['body/result'])), 'sharedInput', body('Get_shared')), 'sharedRoster', string(body('Get_roster'))), 'sharedAppr', string(body('Get_appr')))))
+
+   (바깥 replace(…템플릿…) 부분은 기존 식 그대로 두고, 안쪽 base64(...) 부분만 위처럼 바뀝니다.)
+
+인앱귀책 쪽은 이 파일 분리를 쓰지 않습니다(재직 리스트·품의상신은 긴조 전용).
