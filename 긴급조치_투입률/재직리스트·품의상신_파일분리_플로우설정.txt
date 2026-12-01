@@ -18,4 +18,8 @@ E. 작성 식의 base64(...) 부분을 아래로 교체 (바깥 replace(…템�
 
 base64(string(setProperty(setProperty(setProperty(json(string(outputs('SharePoint_라이브러리에서_스크립트_실행')?['body/result'])), 'sharedInput', body('Get_shared')), 'sharedRoster', body('Get_roster')), 'sharedAppr', body('Get_appr'))))
 
-인앱귀책 쪽은 재직 리스트·품의상신이 없으므로 해당 없음.
+인앱귀책 (html만 20261201.16 이상)
+- 인앱 화면과 귀책 화면이 각각 자기 공유 저장 폴더(인앱웹 / 귀책웹)에 '재직리스트', '품의상신' 폴더를 만듭니다.
+- 인앱용·귀책용 각각 위 B~E와 똑같이 설정합니다 (목록 항목, 폴더별 플로우 2개씩, 화면 만드는 플로우에 Get_roster / Get_appr 추가, 작성 식에 sharedRoster / sharedAppr 추가).
+- 저장 항목: 계정(C사번) · TCK사번 · K사번 · 이름 · Shift · 담당 관리자 · 입사일 · 채널 배치일 · 연락처 (재직 리스트)
+  C사번이 없는 줄(반차1·반차2 집계 줄)과 근무시간·근속·주차·일자 열은 저장하지 않습니다.
