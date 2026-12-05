@@ -1164,7 +1164,7 @@ html.dark .macro-cat-in,html.dark .macro-bulkcat input{border-color:#394652}html
 html.dark .dev-k.error{background:#3a1c19;color:#f4bdb7}html.dark .dev-k.share{background:#3a2d17;color:#ecd2a3}
 </style><script>try{if(localStorage.getItem("ginjo-theme")==="dark")document.documentElement.classList.add("dark");}catch(e){}</script></head><body>
 <div class="app"><aside class="slim-side"><div class="slim-title"><b>긴급조치</b>운영 메뉴</div><nav id="nav" aria-label="화면 선택"><button class="active" data-view="people">현황</button><button data-view="issues">문제 예상<br>인원<span class="nav-count" id="issues-count"></span></button><button data-view="ot">OT 현황</button><button data-view="ext">외부 팀즈</button><button data-view="handover">인수인계</button><button data-view="forecast">10일 예상</button></nav><div class="nav-group" id="nav-search"><button type="button" class="nav-group-head" id="nav-search-head"><span>각종 검색</span><i>▸</i></button><div class="nav-group-body"><div class="nav-fly-title">각종 검색</div><button data-view="macro">매크로 검색</button><button data-view="guide">가이드모음</button><button data-view="sheets">시트모음</button></div></div><div class="nav-group" id="nav-emp"><button type="button" class="nav-group-head" id="nav-emp-head"><span>재직 관련</span><i>▸</i></button><div class="nav-group-body"><div class="nav-fly-title">재직 관련</div><button data-view="roster">재직 리스트</button><button data-view="leave">장기 휴무 인원</button><button data-view="newbie">IN / OUT</button><button data-view="tsnap">월별 팀 구성</button><button data-view="approve">품의상신</button><button data-view="otsign">단축인원 OT 서명</button><button data-view="elist">교육 리스트</button></div></div><div class="nav-group" id="nav-close"><button type="button" class="nav-group-head" id="nav-close-head"><span>마감업무</span><i>▸</i></button><div class="nav-group-body"><div class="nav-fly-title">마감업무</div><button data-view="rt">실시간 배정</button><button data-view="edu">교육 인원</button></div></div><div class="nav-edit-box"><nav id="nav2" class="nav-sub" aria-label="관리 메뉴"><button data-view="daily">데일리 수정</button><button data-view="settings">연결·저장</button><button type="button" class="nav-action" id="nav-last-daily" title="이 PC에 보관된 마지막 정상 데일리로 화면을 다시 엽니다">↺ 마지막 데일리</button><button data-view="dev">개발 테스트 로그</button></nav><button type="button" id="nav-edit">메뉴 순서</button><button type="button" id="nav-reset" class="hidden">기본으로</button></div></aside>
-<main><header><div><h1>현재 투입 현황</h1><p class="sub" id="asof">운영일과 상태 기준 시각을 확인하세요.</p></div><div class="head-tools"><span class="conn-chip hidden" id="shared-src" title="지금 화면 원문이 공유 저장 원문인지, 내 화면에서만 바꾼 원문인지 표시합니다"></span><button type="button" class="conn-chip" id="share-conn" title="공유 저장(③ 자동 저장 폴더) 연결 상태">공유 저장 확인 중</button><span class="stale-badge hidden" id="stale-badge"></span><select id="actor-sel" class="report-btn actor-sel" title="지금 쓰는 팀장을 고르면 변경 이력에 그 이름으로 남습니다"></select><button type="button" class="report-btn" id="actor-fix" title="작업자 이름을 확정합니다. 확정하면 비밀번호 없이는 바꿀 수 없습니다.">확정</button><button type="button" class="report-btn theme-btn" id="theme-btn" title="다크 모드 켜기/끄기 (이 PC에만 저장)">🌙 다크</button><span class="zoom-box" title="글자 크기 (이 PC에만 저장)"><button type="button" class="report-btn zoom-btn" id="zoom-out">가－</button><span id="zoom-val">100%</span><button type="button" class="report-btn zoom-btn" id="zoom-in">가＋</button></span><button type="button" class="report-btn" id="report-btn" title="한 줄 보고 만들기">📋 보고</button></div></header><div id="nt-bar"></div>
+<main><header><div><h1>현재 투입 현황</h1><p class="sub" id="asof">운영일과 상태 기준 시각을 확인하세요.</p><details class="sub" style="margin-top:.35rem"><summary>자료별 기준 시각</summary><ul id="source-freshness" style="margin:.35rem 0 .25rem;padding-left:1.2rem"></ul></details></div><div class="head-tools"><span class="conn-chip hidden" id="shared-src" title="지금 화면 원문이 공유 저장 원문인지, 내 화면에서만 바꾼 원문인지 표시합니다"></span><button type="button" class="conn-chip" id="share-conn" title="공유 저장(③ 자동 저장 폴더) 연결 상태">공유 저장 확인 중</button><span class="stale-badge hidden" id="stale-badge"></span><select id="actor-sel" class="report-btn actor-sel" title="지금 쓰는 팀장을 고르면 변경 이력에 그 이름으로 남습니다"></select><button type="button" class="report-btn" id="actor-fix" title="작업자 이름을 확정합니다. 확정하면 비밀번호 없이는 바꿀 수 없습니다.">확정</button><button type="button" class="report-btn theme-btn" id="theme-btn" title="다크 모드 켜기/끄기 (이 PC에만 저장)">🌙 다크</button><span class="zoom-box" title="글자 크기 (이 PC에만 저장)"><button type="button" class="report-btn zoom-btn" id="zoom-out">가－</button><span id="zoom-val">100%</span><button type="button" class="report-btn zoom-btn" id="zoom-in">가＋</button></span><button type="button" class="report-btn" id="report-btn" title="한 줄 보고 만들기">📋 보고</button></div></header><div id="nt-bar"></div>
 
 
 <div class="slot-alert hidden" id="slot-alert" role="alert"><b>🔔</b><span>새 상태 원문을 붙여넣어 주세요</span><button type="button" class="primary" id="slot-alert-go">원문 칸으로</button><button type="button" class="quiet" id="slot-alert-close">닫기</button></div>
@@ -3914,7 +3914,7 @@ function normalize(input){
  let newbie=null;if(input.newbie&&typeof input.newbie==='object'&&Array.isArray(input.newbie.rows)){newbie={lat:Number(input.newbie.lat)||0,links:(Array.isArray(input.newbie.links)?input.newbie.links:[]).slice(0,12).map(x=>/^https?:\/\//i.test(String(x))?String(x).slice(0,500):''),rows:input.newbie.rows.slice(0,120).filter(r=>Array.isArray(r)&&r[0]).map(r=>[String(r[0]).slice(0,20),String(r[1]??'').slice(0,10),String(r[2]??'').slice(0,30),String(r[3]??'').slice(0,20),String(r[4]??'').slice(0,30),String(r[5]??'').slice(0,40),String(r[6]??'').slice(0,40),String(r[7]??'').slice(0,13).padEnd(13,'-').replace(/[^OX-]/g,'-'),String(r[8]??'').slice(0,300),Number(r[9])||0,r[10]?1:0])};}
  let leave=null;if(input.leave&&typeof input.leave==='object'&&Array.isArray(input.leave.rows)){leave={at:Number(input.leave.at)||0,rows:input.leave.rows.slice(0,100).filter(r=>Array.isArray(r)&&r[0]&&/^\d{4}-\d{2}-\d{2}$/.test(String(r[1]))&&(r[3]==='j'?/^(\d{4}-\d{2}-\d{2})?$/.test(String(r[2]??'')):/^\d{4}-\d{2}-\d{2}$/.test(String(r[2])))).map(r=>[String(r[0]).slice(0,30),String(r[1]),String(r[2]??''),r[3]==='j'?'j':'m',String(r[4]??'').slice(0,60)])};}
  let roster=null;if(input.roster&&typeof input.roster==='object'&&Array.isArray(input.roster.rows)){roster={at:Number(input.roster.at)||0,rows:input.roster.rows.slice(0,300).filter(r=>Array.isArray(r)).map(r=>[0,1,2,3,4,5].map(i=>String(r[i]??'').slice(0,30)).concat([String(r[6]??'').slice(0,20)]))};}
- let devLog=null;if(input.devLog&&typeof input.devLog==='object'&&Array.isArray(input.devLog.rows)){devLog={clr:Number(input.devLog.clr)||0,rows:input.devLog.rows.slice(0,80).filter(r=>Array.isArray(r)&&r[0]).map(r=>[String(r[0]).slice(0,24),Number(r[1])||0,String(r[2]??'').slice(0,12),r[3]==='share'?'share':'error',String(r[4]??'').slice(0,12),String(r[5]??'').slice(0,40),String(r[6]??'').slice(0,160)])};}
+ let devLog=null;if(input.devLog&&typeof input.devLog==='object'&&Array.isArray(input.devLog.rows)){devLog={clr:Number(input.devLog.clr)||0,rows:input.devLog.rows.slice(0,80).filter(r=>Array.isArray(r)&&r[0]).map(r=>[String(r[0]).slice(0,24),Number(r[1])||0,String(r[2]??'').slice(0,12),(['share','warning','normal'].includes(r[3])?r[3]:'error'),String(r[4]??'').slice(0,12),String(r[5]??'').slice(0,40),String(r[6]??'').slice(0,160)])};}
  let rtRules=null;if(input.rtRules&&typeof input.rtRules==='object'&&Array.isArray(input.rtRules.rows)){rtRules={at:Number(input.rtRules.at)||0,rows:input.rtRules.rows.slice(0,40).map(r=>(Array.isArray(r)?r:[]).slice(0,6).map(x=>String(x??'').slice(0,60))),preg:(Array.isArray(input.rtRules.preg)?input.rtRules.preg:[]).slice(0,20).map(x=>String(x).slice(0,20)),list:(Array.isArray(input.rtRules.list)?input.rtRules.list:[]).slice(0,40).map(r=>(Array.isArray(r)?r:[]).slice(0,3).map(x=>String(x??'').slice(0,10)))};}
  let stamps=null;if(input.stamps&&typeof input.stamps==='object'){const m=(o,lim)=>{const out={};for(const [k,v]of Object.entries(o||{}).slice(0,lim)){if(typeof k==='string'&&k.length<=140&&Array.isArray(v)&&Number.isFinite(Number(v[0])))out[k]=[Number(v[0]),v[1]?1:0];}return out;};const at={};for(const f of ['raw','training','exceptions','eduReport']){const n=Number(input.stamps.at?.[f]);if(Number.isFinite(n))at[f]=n;}stamps={ex:m(input.stamps.ex,200),tr:m(input.stamps.tr,200),aj:m(input.stamps.aj,200),at};}
  const savedBy=typeof input.savedBy==='string'?input.savedBy.trim().slice(0,40):'',savedAt=Number.isFinite(Number(input.savedAt))?Number(input.savedAt):0;
@@ -4016,7 +4016,7 @@ function csvCell(value){if(typeof value==='number')return String(value);let text
 function download(name,text,type='application/json'){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function capture(result,isDemo){
  if(result.type!=='ginjo-result'||result.version!==1||!result.current||!Number.isFinite(result.current.rate)||!['people','missing','off','diagnostics','candidates'].every(name=>Array.isArray(result[name])))throw Error('상태출력 결과 JSON의 필수 값이 없습니다. 최신 내보내기 스크립트를 사용하세요.');
- state.result=result;state.demo=isDemo||Boolean(result.sample);state.lastRead=new Date().toISOString();clearError();
+ state.result=result;FRESHNESS.statusMode=state.statusFromShared?'shared':'local';state.demo=isDemo||Boolean(result.sample);state.lastRead=new Date().toISOString();clearError();
  if(!state.dirty&&result.settings){setFields(result.settings.exclusions);$('training').value=(result.settings.training??[]).join('\n');$('exceptions').value=(result.settings.exceptions??[]).join('\n');}
  const id=result.date+'/'+result.hour;state.journal.set(id,{date:result.date,hour:result.hour,rate:result.current.rate,minutes:result.current.minutes,missing:result.missing.length,action:E.actionText(result.current)});render();
 }
@@ -4064,6 +4064,7 @@ function updateBadge(){
  const banner=$('mode-banner');banner.classList.toggle('real',!state.demo);banner.firstElementChild.innerHTML=state.demo?'<strong>샘플 데이터입니다.</strong> 실제 회사 자료가 아닙니다. 연결 · 사용 방법에서 업무 파일을 연결하세요.':MODE==='web'?'<strong>웹 계산형</strong> · 데일리만 엑셀에서 읽고, 상태 원문과 분 계산은 이 브라우저에서 처리합니다.':'<strong>엑셀 연결형</strong> · 접수한 입력은 회사 엑셀에서 계산합니다. 결과 파일이 갱신되어야 화면에 반영됩니다.';
 }
 function render(){
+ renderSourceFreshness();
  const result=state.result,current=result?.current,next=result?.next;
   const boundaryHint=ginjoCurrentStatusHint(current);$('current-minute-hint').innerHTML=boundaryHint;$('current-minute-hint').classList.toggle('hidden',!boundaryHint);
  $('current-rate').innerHTML=(current?percentage(current.rate):'—')+'<small>%</small>';
@@ -4191,7 +4192,7 @@ function restoreShared(data){
  $('shared-panel').classList.remove('hidden');
  setSharedLink(APP_CONFIG.sharedFormURL??'');
  if(!Object.hasOwn(data,'sharedInput'))throw Error('공유 항목이 HTML에 포함되지 않았습니다. 새 작성 식에 항목 가져오기 출력이 포함되어 있는지 확인하세요.');
- const saved=S.readSharedRow(data.sharedInput);if(saved.formURL)setSharedLink(saved.formURL);
+ const saved=S.readSharedRow(data.sharedInput);FRESHNESS.shared=freshnessRecord(saved.input,saved.modified);renderSourceFreshness();if(saved.formURL)setSharedLink(saved.formURL);
  if(!saved.input){sharedStatus('아직 공유 저장된 입력이 없습니다. 원문을 입력·계산한 뒤 저장할 내용을 복사해 공유 저장창에 저장하세요.');return;}
  const input=saved.input;state.statusFromShared=true;
  if(E.businessClock(input.calculationAt).date!==input.date)throw Error('공유 입력의 운영일과 상태 기준 시각이 일치하지 않습니다.');
@@ -4309,6 +4310,36 @@ function loadEmbedded(){
 }
 /* ===== 자동 갱신: 새로고침 없이 최신 내장 데일리 반영 ===== */
 var AUTO={savedAt:0,shareDir:null,lastInput:0,ms:90000,last:'',lastShared:'null',unsaved:false,pendingData:null,running:false,fails:0,everOk:false,timer:null,checkedAt:0,mode:''};
+var FRESHNESS={shared:null,roster:null,approval:null,poll:'',statusMode:''};
+// Published payload timestamps do not prove that the upstream service is live.
+function freshnessTime(v){
+ if(typeof v==='number')return Number.isFinite(v)&&v>0?v:null;
+ if(typeof v!=='string'||!/^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$/.test(v))return null;
+ const ts=Date.parse(v);return Number.isFinite(ts)?ts:null;
+}
+function freshnessRecord(data,modified){
+ if(!data)return null;
+ return {source:freshnessTime(data.savedAt??data.at),published:freshnessTime(modified)};
+}
+function freshnessRows(state,marks,now){
+ const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+ const show=n=>n===null?'시각 없음':fmt.format(n);
+ const side=r=>!r?'이 화면에 공개된 자료 없음':(r.published!==null?'공유 항목 반영 '+show(r.published):'게시 시각 없음')+(r.source!==null?' · 저장 기준 '+show(r.source):'');
+ const cap=freshnessTime(state.daily?.capturedAt),at=freshnessTime(state.result?.at);
+ return [
+  ['데일리',state.demo?'샘플':!state.daily?'자료 없음':show(cap)+(cap!==null&&now-cap>600000?' · 생성 10분 초과':'')],
+  ['상태 원문',state.demo?'샘플':at===null?'계산된 기준 시각 없음':show(at)+(marks.statusMode==='shared'?' · 공유 원문 기준':' · 이 화면 계산 기준')],
+  ['공유 입력',side(marks.shared)],['재직 리스트',side(marks.roster)],['품의상신',side(marks.approval)],
+  ...(marks.poll?[['자동 확인',marks.poll+' · 기존에 읽은 자료 기준']]:[])
+ ];
+}
+function renderSourceFreshness(){
+ const box=$('source-freshness');if(!box||!FRESHNESS)return;
+ box.replaceChildren(...freshnessRows(state,FRESHNESS,Date.now()).map(([name,value])=>{
+  const row=document.createElement('li');row.textContent=name+' · '+value;return row;
+ }));
+}
+function freshnessPoll(value){FRESHNESS.poll=value;renderSourceFreshness();}
 function autoSharedJson(data){try{return JSON.stringify(data&&data.sharedInput!==undefined?data.sharedInput:null);}catch{return 'null';}}
 function autoClockText(ms){const d=new Date(ms+9*3600000),p=n=>String(n).padStart(2,'0');return p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds());}
 function autoChip(text,warn){const chip=$('auto-chip');if(!chip)return;chip.textContent=text;chip.className='badge'+(warn?' stale':'');}
@@ -4374,7 +4405,7 @@ function autoApply(encoded){
  /* 서버(또는 중간 캐시)가 지금 화면보다 오래된 데일리를 돌려주면 덮어쓰지 않습니다. 잘 뜬 뒤에 오래된 데일리로 되돌아가는 PC 방지 */
  try{const cur=state.daily,cm=cur&&Date.parse(cur.capturedAt||''),nm=Date.parse(data.capturedAt||'');
   if(cur&&!state.demo&&(String(data.date||'')<String(cur.date||'')||(data.date===cur.date&&Number.isFinite(cm)&&Number.isFinite(nm)&&nm<cm-60000))){
-   AUTO.last=encoded;AUTO.staleNow=true;AUTO.staleServed=(AUTO.staleServed||0)+1;
+   AUTO.last=encoded;AUTO.staleNow=true;AUTO.staleServed=(AUTO.staleServed||0)+1;freshnessPoll('오래된 데일리 응답 제외');
    try{devLogAdd('daily','서버가 더 오래된 데일리를 돌려줘 무시함 · 받은 '+(data.date||'')+' '+(data.capturedAt||'')+' / 현재 '+(cur.date||'')+' '+(cur.capturedAt||''));}catch{}
    autoChip('서버가 오래된 데일리('+String(data.capturedAt||data.date||'').slice(5,16).replace('T',' ')+')를 돌려줘 무시하고 현재 화면을 유지합니다',true);
    return false;}}catch{}
@@ -4398,9 +4429,10 @@ async function autoCheck(manual=false){
  AUTO.running=true;
  try{
   let encoded;
-  try{encoded=await autoFetch();AUTO.fails=0;AUTO.everOk=true;AUTO.checkedAt=Date.now();}
+  try{encoded=await autoFetch();AUTO.fails=0;AUTO.everOk=true;AUTO.checkedAt=Date.now();freshnessPoll('');}
   catch(error){
    AUTO.fails++;
+   freshnessPoll('새로 읽지 못함');
    const sandbox=error.name!=='TypeError'?'자동 갱신 실패('+(error.message||error.name)+')':AUTO.everOk?'네트워크 확인 실패 · 1분 뒤 다시 시도합니다.':'이 열기 방식에서는 자동 갱신이 막혀 있습니다. 파일을 다시 여세요.';
    autoChip(sandbox+' · 마지막 성공 '+(AUTO.checkedAt?autoClockText(AUTO.checkedAt):'없음'),true);
    if(manual)toast(sandbox);
@@ -4409,15 +4441,18 @@ async function autoCheck(manual=false){
   if(encoded!==AUTO.last){
    if(autoBusy()){
     if(manual)toast('수정 중이거나 창이 열려 있어 갱신을 보류했습니다. 계산 반영 또는 창 닫기 후 다시 시도하세요.');
-    autoChip('새 데이터 있음 · 수정 중이라 보류',true);return;
+    freshnessPoll('수정 중으로 새 자료 보류');autoChip('새 데이터 있음 · 수정 중이라 보류',true);return;
    }
    let pending;
    AUTO.staleNow=false;
-   try{pending=autoApply(encoded);}catch(error){fail(error);autoChip('자동 갱신 반영 오류 · 오류 상세 확인',true);return;}
+   try{pending=autoApply(encoded);}catch(error){fail(error);freshnessPoll('새 자료 반영 실패');autoChip('자동 갱신 반영 오류 · 오류 상세 확인',true);return;}
    if(AUTO.staleNow){if(manual)toast('서버가 오래된 데일리를 돌려줘 반영하지 않았습니다.');return;}
+   if(pending)freshnessPoll('공유 입력 반영 대기');
    autoChip(pending?'자동 갱신 '+autoClockText(Date.now())+' · 다른 팀장님의 새 공유 입력 있음':'자동 갱신 '+autoClockText(Date.now())+' · 새 데이터 반영',Boolean(pending));
    if(manual)toast('최신 데일리를 반영했습니다.');
   }else{
+   if(AUTO.staleNow)freshnessPoll('오래된 데일리 응답 제외');
+   else if(AUTO.pendingData)freshnessPoll('공유 입력 반영 대기');
    autoChip(AUTO.pendingData?'자동 갱신 · 다른 팀장님의 새 공유 입력 있음':'자동 갱신 · 확인 '+autoClockText(AUTO.checkedAt)+' · 변경 없음',Boolean(AUTO.pendingData));
    if(manual)toast('이미 최신입니다.');
   }
@@ -4855,7 +4890,7 @@ function resetDayInputs(message){
  $('raw').value='';state.rawSample=false;setFields([]);$('training').value='';$('exceptions').value='';$('use-now').checked=true;fillTime();
  state.result=null;state.dirty=false;state.statusFromShared=false;AUTO.unsaved=false;AUTO.savedAt=0;state.inputDay=bizDate();
  try{sessionStorage.removeItem('ginjo-ui');}catch{}
- render();if(APP_CONFIG.sharedEnabled)sharedStatus(message);toast(message);
+ render();try{devLogAdd('normal',message);}catch{}if(APP_CONFIG.sharedEnabled)sharedStatus(message);toast(message);
 }
 function checkDayRollover(){try{const bd=bizDate();if(state.inputDay&&state.inputDay!==bd&&state.rolledFor!==bd){state.rolledFor=bd;/* 같은 운영일에는 한 번만 초기화(데일리가 오래돼 날짜가 어긋나 있어도 입력을 계속 지우지 않음) */resetDayInputs('05:00 운영일이 바뀌어 상태 원문·수기 추가·예외 입력을 초기화했습니다. 신입 교육 기간과 교육 인원 기록은 유지됩니다.');}}catch{}}
 function tryAdvanceDaily(){try{const d=state.daily;if(!d||state.demo||!d.next)return false;const bd=bizDate();if(!(d.date<bd)||d.next.date!==bd)return false;
@@ -6126,6 +6161,7 @@ function sideFilesApply(data){
  AUTO.side={r:data.sharedRoster,a:data.sharedAppr};
  const ro=un(data.sharedRoster);if(ro&&ro.at)mergeRoster({roster:ro});
  const ap=un(data.sharedAppr);if(ap)mergeAppr({appr:ap});
+ FRESHNESS.roster=freshnessRecord(ro,data.sharedRoster?.Modified);FRESHNESS.approval=freshnessRecord(ap,data.sharedAppr?.Modified);renderSourceFreshness();
 }
 function mergeRoster(input){
  const r=input.roster;if(!r||!Array.isArray(r.rows))return;
@@ -7162,16 +7198,18 @@ function devDescribe(t){
 }
 document.addEventListener('click',e=>{const b=devDescribe(e.target);if(b){DEV_LAST.t=Date.now();DEV_LAST.b=b;}},true);
 document.addEventListener('change',e=>{const b=devDescribe(e.target);if(b){DEV_LAST.t=Date.now();DEV_LAST.b=b+' (선택/입력)';}},true);
+function devLogKind(kind){return kind==='daily'||kind==='warning'?'warning':kind==='normal'||kind==='share'?kind:'error';}
+function devLogLabel(kind){const k=devLogKind(kind);return k==='normal'?'정상':k==='warning'?'주의':k==='share'?'공유 실패':'오류';}
 function devLogAdd(kind,msg){
  try{
   msg=String(msg||'').replace(/\s+/g,' ').trim().slice(0,160);if(!msg||/ResizeObserver loop/i.test(msg))return;
   const now=Date.now(),key=kind+'|'+msg;if(now-(devSeen.get(key)||0)<30000)return;devSeen.set(key,now);
   if(++devCount>40)return;
   const db=devLoad();
-  db.list.push({i:now.toString(36)+Math.random().toString(36).slice(2,6),a:now,w:(typeof myName==='function'?myName():'').slice(0,12),k:kind==='share'?'share':'error',v:state.view||'',b:(now-DEV_LAST.t<20000&&DEV_LAST.b)?DEV_LAST.b:'(자동 실행·버튼 없음)',m:msg});
+  db.list.push({i:now.toString(36)+Math.random().toString(36).slice(2,6),a:now,w:(typeof myName==='function'?myName():'').slice(0,12),k:devLogKind(kind),v:state.view||'',b:(now-DEV_LAST.t<20000&&DEV_LAST.b)?DEV_LAST.b:'(자동 실행·버튼 없음)',m:msg});
   db.list=db.list.sort((x,y)=>y.a-x.a).slice(0,DEV_LIMIT);devSave(db);
   if(state.view==='dev')devRender();
-  if(kind!=='share'){clearTimeout(devShareT);devShareT=setTimeout(()=>{try{autoMarkUnsaved();autoShareAfter();}catch{}},4000);}
+  if(kind!=='share'&&kind!=='normal'){clearTimeout(devShareT);devShareT=setTimeout(()=>{try{autoMarkUnsaved();autoShareAfter();}catch{}},4000);}
  }catch{}
 }
 window.__devLive=(kind,msg)=>devLogAdd(kind,msg);
@@ -7181,21 +7219,21 @@ function mergeDevLog(input){
  const r=input.devLog;if(!r||!Array.isArray(r.rows))return;
  const db=devLoad();let ch=false;const clr=Math.max(db.clr,Number(r.clr)||0);if(clr!==db.clr){db.clr=clr;ch=true;}
  const have=new Set(db.list.map(x=>x.i));
- for(const a of r.rows){if(!Array.isArray(a)||!a[0]||have.has(String(a[0])))continue;const at=Number(a[1])||0;if(at<=clr)continue;db.list.push({i:String(a[0]),a:at,w:String(a[2]||''),k:a[3]==='share'?'share':'error',v:String(a[4]||''),b:String(a[5]||''),m:String(a[6]||'')});have.add(String(a[0]));ch=true;}
+ for(const a of r.rows){if(!Array.isArray(a)||!a[0]||have.has(String(a[0])))continue;const at=Number(a[1])||0;if(at<=clr)continue;db.list.push({i:String(a[0]),a:at,w:String(a[2]||''),k:devLogKind(a[3]),v:String(a[4]||''),b:String(a[5]||''),m:String(a[6]||'')});have.add(String(a[0]));ch=true;}
  const kept=db.list.filter(x=>x.a>clr).sort((x,y)=>y.a-x.a).slice(0,DEV_LIMIT);if(kept.length!==db.list.length)ch=true;db.list=kept;
  if(ch){devSave(db);if(state.view==='dev')devRender();}
 }
 function devFmt(ms){const d=new Date(ms),p=n=>String(n).padStart(2,'0');return p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());}
-function devText(list){return list.map(x=>'['+devFmt(x.a)+'] '+(x.w||'이름 미설정')+' · '+(x.k==='share'?'공유':'오류')+' · 화면: '+(DEV_VIEWS[x.v]||x.v||'-')+' · 버튼: '+x.b+' · '+x.m).join('\n');}
-function devRows(){const db=devLoad();return db.list.filter(x=>x.a>db.clr&&(!devFilter||x.k===devFilter)).sort((a,b)=>b.a-a.a);}
+function devText(list){return list.map(x=>'['+devFmt(x.a)+'] '+(x.w||'이름 미설정')+' · '+devLogLabel(x.k)+' · 화면: '+(DEV_VIEWS[x.v]||x.v||'-')+' · 버튼: '+x.b+' · '+x.m).join('\n');}
+function devRows(){const db=devLoad();return db.list.filter(x=>x.a>db.clr&&(!devFilter||devLogKind(x.k)===devFilter)).sort((a,b)=>b.a-a.a);}
 function devRender(){
  const box=$('dev-list');if(!box)return;
  const all=devLoad().list,rows=devRows();
  const chip=(v,t,n)=>'<button type="button" class="macro-chip'+(devFilter===v?' on':'')+'" data-f="'+v+'">'+t+' <i>'+n+'</i></button>';
- $('dev-chips').innerHTML=chip('','전체',all.length)+chip('error','오류',all.filter(x=>x.k==='error').length)+chip('share','공유',all.filter(x=>x.k==='share').length);
+ $('dev-chips').innerHTML=chip('','전체',all.length)+['error','share','warning','normal'].map(k=>chip(k,devLogLabel(k),all.filter(x=>devLogKind(x.k)===k).length)).join('');
  const conn=($('share-conn')&&$('share-conn').textContent)||'',lastOk=AUTO.savedAt?devFmt(AUTO.savedAt):'아직 없음',lastBad=all.filter(x=>x.k==='share').sort((a,b)=>b.a-a.a)[0];
  $('dev-share').innerHTML='<div><small>공유 저장 연결</small><b>'+esc(conn||'확인 중')+'</b></div><div><small>이 PC 마지막 공유 성공</small><b>'+esc(lastOk)+'</b></div><div><small>마지막 공유 문제</small><b>'+(lastBad?esc(devFmt(lastBad.a)+' · '+lastBad.m):'없음')+'</b></div><div><small>이 화면 버전</small><b>'+esc(String((document.querySelector('footer span:last-child')||{}).textContent||'').slice(0,40)||'—')+'</b></div>'+devDataHtml();
- box.innerHTML=rows.length?'<table class="data dev-table"><thead><tr><th>일시</th><th>팀장</th><th>구분</th><th>화면</th><th>누른 버튼</th><th>내용</th></tr></thead><tbody>'+rows.slice(0,200).map(x=>'<tr><td>'+esc(devFmt(x.a))+'</td><td>'+esc(x.w||'-')+'</td><td><span class="dev-k '+x.k+'">'+(x.k==='share'?'공유':'오류')+'</span></td><td>'+esc(DEV_VIEWS[x.v]||x.v||'-')+'</td><td>'+esc(x.b)+'</td><td class="dev-m">'+esc(x.m)+'</td></tr>').join('')+'</tbody></table>':'<p class="tiny">기록이 없습니다. 오류가 나거나 공유 저장이 실패하면 여기에 쌓입니다.</p>';
+ box.innerHTML=rows.length?'<table class="data dev-table"><thead><tr><th>일시</th><th>팀장</th><th>구분</th><th>화면</th><th>누른 버튼</th><th>내용</th></tr></thead><tbody>'+rows.slice(0,200).map(x=>'<tr><td>'+esc(devFmt(x.a))+'</td><td>'+esc(x.w||'-')+'</td><td><span class="dev-k '+x.k+'">'+devLogLabel(x.k)+'</span></td><td>'+esc(DEV_VIEWS[x.v]||x.v||'-')+'</td><td>'+esc(x.b)+'</td><td class="dev-m">'+esc(x.m)+'</td></tr>').join('')+'</tbody></table>':'<p class="tiny">기록이 없습니다. 오류가 나거나 공유 저장이 실패하면 여기에 쌓입니다.</p>';
 }
 function devDataHtml(){
  const m=state.dailyMeta;if(!m)return '<div><small>데일리 상태</small><b>데일리 없음</b></div>';
@@ -7205,7 +7243,7 @@ function devDataHtml(){
 function devWatch(){
  const m=state.dailyMeta;if(!m)return;const cap=Date.parse(m.capturedAt||'');
  if(Number.isFinite(cap)&&Date.now()-cap>10*60000&&devWatch.s!==m.capturedAt){devWatch.s=m.capturedAt;devLogAdd('error','데일리 갱신 10분 이상 멈춤 · 원본 생성 '+devFmt(cap));}
- if(m.warnings&&m.warnings.length&&devWatch.w!==m.capturedAt){devWatch.w=m.capturedAt;devLogAdd('error','데일리 스크립트 경고 '+m.warnings.length+'건 · '+m.warnings[0]);}
+ if(m.warnings&&m.warnings.length&&devWatch.w!==m.capturedAt){devWatch.w=m.capturedAt;devLogAdd('warning','데일리 스크립트 경고 '+m.warnings.length+'건 · '+m.warnings[0]);}
 }
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#dev-dl-daily');if(!b)return;if(!state.dailyRaw){toast('내려받을 데일리가 아직 없습니다.');return;}try{download('데일리_'+(state.dailyRaw.date||'')+'_'+new Date().toISOString().slice(11,16).replace(':','')+'.json',JSON.stringify(state.dailyRaw));}catch(error){fail(error);}});
 function devCopy(text,okMsg){const done=()=>toast(okMsg);try{navigator.clipboard.writeText(text).then(done,()=>{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch{}t.remove();});}catch{}}
