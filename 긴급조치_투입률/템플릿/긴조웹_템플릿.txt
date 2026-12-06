@@ -6441,8 +6441,8 @@ function sharedItemsApply(data){
  const arr=data&&data.sharedItems;if(!Array.isArray(arr))return;
  for(const k of Object.keys(KIND_STATE))delete KIND_STATE[k];
  for(const it of arr){
-  const k=String((it&&(it.k??it.Title))||'').trim();if(!k)continue;let p=it.p??it.Payload;const n=typeof p==='string'?p.length:0;let o=null,err='';
-  if(p!==null&&p!==undefined&&p!==''){try{o=typeof p==='string'?JSON.parse(p.replace(/^﻿/,'')):p;}catch(e){err='JSON 해석 실패';}}
+  const k=String((it&&(it.k??it.Title))||'').trim().replace(/^k_/,'');if(!k)continue;let p=it.p??it.Payload;const n=typeof p==='string'?p.length:0;let o=null,err='';
+  if(p!==null&&p!==undefined&&p!==''){try{o=typeof p==='string'?JSON.parse(p.replace(/^\uFEFF/,'')):p;if(o&&typeof o.$content==='string')o=JSON.parse(new TextDecoder('utf-8').decode(Uint8Array.from(atob(o.$content),c=>c.charCodeAt(0))));}catch(e){err='JSON 해석 실패';}}
   else err='내용 비어 있음';
   KIND_STATE[k]={n,at:o&&Number(o.at)||0,err,o};
   if(o&&KIND_HANDLERS[k]){try{KIND_HANDLERS[k](o);}catch(e){KIND_STATE[k].err='반영 오류: '+(e&&e.message||e);}}
