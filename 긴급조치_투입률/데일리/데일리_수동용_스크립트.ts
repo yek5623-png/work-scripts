@@ -135,6 +135,8 @@ function readBlocks(sheet: ExcelScript.Worksheet): { blocks: { address: string; 
   const bad = blocks.filter(b => hasErr(b.values)).map(b => b.address);
   // OT 시간 비중(1=60분, 0.5=30분): BL33:CD56 — 엑셀 오류 칸은 빈칸으로 두고 오류로 막지 않습니다.
   blocks.push({ address: "BL33:CD56", values: cols(hour.slice(27, 51), 13, 31).map(row => row.map(v => (isErr(v) ? "" : v))) });
+  // 시프트별 출근 인원표: AW35:BA119 (AW 출근 시작, AX 퇴근, AY 시프트, BA 출근 인원) — 오류 칸은 빈칸 처리, 오류로 막지 않습니다.
+  blocks.push({ address: "AW35:BA119", values: (sheet.getRange("AW35:BA119").getValues() as Cell[][]).map(row => row.map(v => (isErr(v) ? "" : v))) });
   return { blocks, bad };
 }
 
