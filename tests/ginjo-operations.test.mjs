@@ -61,3 +61,24 @@ test('동시 저장 모형: 재직 스냅샷과 품의 행별 병합의 차이',
  // A fresh client cannot infer an unseen row if the flow serves only one snapshot.
  fresh.writeApproval(a2);assert.equal(fresh.approval().rows.length,1);
 });
+
+test('내 팀 미처리 표시: 다른 팀은 제외하고 기존 확인 상태가 반영됨',()=>{
+ const c=createContext({});
+ runInContext(slice('function workAckAt(', 'function renderOwnWork('),c);
+ const team={l:'팀A',edu:['가상 항목'],nb:[{days:2}]};
+ const notices=[{ack:{팀B:123}},{ack:{팀A:456}},{ack:{팀A:0}},{ack:{},del:1}];
+ const before=c.workItemsForTeam(team,{days:3},notices);
+ assert.deepEqual(Array.from(before,x=>x.kind+':'+x.count),['elist:1','newbie:1','notice:2']);
+ assert.equal(c.workItemsForTeam({l:'팀A',edu:[],nb:[]},null,[{ack:{팀A:1}}]).length,0);
+ assert.equal(c.workItemsForTeam({l:'팀 미확인'},null,[]).length,0);
+});
+test('선임 집계: 시간 경계, 자료 범위, 이름 없이 반환',()=>{
+ const c=createContext({});
+ runInContext(slice('function workAckAt(', 'function renderOwnWork('),c);
+ const teams=[{l:'팀A',edu:['가상 값을 내보내면 안 됨'],nb:[{days:5,n:'가상 비공개'}]},{l:'팀B',edu:[],nb:[]},{l:'배정없음',edu:[],nb:[]}];
+ const notices=[{ack:{팀A:100,팀B:199},t:'가상 제목'},{ack:{팀A:200}},{ack:{팀A:150},del:1}];
+ const rows=c.workTeamOverview(teams,{days:4},notices,100,200);
+ assert.deepEqual(JSON.parse(JSON.stringify(rows)),[{label:'팀 1',open:2,oldest:5,closed:1},{label:'팀 2',open:1,oldest:null,closed:1}]);
+ assert.doesNotMatch(JSON.stringify(rows),/팀A|팀B|가상/);
+ assert.equal(c.workTeamOverview(teams,null,notices,200,100)[0].closed,null);
+});
