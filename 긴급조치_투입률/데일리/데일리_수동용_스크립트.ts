@@ -119,20 +119,22 @@ function hasErr(rows: Cell[][]): boolean {
 
 // 한 시트를 2번만 읽어서 예전과 같은 7개 블록으로 나눕니다.
 // C6:R180 → C(0) E:G(2~4) I:K(6~8) L:M(9~10) R(15)
-// AY6:CD29 → AY:BC(0~4) BL:CD(13~31)
+// AY6:CD56 → AY:BC(0~4) BL:CD(13~31) · 6~29행(시간표·OT 명단), 33~56행(OT 시간 비중)
 function readBlocks(sheet: ExcelScript.Worksheet): { blocks: { address: string; values: Cell[][] }[]; bad: string[] } {
   const body = sheet.getRange("C6:R180").getValues() as Cell[][];
-  const hour = sheet.getRange("AY6:CD29").getValues() as Cell[][];
+  const hour = sheet.getRange("AY6:CD56").getValues() as Cell[][];
   const blocks = [
     { address: "C6:C180", values: cols(body, 0, 0) },
     { address: "E6:G180", values: cols(body, 2, 4) },
     { address: "I6:K180", values: cols(body, 6, 8) },
     { address: "L6:M180", values: cols(body, 9, 10) },
     { address: "R6:R180", values: cols(body, 15, 15) },
-    { address: "AY6:BC29", values: cols(hour, 0, 4) },
-    { address: "BL6:CD29", values: cols(hour, 13, 31) }
+    { address: "AY6:BC29", values: cols(hour.slice(0, 24), 0, 4) },
+    { address: "BL6:CD29", values: cols(hour.slice(0, 24), 13, 31) }
   ];
   const bad = blocks.filter(b => hasErr(b.values)).map(b => b.address);
+  // OT 시간 비중(1=60분, 0.5=30분): BL33:CD56 — 엑셀 오류 칸은 빈칸으로 두고 오류로 막지 않습니다.
+  blocks.push({ address: "BL33:CD56", values: cols(hour.slice(27, 51), 13, 31).map(row => row.map(v => (isErr(v) ? "" : v))) });
   return { blocks, bad };
 }
 
