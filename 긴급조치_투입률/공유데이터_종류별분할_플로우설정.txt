@@ -1,0 +1,44 @@
+공유데이터 폴더로 종류별 분할하기 — 플로우 설정 (html만 20261201.36 이상)
+
+한 줄 그림
+ 웹 → 공유 저장 폴더\공유데이터\종류__시각.json 파일 → [새 플로우 B] 종류 이름으로 목록 GinjoShared의 항목(Title = k_종류)에 덮어씀 → [3번 플로우] k_ 항목을 전부 읽어 HTML에 sharedItems로 넣음 → 웹이 종류별로 받음
+ · 종류마다 6만 자까지 따로 씁니다 (종류 하나가 커져도 다른 종류는 안전).
+ · 기존 입력·재직리스트·품의상신 플로우와 항목은 그대로 둡니다. 새 종류가 늘어도 플로우는 다시 고치지 않습니다.
+ · 인앱·귀책은 각자의 공유 저장 폴더(인앱웹, 귀책웹)와 각자의 목록·3번 플로우에서 똑같이 한 번씩 합니다.
+
+1단계. 폴더 만들기
+ - 공유 저장 폴더(재직리스트 폴더가 들어 있는 곳) 안에 폴더 '공유데이터'를 직접 만듭니다. (플로우에서 폴더를 고르려면 먼저 있어야 합니다.)
+
+2단계. 새 플로우 B 만들기 — 기존 '재직리스트 → 항목 업데이트' 플로우를 복사해서 고칩니다
+ 1) 복사 → 이름: 공유데이터 → 종류별 항목
+ 2) 트리거: 폴더를 '공유데이터'로 바꿉니다.
+ 3) [파일 콘텐츠 가져오기]는 그대로 둡니다.
+ 4) [작성] 추가, 이름 '종류', 식 입력(fx):
+    first(split(triggerOutputs()?['body/{FilenameWithExtension}'],'__'))
+    (트리거가 달라 식이 막히면: split의 첫 칸에 동적 콘텐츠 '파일 이름(확장명 포함)'을 넣습니다.)
+ 5) [항목 가져오기](복수, Get items) 추가: 목록 GinjoShared, 필터 쿼리  Title eq 'k_@{outputs('종류')}'  , 상위 개수 1
+ 6) [조건]: 식 length(body('Get_items')?['value'])  이(가) 0보다 큼
+    예(항목 있음)  → [항목 업데이트]: ID = first(body('Get_items')?['value'])?['ID'], Title = k_@{outputs('종류')}, Payload = 기존 플로우에서 쓰던 것과 같은 '파일 콘텐츠'
+    아니요(처음)   → [항목 만들기]: Title = k_@{outputs('종류')}, Payload = 같은 '파일 콘텐츠'
+ 7) 트리거 오른쪽 ··· → 설정 → 동시성 제어 켜기 → 정도 1 (파일 두 개가 동시에 와도 같은 종류 항목이 두 개 생기지 않게)
+ 8) 저장
+
+3단계. 3번 플로우(화면 만드는 플로우) 고치기
+ 1) Get_roster / Get_appr 아래에 [항목 가져오기](복수) 추가, 이름 Get_all: 목록 GinjoShared, 필터 쿼리  startswith(Title,'k_')  , 상위 개수 100
+ 2) [선택](Select) 추가, 이름 Sel_items: 시작 = body('Get_all')?['value'] , 맵(키-값): k = item()?['Title'] , p = item()?['Payload']
+ 3) 작성 식의 base64(...)를 아래로 교체 (바깥 replace(…템플릿…)는 그대로)
+    base64(string(setProperty(setProperty(setProperty(setProperty(json(string(outputs('SharePoint_라이브러리에서_스크립트_실행')?['body/result'])), 'sharedInput', body('Get_shared')), 'sharedRoster', body('Get_roster')), 'sharedAppr', body('Get_appr')), 'sharedItems', body('Sel_items'))))
+ 4) 저장
+
+4단계. 시험 (웹 설정 화면에 '종류별 공유 파일 수신 현황'이 생깁니다)
+ 1) 새 템플릿(20261201.36 이상)을 SharePoint에 덮어쓰고 3번 플로우를 한 번 실행해 새 화면을 엽니다.
+ 2) 연결·저장 → 종류별 공유 파일 수신 현황 → [테스트 파일 쓰기]. 공유데이터 폴더에 test__share-….json 이 생깁니다. (동기화에 1~2분)
+ 3) 플로우 B 실행 기록이 '성공'인지, 목록 GinjoShared에 Title = k_test 항목이 1개 생겼는지(Payload에 JSON) 확인합니다. 한 번 더 눌러도 항목은 1개로 유지돼야 합니다.
+ 4) 3번 플로우를 다시 실행해 새 화면을 열면 수신 현황 표에 test / 정상 이 보입니다.
+
+막혔을 때
+ - 쓰지 못했다(none/denied): 연결·저장에서 공유 저장 폴더 연결·권한 확인.
+ - 항목이 2개 생김: 2단계 7) 동시성 제어 확인 후 중복 항목 하나 삭제.
+ - 표에 '내용 비어 있음': 2단계 6) Payload에 넣은 값이 기존 플로우와 같은 '파일 콘텐츠'인지 확인.
+ - 표에 '5만자 넘음': 그 종류가 한도(6만자)에 가깝다는 뜻입니다.
+ - 아무것도 안 뜸: 3단계 필터 startswith(Title,'k_')와 작성 식의 sharedItems를 확인.
