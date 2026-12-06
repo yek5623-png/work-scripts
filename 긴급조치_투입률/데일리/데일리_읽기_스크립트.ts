@@ -68,6 +68,7 @@ function main(
 
   return JSON.stringify({
     type: "ginjo-daily-blocks",
+    otPast: readOtPast(workbook, at.date),
     version: 1,
     date: at.date,
     capturedAt: new Date().toISOString(),
@@ -182,6 +183,38 @@ function readForecast(workbook: ExcelScript.Workbook, today: string): { forecast
   }
 
   return { forecast, next };
+}
+
+// 최근 21일 OT 인원별 분(이 달 파일에 있는 날짜만): 주 12시간 한도 확인·OT 자주 하는 인원 추천용.
+// BL6:CD29 이름(05시부터 24줄), BL33:CD56 같은 칸의 비중(1=60분, 0.5=30분). 시트가 없거나 읽지 못하면 그 날은 건너뜁니다.
+function readOtPast(workbook: ExcelScript.Workbook, today: string): { [date: string]: { [name: string]: number } } {
+  const out: { [date: string]: { [name: string]: number } } = {};
+  for (let n = 1; n <= 21; n++) {
+    try {
+      const date = addDays(today, -n);
+      const sheet = workbook.getWorksheet(sheetName(date));
+      if (!sheet) continue;
+      const v = sheet.getRange("BL6:CD56").getValues() as Cell[][];
+      const day: { [name: string]: number } = {};
+      for (let i = 0; i < 24; i++) {
+        for (let j = 4; j < 19; j++) {
+          const cell = v[i][j];
+          if (isErr(cell)) continue;
+          const w = Number(v[27 + i] ? v[27 + i][j] : "");
+          const mins = w > 0 && w < 1 ? Math.max(1, Math.round(w * 60)) : 60;
+          for (const raw of String(cell === null || cell === undefined ? "" : cell).split(/[\n,，/]+/)) {
+            const nm = raw.replace(/\s+/g, " ").trim();
+            if (!nm || nm === "-") continue;
+            day[nm] = (day[nm] || 0) + mins;
+          }
+        }
+      }
+      if (Object.keys(day).length) out[date] = day;
+    } catch (error) {
+      // 이 날짜는 건너뜁니다.
+    }
+  }
+  return out;
 }
 
 function sheetName(date: string): string {
