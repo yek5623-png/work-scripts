@@ -19,9 +19,10 @@ def run():
         # IN 표: 17000/17001 열 숨김, 5일 후 인센 이름, 칸 수 12
         pg.evaluate("t=>{const g=document.querySelector('.grp[data-app=inapp] .sgrp');g.classList.add('fly');Array.from(g.querySelectorAll('button')).find(b=>b.textContent===t).click();}",'IN / OUT')
         pg.wait_for_timeout(500)
-        r=pg.evaluate("""()=>{const f=document.querySelector('iframe:not([hidden])');const d=f.contentDocument;d.getElementById('nb-add').click();const h=d.getElementById('nb-table').tHead.textContent;return {th:Array.from(d.querySelectorAll('#nb-table thead th')).map(x=>x.textContent),h,sel:d.querySelectorAll('#nb-table tbody tr:first-child select').length,cols:d.querySelectorAll('#nb-table col').length}}""")
+        r=pg.evaluate("""()=>{const f=document.querySelector('iframe:not([hidden])');const d=f.contentDocument;d.getElementById('nb-add').click();const h=d.getElementById('nb-table').tHead.textContent;return {cls:Array.from(d.querySelectorAll('#nb-table thead th')).filter(x=>x.textContent==='행정 메일 발송').map(x=>x.className),th:Array.from(d.querySelectorAll('#nb-table thead th')).map(x=>x.textContent),h,sel:d.querySelectorAll('#nb-table tbody tr:first-child select').length,cols:d.querySelectorAll('#nb-table col').length}}""")
         assert '17000' not in r['h'] and '5일 후 인센 프로모션 설명' in r['h'] and '3주 후' not in r['h'],r
         assert 'DM 공유' in r['th'] and '메일 발송' not in r['th'] and '행정 메일 발송' in r['th'],r
+        assert r['cls']==['nb-g2'],r
         assert r['sel']==11 and r['cols']==6+11+2,r
         assert not p.errors,p.errors
     return 'ok'
