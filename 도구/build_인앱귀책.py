@@ -5,7 +5,7 @@ import json, re, sys, os
 SRC = '/home/claude/work-scripts/긴급조치_투입률/템플릿/긴조웹_템플릿.txt'
 SRC_TS = '/home/claude/work-scripts/긴급조치_투입률/데일리/데일리_읽기_스크립트.ts'
 OUT_DIR = '/home/claude/work-scripts/인앱귀책_투입률'
-VERSION = '20261201.64'
+VERSION = '20261201.65'
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
@@ -190,7 +190,7 @@ def make_inner():
     t = rep(t, "devCopy('[긴조 로그 · 최근 '", "devCopy('['+APP_CONFIG.name+' 로그 · 최근 '")
     t = rep(t, "download('긴조_백업_'+", "download(APP_CONFIG.name+'_백업_'+")
 
-    t = rep(t, '<span>GINJO DESK / html만 20261201.64</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
+    t = rep(t, '<span>GINJO DESK / html만 20261201.65</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
 
     t = rep(t, 'const KIND_SPLIT=true;', 'const KIND_SPLIT=false;')  # 인앱귀책은 종류별 분리 플로우가 없어 기존 방식 유지
 
@@ -280,6 +280,14 @@ body{display:grid;grid-template-columns:136px minmax(0,1fr);font-family:system-u
 .badge{min-width:16px;padding:0 5px;border-radius:999px;background:#b54340;color:#fff;font-size:10px;font-weight:800;line-height:16px;text-align:center}.badge:empty{display:none}
 .frames{position:relative;height:100vh;min-width:0}.frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}.frames iframe[hidden]{display:none}
 .boot{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;pointer-events:none}
+
+.switch{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:0 2px}
+.sw{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:800;padding:7px 0;border-radius:8px;cursor:pointer}
+.sw:hover{background:var(--hover)}.sw.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.swname{font-size:10.5px;color:var(--mut);text-align:center;margin:-2px 0 2px}
+.grp{display:none;border:0;border-radius:0;overflow:visible}.grp.cur{display:block}
+.grp .grp-body,.grp:hover .grp-body,.grp:focus-within .grp-body{display:flex;padding:0 2px}
+.grp-body button{padding:6px 8px}
 """
 
 SHELL_JS = r"""
@@ -292,12 +300,12 @@ const APPS=[
  {key:'gwijaek',ns:'gj',name:'귀책',full:'귀책전담',dataKey:'dataGwijaek',ph:'GWIJAEK'},
  {key:'common',ns:'cm',name:'공용',full:'인앱·귀책 공용',dataKey:'dataInapp',ph:'COMMON',defView:'handover'}/* 공용: 인수인계·IM이관 (데일리 자료는 인앱 것을 같이 씀) */
 ];
-const COMMON_MENU=[{g:'인수인계',items:[['handover','인수인계'],['im','IM이관']]}];
+const COMMON_MENU=[{g:'인수인계',items:[['handover','인수인계'],['im','IM이관']]},null,{g:'관리',items:[['settings','연결·저장']]}];
 function defView(k){const a=APPS.find(x=>x.key===k);return (a&&a.defView)||'people';}
 const MENU=[
  ['people','현황'],['issues','문제 예상 인원'],['ot','OT 현황'],/* ['handover','인수인계'], */ ['forecast','10일 예상'],['macro','매크로 모음'],
  {g:'재직 관련',items:[['roster','재직 리스트'],['leave','장기 휴무 인원'],['newbie','IN / OUT'],['tsnap','월별 팀 구성'],['approve','품의상신'],['elist','교육 리스트']]},
- /* ['rt','실시간 배정'], */['edu','교육 인원'],['ext','외부 팀즈','inapp'],null,['daily','데일리 수정'],['settings','연결·저장'],['@last','↺ 마지막 데일리']
+ /* ['rt','실시간 배정'], */['edu','교육 인원'],['ext','외부 팀즈','inapp'],null,{g:'관리',items:[['daily','데일리 수정'],['settings','연결·저장'],['@last','↺ 마지막 데일리']]}
 ];
 const DAILY_TS=__DAILY_TS__;
 const INNER=document.getElementById('inner-src').textContent.split('<'+'\\/script').join('<'+'/script');
@@ -330,9 +338,11 @@ function call(key,view){
 
 /* ---- 사이드바 ---- */
 function buildSide(){
- let h='<div class="title"><b>투입률</b>운영 메뉴</div>';
+ let h='<div class="title"><b>투입률</b>운영 메뉴</div><div class="switch">';
+ for(const a of APPS)h+='<button type="button" class="sw" data-head="'+a.key+'" title="'+esc(a.full)+'">'+esc(a.name)+'</button>';
+ h+='</div><div class="swname" id="swname"></div>';
  for(const a of APPS){
-  h+='<div class="grp" data-app="'+a.key+'"><button type="button" class="grp-head" data-head="'+a.key+'"><span>'+esc(a.name)+'<small>'+esc(a.full)+'</small></span><i>▸</i></button><div class="grp-body">';
+  h+='<div class="grp" data-app="'+a.key+'"><div class="grp-body">';
   for(const m of (a.key==='common'?COMMON_MENU:MENU)){
    if(!m){h+='<hr>';continue;}
    if(m.g){h+='<div class="sgrp" data-sg="'+a.key+'"><button type="button" class="sgrp-head" data-sghead="1"><span>'+esc(m.g)+'</span><i>▸</i></button><div class="sgrp-body">';
@@ -349,6 +359,7 @@ function buildSide(){
 }
 function paint(){
  side.querySelectorAll('.grp').forEach(g=>{g.classList.toggle('cur',g.dataset.app===state.cur);});
+ side.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b.dataset.head===state.cur));{const n=side.querySelector('#swname'),ap=appOf(state.cur);if(n&&ap)n.textContent=ap.full;}
  const dv=side.querySelector('[data-devbtn]');if(dv)dv.classList.toggle('act',state.view[state.cur]==='dev');
  side.querySelectorAll('.grp-body button[data-view]').forEach(b=>{b.classList.toggle('act',b.dataset.app===state.cur&&b.dataset.view===(state.view[state.cur]||defView(state.cur))&&b.dataset.view!=='@last'&&state.view[state.cur]!=='dev');});
  side.querySelectorAll('.sgrp').forEach(g=>g.classList.toggle('has-act',!!g.querySelector('button.act')));

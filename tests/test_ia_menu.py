@@ -5,7 +5,16 @@ def run():
         pg=p.pg;pg.wait_for_timeout(2500)
         items=pg.evaluate("Array.from(document.querySelectorAll('.sgrp-body')[0].querySelectorAll('button')).map(b=>b.textContent)")
         assert items==['재직 리스트','장기 휴무 인원','IN / OUT','월별 팀 구성','품의상신','교육 리스트'],items
-        head=pg.query_selector('.grp[data-app=inapp] .grp-head');head.click();pg.wait_for_timeout(300)
+        head=pg.query_selector('.sw[data-head=inapp]');head.click();pg.wait_for_timeout(300)
+        # 사이드바: 고른 칸의 메뉴 하나만 보이고, 다른 칸 위에 마우스를 올려도 늘어나지 않는다. 작은 화면에서도 스크롤 없이 들어간다.
+        pg.set_viewport_size({'width':1300,'height':640});pg.wait_for_timeout(200)
+        vis=pg.evaluate("Array.from(document.querySelectorAll('.grp')).filter(g=>getComputedStyle(g).display!=='none').map(g=>g.dataset.app)");assert vis==['inapp'],vis
+        pg.hover('.sw[data-head=gwijaek]');pg.wait_for_timeout(200)
+        vis=pg.evaluate("Array.from(document.querySelectorAll('.grp')).filter(g=>getComputedStyle(g).display!=='none').map(g=>g.dataset.app)");assert vis==['inapp'],vis
+        h=pg.evaluate("(()=>{const s=document.getElementById('side');return [s.scrollHeight,s.clientHeight]})()");assert h[0]<=h[1]+2,h
+        pg.click('.sw[data-head=gwijaek]');pg.wait_for_timeout(500)
+        vis=pg.evaluate("Array.from(document.querySelectorAll('.grp')).filter(g=>getComputedStyle(g).display!=='none').map(g=>g.dataset.app)");assert vis==['gwijaek'],vis
+        pg.click('.sw[data-head=inapp]');pg.wait_for_timeout(500)
         sg=pg.query_selector('.grp[data-app=inapp] .sgrp-head')
         sg.hover();pg.wait_for_timeout(300)
         info=pg.evaluate("(()=>{const g=document.querySelector('.grp[data-app=inapp] .sgrp');const b=g.querySelector('.sgrp-body');const h=g.querySelector('.sgrp-head').getBoundingClientRect();const r=b.getBoundingClientRect();return {disp:getComputedStyle(b).display,left:r.left,hr:h.right,top:r.top,ht:h.top}})()")

@@ -26,9 +26,9 @@ def run():
         assert not p.errors,p.errors
     with Page('ia') as p:
         p.pg.wait_for_timeout(2500)
-        heads=p.pg.evaluate("Array.from(document.querySelectorAll('.grp-head')).map(b=>b.textContent)");assert len(heads)==3 and '공용' in heads[2],heads
-        items=p.pg.evaluate("Array.from(document.querySelectorAll('.grp[data-app=common] .sgrp-body button')).map(b=>b.textContent)");assert items==['인수인계','IM이관'],items
-        p.pg.evaluate("document.querySelector('.grp[data-app=common] .grp-head').click()");p.pg.wait_for_timeout(600)
+        heads=p.pg.evaluate("Array.from(document.querySelectorAll('.sw')).map(b=>b.textContent)");assert heads==['인앱','귀책','공용'],heads
+        items=p.pg.evaluate("Array.from(document.querySelectorAll('.grp[data-app=common] .sgrp:first-child .sgrp-body button')).map(b=>b.textContent)");assert items==['인수인계','IM이관'],items
+        p.pg.evaluate("document.querySelector('.sw[data-head=common]').click()");p.pg.wait_for_timeout(600)
         vis=p.pg.evaluate("(()=>{const f=document.querySelector('iframe:not([hidden])');return !f.contentDocument.getElementById('ho-view').classList.contains('hidden')})()");assert vis
         p.pg.evaluate("(()=>{const g=document.querySelector('.grp[data-app=common] .sgrp');g.classList.add('fly');Array.from(g.querySelectorAll('button')).find(b=>b.textContent==='IM이관').click();})()");p.pg.wait_for_timeout(500)
         vis=p.pg.evaluate("(()=>{const f=document.querySelector('iframe:not([hidden])');return !f.contentDocument.getElementById('im-view').classList.contains('hidden')})()");assert vis
