@@ -1220,7 +1220,7 @@ html.dark .dev-k.error{background:#3a1c19;color:#f4bdb7}html.dark .dev-k.share{b
 
 <section id="settings" class="settings"><div class="settings-grid"><article class="panel"><div class="panel-heading"><div><div class="step">CONNECTION</div><h2>연결·저장</h2></div></div><div class="panel-body"><p id="embedded-note">이 화면은 Power Automate가 HTML 안에 넣은 데일리로 계산하고, 1분마다 새 데일리를 다시 읽습니다.</p><p class="tiny hidden" id="folder-state"></p></div></article><article class="panel"><div class="panel-heading"><div><div class="step">SHARE · SCRIPT</div><h2>공유 저장 · 스크립트</h2></div></div><div class="panel-body"><p class="tiny">공유 저장은 ③ 자동 저장 폴더로 연결합니다. 화면 오른쪽 위 공유 저장 표시로 연결 상태를 확인하고, 연결이 안 되어 있으면 눌러서 연결하세요.</p><div class="code-button"><span>데일리 웹 내보내기 (Office Script)</span><button data-code="daily">코드 복사</button></div></div></article><article class="panel manual-card"><div class="panel-heading"><div><div class="step">MANUAL</div><h2>데일리 수동 불러오기</h2><p class="sub">플로우가 멈췄을 때만 쓰세요. 엑셀 웹에서 <b>수동용 스크립트</b>를 실행하고, 출력된 긴 글자를 전부 복사해 붙여넣으면 됩니다.</p></div></div><div class="panel-body"><textarea id="manual-json" spellcheck="false" placeholder='{"type":"ginjo-daily-blocks", ... } 로 시작하는 글자를 통째로 붙여넣으세요.'></textarea><div class="manual-actions"><span class="tiny" id="manual-state"></span><button type="button" class="quiet" id="manual-file">JSON 파일 선택</button><button type="button" class="quiet" id="manual-last">마지막 정상 데일리 열기</button><button type="button" class="quiet" id="manual-clear">수동 데일리 해제</button><button type="button" class="primary" id="manual-load">불러오기 (이 PC만)</button></div><div class="manual-share"><div><b>모든 팀장님 화면에 반영</b><span class="tiny">붙여넣은 데일리를 넣은 대시보드 HTML을 만들어, 동기화 폴더의 대시보드 파일에 덮어씁니다. 플로우가 하는 일과 같아서 1분 새로고침에도 유지되고 다른 팀장님 화면도 바뀝니다.</span></div><button type="button" class="primary" id="manual-publish">대시보드 HTML 덮어쓰기</button></div></div></article></div></section>
 <section id="shared-panel" class="shared-panel hidden"><div><strong>공유 입력</strong><p id="shared-status">공유 저장 내용을 확인하고 있습니다.</p><small>저장 후 기존 자동화의 다음 실행에 반영됩니다. 반영되면 화면이 자동으로 갱신됩니다.</small></div><div class="shared-actions"><button id="shared-prepare-btn" class="primary">① 저장할 내용 복사</button><a id="shared-open-link" class="button-link" target="_blank" rel="noopener noreferrer">② 공유 저장창 열기 ↗</a><button id="shared-folder-btn" title="한 번 연결하면 계산할 때 공유 저장 파일이 자동으로 저장됩니다">③ 자동 저장 폴더 연결</button></div></section>
-<div class="error" id="error-box"><span id="error-text"></span><button id="debug-btn">오류 상세</button></div><section class="bottom-connection" aria-label="연결 상태"><div class="connection-line"><span class="badge sample" id="connection-badge">연결 확인 중</span><span>③ 자동 저장 폴더를 연결해 두면 계산 버튼을 누를 때 공유 저장 파일이 자동으로 저장됩니다. 연결하지 않았다면 ① 저장할 내용 복사 → ② 공유 저장창의 Payload 칸에 붙여넣고 저장하세요.</span></div><div class="banner" id="mode-banner"><div><strong>샘플 데이터입니다.</strong> 실제 회사 자료가 아닙니다. 연결 · 사용 방법에서 업무 파일을 연결하세요.</div><button class="quiet" id="setup-btn">연결 설정 →</button></div></section><footer><span id="footer-source">샘플 · 회사 데이터 연결 전</span><span>GINJO DESK / html만 20261201.52</span></footer></main></div>
+<div class="error" id="error-box"><span id="error-text"></span><button id="debug-btn">오류 상세</button></div><section class="bottom-connection" aria-label="연결 상태"><div class="connection-line"><span class="badge sample" id="connection-badge">연결 확인 중</span><span>③ 자동 저장 폴더를 연결해 두면 계산 버튼을 누를 때 공유 저장 파일이 자동으로 저장됩니다. 연결하지 않았다면 ① 저장할 내용 복사 → ② 공유 저장창의 Payload 칸에 붙여넣고 저장하세요.</span></div><div class="banner" id="mode-banner"><div><strong>샘플 데이터입니다.</strong> 실제 회사 자료가 아닙니다. 연결 · 사용 방법에서 업무 파일을 연결하세요.</div><button class="quiet" id="setup-btn">연결 설정 →</button></div></section><footer><span id="footer-source">샘플 · 회사 데이터 연결 전</span><span>GINJO DESK / html만 20261201.54</span></footer></main></div>
 <dialog id="dev-pw-dialog" class="report-dialog"><h2>개발 테스트 로그</h2><p class="tiny">비밀번호를 입력하세요.</p><input type="password" id="dev-pw-input" autocomplete="off" aria-label="비밀번호" style="width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:8px"><p class="tiny" id="dev-pw-err" style="color:#c0392b;min-height:16px"></p><div class="actions"><button class="primary" id="dev-pw-ok" type="button">확인</button><button id="dev-pw-cancel" type="button">취소</button></div></dialog><dialog id="report-dialog" class="report-dialog"><h2>보고 복사</h2><p class="tiny">아래 내용을 확인하고 복사하세요. 직접 고쳐서 복사해도 됩니다.</p><textarea id="report-text" spellcheck="false" aria-label="보고 내용"></textarea><div class="actions"><button class="primary" id="report-copy">복사</button><button id="report-close">닫기</button></div></dialog>
 <dialog id="shared-save-dialog"><h2>공유 저장 준비</h2><p id="shared-copy-note">아직 저장되지 않았습니다. 아래 내용을 공유 저장창의 Payload 칸에 붙여넣고 저장하세요.</p><div class="shared-actions"><button id="shared-copy-again">다시 복사</button><a id="shared-dialog-link" class="button-link" target="_blank" rel="noopener noreferrer">공유 저장창 열기 ↗</a></div><textarea id="shared-copy-text" readonly aria-label="공유 저장할 내용" spellcheck="false"></textarea><p class="tiny">공유 저장창에서 저장을 눌러야 서버에 저장됩니다. 다음 자동화 실행 후 화면이 자동 갱신되며 복원됩니다. 최대 1~2분 걸릴 수 있습니다. 다른 팀장님과 동시에 저장하면 마지막 저장 내용이 공유됩니다.</p><details><summary>공유 저장창이 열리지 않을 때</summary><p>아래 주소를 복사해 회사 브라우저의 새 탭에서 여세요.</p><p id="shared-form-address" class="shared-form-address"></p></details><div class="actions"><button id="shared-save-close">닫기</button></div></dialog><input id="file-input" type="file" accept=".json,application/json" hidden><dialog id="dialog"><h2 id="dialog-title">오류 상세</h2><pre id="dialog-text"></pre><textarea id="dialog-input" class="hidden" aria-label="JSON 붙여넣기" style="width:100%;height:300px"></textarea><div class="actions"><button id="dialog-copy">복사</button><button id="dialog-apply" class="primary hidden">불러오기</button><button id="dialog-close">닫기</button></div></dialog><div id="toast" role="status"></div>
 <script>
@@ -2041,70 +2041,6 @@ function getUniqueDelayStaffs(staffs) {
     }
     return result;
 }
-function buildDelayHourCapacityMap(delayHours, fixedTwoPersonHours, fixedThreePersonHours, preferredThreePersonHours, protectedFourPersonHours, requiredAssignmentCount, maximumCapacityMap) {
-    const result = new Map();
-    let shortageCount = getTotalDelayCapacity(delayHours, maximumCapacityMap) - requiredAssignmentCount;
-    const reductionOrder = [];
-    for (let i = 0; i < delayHours.length; i++) {
-        result.set(delayHours[i], maximumCapacityMap.get(delayHours[i]) || 0);
-    }
-    for (let i = 0; i < preferredThreePersonHours.length; i++) {
-        if (includesNumber(delayHours, preferredThreePersonHours[i]) &&
-            !includesNumber(fixedTwoPersonHours, preferredThreePersonHours[i]) &&
-            !includesNumber(fixedThreePersonHours, preferredThreePersonHours[i])) {
-            reductionOrder.push(preferredThreePersonHours[i]);
-        }
-    }
-    for (let i = 0; i < delayHours.length; i++) {
-        if (includesNumber(fixedTwoPersonHours, delayHours[i]))
-            continue;
-        if (includesNumber(fixedThreePersonHours, delayHours[i]))
-            continue;
-        if (includesNumber(protectedFourPersonHours, delayHours[i]))
-            continue;
-        if (!includesNumber(reductionOrder, delayHours[i]))
-            reductionOrder.push(delayHours[i]);
-    }
-    for (let i = 0; i < protectedFourPersonHours.length; i++) {
-        const hour = protectedFourPersonHours[i];
-        if (includesNumber(delayHours, hour) &&
-            !includesNumber(fixedTwoPersonHours, hour) &&
-            !includesNumber(fixedThreePersonHours, hour) &&
-            !includesNumber(reductionOrder, hour)) {
-            reductionOrder.push(hour);
-        }
-    }
-    while (shortageCount > 0) {
-        let reducedInThisPass = false;
-        for (let i = 0; i < reductionOrder.length; i++) {
-            if (shortageCount <= 0)
-                break;
-            const hour = reductionOrder[i];
-            const currentCapacity = result.get(hour) || 0;
-            if (currentCapacity <= 0)
-                continue;
-            result.set(hour, currentCapacity - 1);
-            shortageCount--;
-            reducedInThisPass = true;
-        }
-        if (!reducedInThisPass)
-            break;
-    }
-    return result;
-}
-function buildMaximumDelayHourCapacityMap(delayHours, fixedTwoPersonHours, fixedThreePersonHours, maxStaffPerHour) {
-    const result = new Map();
-    for (let i = 0; i < delayHours.length; i++) {
-        const hour = delayHours[i];
-        let capacity = maxStaffPerHour;
-        if (includesNumber(fixedTwoPersonHours, hour))
-            capacity = 2;
-        if (includesNumber(fixedThreePersonHours, hour))
-            capacity = 3;
-        result.set(hour, capacity);
-    }
-    return result;
-}
 function buildUniformDelayHourCapacityMap(delayHours, maxStaffPerHour) {
     const result = new Map();
     for (let i = 0; i < delayHours.length; i++) {
@@ -2486,40 +2422,12 @@ function canBeDelayAtHour(staff, hour) {
 function isNineOClockStart(staff) {
     return staff.startHour === 9;
 }
-function isReorderAssignmentHour(hour) {
-    return hour >= 10 && hour <= 13 || hour >= 18 && hour <= 23;
-}
 function isMealAtHour(staff, hour) {
     if (staff.mealStartHour === null)
         return false;
     if (staff.assignedMealEndHour === null)
         return false;
     return hour >= staff.mealStartHour && hour < staff.assignedMealEndHour;
-}
-function parseWorkHoursOnly(value) {
-    if (typeof value === "number") {
-        if (isNaN(value))
-            return null;
-        return value;
-    }
-    const text = toText(value).toUpperCase();
-    if (text === "")
-        return null;
-    const match = text.match(/(\d+(?:\.\d+)?)\s*H/);
-    if (match === null)
-        return null;
-    const hours = Number(match[1]);
-    if (isNaN(hours))
-        return null;
-    return hours;
-}
-function getHourForOutputRow(timeRowMap, targetRow) {
-    let foundHour = null;
-    timeRowMap.forEach((row, hour) => {
-        if (row === targetRow)
-            foundHour = hour;
-    });
-    return foundHour;
 }
 function dedupeLineOutputMapByName(outputMap) {
     const usedNameKeys = new Set();
@@ -2588,13 +2496,6 @@ function isWorking(value) {
 }
 function isEducation(value) {
     return normalizeWorkStatus(value).indexOf("교육") >= 0;
-}
-function isEducationRow(rowValues) {
-    for (let i = 0; i < rowValues.length; i++) {
-        if (isEducation(rowValues[i]))
-            return true;
-    }
-    return false;
 }
 function normalizeWorkStatus(value) {
     return toText(value).replace(/[\s\u200B-\u200D\uFEFF]/g, "");
@@ -3998,14 +3899,6 @@ function readSharedRow(row){
 }
 
 return {parseSharedPayload,makeSharedPayload,sharedFormURL,readSharedRow};})();
-function ginjoCurrentBoundaryHint(metric){
- if(!metric)return '';
- const low=Number(metric.untilLow),high=Number(metric.untilHigh);
- if(!Number.isFinite(low)||!Number.isFinite(high)||low<=0||high<=0)return '';
- const minutes=Math.min(low,high);
- if(minutes>=15)return '';
- return low<=high?minutes+'분 더 비면 미달':minutes+'분 더하면 과투입';
-}
 function ginjoCurrentStatusHint(c){
  if(!c)return '';
  const n=v=>Math.max(0,Math.ceil(Number(v)||0));
@@ -4036,7 +3929,6 @@ function fillTime(iso=new Date().toISOString()){const d=new Date(Date.parse(iso)
 function useCurrentStatusTime(){state.statusFromShared=false;$('use-now').checked=true;fillTime();}
 function calculationClock(){if($('use-now').checked){state.statusFromShared=false;fillTime();return new Date().toISOString();}return E.timeAt($('date').value,$('time').value).iso;}
 function requestInput(){return B.validateRequest({raw:$('raw').value,calculationAt:calculationClock(),exclusions:fields(),training:lines('training'),exceptions:lines('exceptions')});}
-function csvCell(value){if(typeof value==='number')return String(value);let text=String(value??'');if(/^[=+@-]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"';}
 function download(name,text,type='application/json'){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function capture(result,isDemo){
  if(result.type!=='ginjo-result'||result.version!==1||!result.current||!Number.isFinite(result.current.rate)||!['people','missing','off','diagnostics','candidates'].every(name=>Array.isArray(result[name])))throw Error('상태출력 결과 JSON의 필수 값이 없습니다. 최신 내보내기 스크립트를 사용하세요.');
@@ -4216,7 +4108,6 @@ function renderTable(){
  $('table-head').innerHTML='<tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr>';$('table-body').innerHTML=body.join('');$('empty').classList.toggle('hidden',rows.length>0);
  $('table-note').textContent=state.view==='candidates'?'근무표·현재 상태로 추정한 후보입니다. 데일리의 OT·수기 예외 반영 여부에 따라 실제 원인과 다를 수 있습니다.':state.view==='history'?'브라우저를 닫으면 이 화면의 이력은 사라집니다. 필요한 결과는 내보내기로 보관하세요.':'1명 = 60분. 신입 교육 제외·반차·OT·등록 제외를 반영하며, 제외 시간의 회의는 이중 차감하지 않습니다.';
 }
-async function loadFile(file){try{if(!file)return;const data=B.decodeJSON(await file.text());receive(data,false);toast('JSON 파일을 불러왔습니다.');}catch(error){fail(error);}finally{$('file-input').value='';}}
 for(let i=0;i<10;i++)$('exclusion-rows').insertAdjacentHTML('beforeend',`<tr><td><input data-col="name" aria-label="제외 ${i+1} 이름 또는 사번" placeholder="${i+1}. 이름 / 사번" autocomplete="off"></td><td><input class="time" data-col="start" aria-label="제외 ${i+1} 시작" placeholder="1300" maxlength="5" inputmode="numeric"></td><td><input class="time" data-col="end" aria-label="제외 ${i+1} 종료" placeholder="1330" maxlength="5" inputmode="numeric"></td></tr>`);
 document.querySelectorAll('textarea,input').forEach(input=>input.addEventListener('input',()=>{if(input.closest&&input.closest('#log-list'))return;if(['edu-raw','search','shared-copy-text','shared-form-config','report-text','pv-name','pv-start','pv-end','manual-name','manual-start','manual-end','adj-name','adj-start','adj-end'].includes(input.id)||input.id.startsWith('daily-'))return;state.dirty=true;if(input.id==='raw'){state.rawSample=false;useCurrentStatusTime();state.result=null;render();}if(['date','time'].includes(input.id)){state.statusFromShared=false;$('use-now').checked=false;}if(APP_CONFIG.sharedEnabled)sharedStatus('입력을 변경했습니다. 아직 공유 저장하지 않았습니다.');}));
 $('shared-save-jump').addEventListener('click',()=>$('shared-panel').scrollIntoView({behavior:'smooth',block:'start'}));
@@ -5062,11 +4953,6 @@ function renderForecast(){
  }).join('');
 }
 /* 이번달 교육인원 */
-function eduKey(name){return String(name||'').replace(/\s+/g,'').toLowerCase();}
-function lookupPerson(text){
- const q=String(text||'').trim();if(!q||!state.daily)return null;const up=q.toUpperCase(),k=eduKey(q),list=state.daily.schedule||[];
- return list.find(r=>String(r.id||'').trim().toUpperCase()===up)||list.find(r=>eduKey(r.name)===k)||null;
-}
 function shiftSpan(shift){const m=[...String(shift||'').matchAll(/(\d{1,2}):?(\d{2})/g)];if(m.length<2)return null;const a=Number(m[0][1])*60+Number(m[0][2]),b=Number(m[1][1])*60+Number(m[1][2]);return ((b-a)%1440+1440)%1440;}
 function shiftKind(row){if(!row)return '';if(/\(\s*209\s*\)/.test(row.shift||''))return '8H';if(/\(\s*84\s*\)/.test(row.shift||''))return '주말';if(/\(\s*105\s*\)/.test(row.shift||''))return '기타';return shiftSpan(row.shift)===540?'8H':'기타';}
 function setEduEntries(list){
@@ -5386,7 +5272,6 @@ function eduLeftMap(){
  return map;
 }
 function eduNearList(){return [...eduLeftMap().values()].filter(x=>x.left<=3600).sort((a,b)=>a.left-b.left);}
-function eduTagFor(id){const x=eduLeftMap().get(String(id||'').toLowerCase());if(!x||x.left>3600)return '';return x.left<0?'<span class="pill red">한도 초과</span>':'<span class="pill amber">한도 임박</span>';}
 
 /* 8) OT 현황 */
 function otKey(date){return 'ginjo-ot-'+date;}
@@ -5456,7 +5341,6 @@ function setOTState(keys,to){
  for(const k of keys){const [h,id]=k.split('|');const stored=otStoredState(v,k,Number(h)===now.hour&&present.has(id));if(stored===to)delete p[k];else p[k]=to;}
  otPendingSet(p);AUTO.lastInput=Date.now();renderOT();
 }
-function setOTDone(keys,done){setOTState(keys,done?'done':'work');}
 async function saveOTPending(){
  const date=state.daily?.date;if(!date)return;const p=otPendingGet(),keys=Object.keys(p);if(!keys.length&&!otRetry)return;
  const v=loadOT(date),ts=Date.now();for(const k of keys){const to=otPendTo(p[k]);if(to==='done'){v.done[k]=ts;}else{if((v.done[k]||0)>0)v.done[k]=-ts;v.man[k]=to==='work'?ts:-ts;}}saveOT(date,v);otPendingSet({});if(keys.length)logChange('OT 취합 저장 · '+keys.map(k=>{const [h,id]=k.split('|');const row=(state.daily.schedule||[]).find(x=>String(x.idKey??x.id).toLowerCase()===String(id).toLowerCase());return (row?.name||id)+'('+String(Number(h)%24).padStart(2,'0')+'시 '+({done:'완료',work:'근무 확인',wait:'안 옴'}[otPendTo(p[k])]||'')+')';}).join(', '));
@@ -6463,7 +6347,7 @@ function kindRender(){
  const box=$('kind-body'),cnt=$('kind-count');if(!box)return;
  const ks=Object.keys(KIND_STATE).sort(),pad=n=>String(n).padStart(2,'0'),tm=ms=>{if(!ms)return '—';const d=new Date(ms+9*3600000);return pad(d.getUTCMonth()+1)+'/'+pad(d.getUTCDate())+' '+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes());};
  cnt.textContent=ks.length?ks.length+'종류 수신':'수신 없음';
- box.innerHTML=ks.length?'<table class="dm-table"><thead><tr><th>종류</th><th>크기(자)</th><th>파일 안 시각(at)</th><th>상태</th></tr></thead><tbody>'+ks.map(k=>{const s=KIND_STATE[k];return '<tr><td><b>'+esc(k)+'</b></td><td class="n">'+s.n.toLocaleString()+'</td><td>'+tm(s.at)+'</td><td>'+(s.err?'<span class="dm-chip no">'+esc(s.err)+'</span>':s.n>50000?'<span class="dm-chip no">5만자 넘음</span>':'<span class="dm-chip ok">정상</span>')+(KIND_HANDLERS[k]?'':' <small>(반영 기능 없음 · 받기만 함)</small>')+'</td></tr>';}).join('')+'</tbody></table>':'<p class="tiny">아직 받은 종류가 없습니다. 위 버튼으로 테스트 파일을 쓰고, 플로우 → 화면 만드는 플로우를 거쳐 새 HTML을 열면 여기에 test가 보입니다.</p>';
+ box.innerHTML=ks.length?'<table class="dm-table"><thead><tr><th>종류</th><th>크기(자)</th><th>파일 안 시각(at)</th><th>상태</th></tr></thead><tbody>'+ks.map(k=>{const s=KIND_STATE[k];return '<tr><td><b>'+esc(k)+'</b></td><td class="n">'+s.n.toLocaleString()+'</td><td>'+tm(s.at)+'</td><td>'+(s.err?'<span class="dm-chip no">'+esc(s.err)+'</span>':s.n>50000?'<span class="dm-chip no">5만자 넘음</span>':'<span class="dm-chip ok">정상</span>')+(KIND_HANDLERS[k]?'':' <small>(반영 기능 없음 · 받기만 함)</small>')+' <small>('+esc(s.src||'플로우')+')</small>'+'</td></tr>';}).join('')+'</tbody></table>':'<p class="tiny">아직 받은 종류가 없습니다. 위 버튼으로 테스트 파일을 쓰고, 플로우 → 화면 만드는 플로우를 거쳐 새 HTML을 열면 여기에 test가 보입니다.</p>';
 }
 document.addEventListener('click',e=>{if(!e.target||e.target.id!=='kind-test')return;
  kindEnqueue('test',()=>({v:1,at:Date.now(),by:(typeof myName==='function'?myName():''),msg:'연결 확인'}),r=>{if(r==='ok')toast('공유데이터 폴더에 test 파일을 썼습니다. 플로우가 도는 동안 잠시 기다리세요.');});});
@@ -7932,4 +7816,4 @@ function devRestoreApply(obj){
 window.addEventListener('beforeunload',()=>bridge.stop());setInterval(updateBadge,30000);fillTime();
 if(APP_CONFIG.embedded){loadEmbedded();state.inputDay=state.inputDay||bizDate();autoStart();}else{sample();}
 })();
-</script></body></html>
+</script></body></html>
