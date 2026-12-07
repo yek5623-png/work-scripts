@@ -5,7 +5,7 @@ import json, re, sys, os
 SRC = '/home/claude/work-scripts/긴급조치_투입률/템플릿/긴조웹_템플릿.txt'
 SRC_TS = '/home/claude/work-scripts/긴급조치_투입률/데일리/데일리_읽기_스크립트.ts'
 OUT_DIR = '/home/claude/work-scripts/인앱귀책_투입률'
-VERSION = '20261201.61'
+VERSION = '20261201.62'
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
@@ -190,7 +190,7 @@ def make_inner():
     t = rep(t, "devCopy('[긴조 로그 · 최근 '", "devCopy('['+APP_CONFIG.name+' 로그 · 최근 '")
     t = rep(t, "download('긴조_백업_'+", "download(APP_CONFIG.name+'_백업_'+")
 
-    t = rep(t, '<span>GINJO DESK / html만 20261201.61</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
+    t = rep(t, '<span>GINJO DESK / html만 20261201.62</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
 
     t = rep(t, 'const KIND_SPLIT=true;', 'const KIND_SPLIT=false;')  # 인앱귀책은 종류별 분리 플로우가 없어 기존 방식 유지
 
@@ -245,6 +245,8 @@ def make_inner():
     t = rep(t, "o.tr.classList.toggle('done',/^O+$/.test(r.c))", "o.tr.classList.toggle('done',/^O+$/.test(nbC(r.c)))")
     t = rep(t, "for(let k=0;k<13;k++)if(r.c[k]!=='O')miss.push(NB_COLS[k]);", "for(let k=0;k<13;k++)if(!NB_HIDE.includes(k)&&r.c[k]!=='O')miss.push(NB_COLS[k]);")
 
+    # 숨긴 열만큼 비고 칸을 넓힘
+    t = rep(t, "Array(13-NB_HIDE.length).fill(3.4),[12.7,3.6]", "Array(13-NB_HIDE.length).fill(3.4),[12.7+3.4*NB_HIDE.length,3.6]")
     # 행정 메일 발송 열은 (숨긴) 메일 발송 열의 색(nb-g2)을 씀
     t = rep(t, "const NB_CLS=['nb-g1','nb-g2','nb-g1','nb-g1','nb-iv','nb-iv',", "const NB_CLS=['nb-g1','nb-g2','nb-g1','nb-g1','nb-iv','nb-g2',")
     # 남은 한글 이름 점검
@@ -286,7 +288,7 @@ const APPS=[
 ];
 const MENU=[
  ['people','현황'],['issues','문제 예상 인원'],['ot','OT 현황'],/* ['handover','인수인계'], */ ['forecast','10일 예상'],['macro','매크로 모음'],
- {g:'재직 관련',items:[['roster','재직 리스트'],['newbie','IN / OUT'],['tsnap','월별 팀 구성'],['approve','품의상신'],['elist','교육 리스트']]},
+ {g:'재직 관련',items:[['roster','재직 리스트'],['leave','장기 휴무 인원'],['newbie','IN / OUT'],['tsnap','월별 팀 구성'],['approve','품의상신'],['elist','교육 리스트']]},
  /* ['rt','실시간 배정'], */['edu','교육 인원'],['ext','외부 팀즈','inapp'],null,['daily','데일리 수정'],['settings','연결·저장'],['@last','↺ 마지막 데일리']
 ];
 const DAILY_TS=__DAILY_TS__;
