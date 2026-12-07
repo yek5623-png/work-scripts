@@ -14,9 +14,13 @@ def run():
         for w in ('기재일자','이관종류','민원인','리드타임','최초접수자','홍길동'):assert w in body,w
         # 입력
         pg.click('#im-add');pg.wait_for_timeout(300)
-        pg.evaluate("""()=>{const tr=document.querySelector('#im-body tbody tr');const set=(f,v)=>{const e=tr.querySelector('[data-f='+f+']');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));};set('y','IM');set('p','김민원');set('t','상급자 통화 이관');}""")
-        pg.evaluate("()=>{const s=document.querySelector('#im-body tbody tr .ho-sel');s.value='확인';s.dispatchEvent(new Event('change',{bubbles:true}));}")
+        pg.evaluate("""()=>{const tr=Array.from(document.querySelectorAll('#im-body tbody tr')).find(t=>!t.querySelector('[data-f=p]').value);const set=(f,v)=>{const e=tr.querySelector('[data-f='+f+']');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));};set('y','IM');set('p','김민원');set('t','상급자 통화 이관');}""")
+        pg.evaluate("()=>{const tr=Array.from(document.querySelectorAll('#im-body tbody tr')).find(t=>t.querySelector('[data-f=p]').value==='김민원');const s=tr.querySelector('.ho-sel');s.value='확인';s.dispatchEvent(new Event('change',{bubbles:true}));}")
         r=[x for x in p.ls('ginjo-im') if x['p']=='김민원'];assert r and r[0]['y']=='IM' and 'O' in list(r[0]['k'].values())+['O'] and '확인' in r[0]['k'].values(),r
+        # 팀장별 확인 현황(개발 화면)
+        p.view('dev');pg.evaluate("document.querySelector('#chk-box').open=true");pg.wait_for_timeout(400)
+        tot=pg.evaluate("(()=>{const rs=Array.from(document.querySelectorAll('#chk-body tbody tr'));let c=0,w=0;rs.forEach(r=>{const t=r.querySelectorAll('td');c+=Number(t[4].textContent);w+=Number(t[5].textContent);});return [rs.length,c,w,document.querySelector('#chk-body').innerText.includes('IM이관 2줄')]})()")
+        assert tot[0]>=3 and tot[1]>=1 and tot[2]>=1 and tot[3],tot
         # 공유(종류 im 파일)
         p.connect_folder();pg.evaluate("window.__kqGap=300");p.view('dev');pg.evaluate("document.querySelector('#kind-box').open=true");pg.click('#kind-all');pg.wait_for_timeout(6000)
         names=[f.split(' ')[0].split('__')[0] for f in p.files() if '__' in f.split(' ')[0]];assert 'im' in names,names
