@@ -5,7 +5,7 @@ import json, re, sys, os
 SRC = '/home/claude/work-scripts/긴급조치_투입률/템플릿/긴조웹_템플릿.txt'
 SRC_TS = '/home/claude/work-scripts/긴급조치_투입률/데일리/데일리_읽기_스크립트.ts'
 OUT_DIR = '/home/claude/work-scripts/인앱귀책_투입률'
-VERSION = '20261201.65'
+VERSION = '20261201.66'
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
@@ -190,7 +190,7 @@ def make_inner():
     t = rep(t, "devCopy('[긴조 로그 · 최근 '", "devCopy('['+APP_CONFIG.name+' 로그 · 최근 '")
     t = rep(t, "download('긴조_백업_'+", "download(APP_CONFIG.name+'_백업_'+")
 
-    t = rep(t, '<span>GINJO DESK / html만 20261201.65</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
+    t = rep(t, '<span>GINJO DESK / html만 20261201.66</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
 
     t = rep(t, 'const KIND_SPLIT=true;', 'const KIND_SPLIT=false;')  # 인앱귀책은 종류별 분리 플로우가 없어 기존 방식 유지
 
@@ -281,7 +281,7 @@ body{display:grid;grid-template-columns:136px minmax(0,1fr);font-family:system-u
 .frames{position:relative;height:100vh;min-width:0}.frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}.frames iframe[hidden]{display:none}
 .boot{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;pointer-events:none}
 
-.switch{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:0 2px}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0 2px}.sw[data-head=common]{grid-column:1/-1;justify-self:center;width:60px;height:60px;font-size:13px}
 .sw{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:800;padding:7px 0;border-radius:8px;cursor:pointer}
 .sw:hover{background:var(--hover)}.sw.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .swname{font-size:10.5px;color:var(--mut);text-align:center;margin:-2px 0 2px}
@@ -339,7 +339,7 @@ function call(key,view){
 /* ---- 사이드바 ---- */
 function buildSide(){
  let h='<div class="title"><b>투입률</b>운영 메뉴</div><div class="switch">';
- for(const a of APPS)h+='<button type="button" class="sw" data-head="'+a.key+'" title="'+esc(a.full)+'">'+esc(a.name)+'</button>';
+ for(const a of [APPS[2],APPS[0],APPS[1]])h+='<button type="button" class="sw" data-head="'+a.key+'" title="'+esc(a.full)+'">'+esc(a.name)+'</button>';
  h+='</div><div class="swname" id="swname"></div>';
  for(const a of APPS){
   h+='<div class="grp" data-app="'+a.key+'"><div class="grp-body">';
