@@ -1220,7 +1220,7 @@ html.dark .dev-k.error{background:#3a1c19;color:#f4bdb7}html.dark .dev-k.share{b
 
 <section id="settings" class="settings"><div class="settings-grid"><article class="panel"><div class="panel-heading"><div><div class="step">CONNECTION</div><h2>연결·저장</h2></div></div><div class="panel-body"><p id="embedded-note">이 화면은 Power Automate가 HTML 안에 넣은 데일리로 계산하고, 1분마다 새 데일리를 다시 읽습니다.</p><p class="tiny hidden" id="folder-state"></p></div></article><article class="panel"><div class="panel-heading"><div><div class="step">SHARE · SCRIPT</div><h2>공유 저장 · 스크립트</h2></div></div><div class="panel-body"><p class="tiny">공유 저장은 ③ 자동 저장 폴더로 연결합니다. 화면 오른쪽 위 공유 저장 표시로 연결 상태를 확인하고, 연결이 안 되어 있으면 눌러서 연결하세요.</p><div class="code-button"><span>데일리 웹 내보내기 (Office Script)</span><button data-code="daily">코드 복사</button></div></div></article><article class="panel manual-card"><div class="panel-heading"><div><div class="step">MANUAL</div><h2>데일리 수동 불러오기</h2><p class="sub">플로우가 멈췄을 때만 쓰세요. 엑셀 웹에서 <b>수동용 스크립트</b>를 실행하고, 출력된 긴 글자를 전부 복사해 붙여넣으면 됩니다.</p></div></div><div class="panel-body"><textarea id="manual-json" spellcheck="false" placeholder='{"type":"ginjo-daily-blocks", ... } 로 시작하는 글자를 통째로 붙여넣으세요.'></textarea><div class="manual-actions"><span class="tiny" id="manual-state"></span><button type="button" class="quiet" id="manual-file">JSON 파일 선택</button><button type="button" class="quiet" id="manual-last">마지막 정상 데일리 열기</button><button type="button" class="quiet" id="manual-clear">수동 데일리 해제</button><button type="button" class="primary" id="manual-load">불러오기 (이 PC만)</button></div><div class="manual-share"><div><b>모든 팀장님 화면에 반영</b><span class="tiny">붙여넣은 데일리를 넣은 대시보드 HTML을 만들어, 동기화 폴더의 대시보드 파일에 덮어씁니다. 플로우가 하는 일과 같아서 1분 새로고침에도 유지되고 다른 팀장님 화면도 바뀝니다.</span></div><button type="button" class="primary" id="manual-publish">대시보드 HTML 덮어쓰기</button></div></div></article></div></section>
 <section id="shared-panel" class="shared-panel hidden"><div><strong>공유 입력</strong><p id="shared-status">공유 저장 내용을 확인하고 있습니다.</p><small>저장 후 기존 자동화의 다음 실행에 반영됩니다. 반영되면 화면이 자동으로 갱신됩니다.</small></div><div class="shared-actions"><button id="shared-prepare-btn" class="primary">① 저장할 내용 복사</button><a id="shared-open-link" class="button-link" target="_blank" rel="noopener noreferrer">② 공유 저장창 열기 ↗</a><button id="shared-folder-btn" title="한 번 연결하면 계산할 때 공유 저장 파일이 자동으로 저장됩니다">③ 자동 저장 폴더 연결</button></div></section>
-<div class="error" id="error-box"><span id="error-text"></span><button id="debug-btn">오류 상세</button></div><section class="bottom-connection" aria-label="연결 상태"><div class="connection-line"><span class="badge sample" id="connection-badge">연결 확인 중</span><span>③ 자동 저장 폴더를 연결해 두면 계산 버튼을 누를 때 공유 저장 파일이 자동으로 저장됩니다. 연결하지 않았다면 ① 저장할 내용 복사 → ② 공유 저장창의 Payload 칸에 붙여넣고 저장하세요.</span></div><div class="banner" id="mode-banner"><div><strong>샘플 데이터입니다.</strong> 실제 회사 자료가 아닙니다. 연결 · 사용 방법에서 업무 파일을 연결하세요.</div><button class="quiet" id="setup-btn">연결 설정 →</button></div></section><footer><span id="footer-source">샘플 · 회사 데이터 연결 전</span><span>GINJO DESK / html만 20261201.45</span></footer></main></div>
+<div class="error" id="error-box"><span id="error-text"></span><button id="debug-btn">오류 상세</button></div><section class="bottom-connection" aria-label="연결 상태"><div class="connection-line"><span class="badge sample" id="connection-badge">연결 확인 중</span><span>③ 자동 저장 폴더를 연결해 두면 계산 버튼을 누를 때 공유 저장 파일이 자동으로 저장됩니다. 연결하지 않았다면 ① 저장할 내용 복사 → ② 공유 저장창의 Payload 칸에 붙여넣고 저장하세요.</span></div><div class="banner" id="mode-banner"><div><strong>샘플 데이터입니다.</strong> 실제 회사 자료가 아닙니다. 연결 · 사용 방법에서 업무 파일을 연결하세요.</div><button class="quiet" id="setup-btn">연결 설정 →</button></div></section><footer><span id="footer-source">샘플 · 회사 데이터 연결 전</span><span>GINJO DESK / html만 20261201.46</span></footer></main></div>
 <dialog id="dev-pw-dialog" class="report-dialog"><h2>개발 테스트 로그</h2><p class="tiny">비밀번호를 입력하세요.</p><input type="password" id="dev-pw-input" autocomplete="off" aria-label="비밀번호" style="width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:8px"><p class="tiny" id="dev-pw-err" style="color:#c0392b;min-height:16px"></p><div class="actions"><button class="primary" id="dev-pw-ok" type="button">확인</button><button id="dev-pw-cancel" type="button">취소</button></div></dialog><dialog id="report-dialog" class="report-dialog"><h2>보고 복사</h2><p class="tiny">아래 내용을 확인하고 복사하세요. 직접 고쳐서 복사해도 됩니다.</p><textarea id="report-text" spellcheck="false" aria-label="보고 내용"></textarea><div class="actions"><button class="primary" id="report-copy">복사</button><button id="report-close">닫기</button></div></dialog>
 <dialog id="shared-save-dialog"><h2>공유 저장 준비</h2><p id="shared-copy-note">아직 저장되지 않았습니다. 아래 내용을 공유 저장창의 Payload 칸에 붙여넣고 저장하세요.</p><div class="shared-actions"><button id="shared-copy-again">다시 복사</button><a id="shared-dialog-link" class="button-link" target="_blank" rel="noopener noreferrer">공유 저장창 열기 ↗</a></div><textarea id="shared-copy-text" readonly aria-label="공유 저장할 내용" spellcheck="false"></textarea><p class="tiny">공유 저장창에서 저장을 눌러야 서버에 저장됩니다. 다음 자동화 실행 후 화면이 자동 갱신되며 복원됩니다. 최대 1~2분 걸릴 수 있습니다. 다른 팀장님과 동시에 저장하면 마지막 저장 내용이 공유됩니다.</p><details><summary>공유 저장창이 열리지 않을 때</summary><p>아래 주소를 복사해 회사 브라우저의 새 탭에서 여세요.</p><p id="shared-form-address" class="shared-form-address"></p></details><div class="actions"><button id="shared-save-close">닫기</button></div></dialog><input id="file-input" type="file" accept=".json,application/json" hidden><dialog id="dialog"><h2 id="dialog-title">오류 상세</h2><pre id="dialog-text"></pre><textarea id="dialog-input" class="hidden" aria-label="JSON 붙여넣기" style="width:100%;height:300px"></textarea><div class="actions"><button id="dialog-copy">복사</button><button id="dialog-apply" class="primary hidden">불러오기</button><button id="dialog-close">닫기</button></div></dialog><div id="toast" role="status"></div>
 <script>
@@ -4263,7 +4263,7 @@ async function prepareShared(){
    B.validateRequest({raw:$('raw').value,calculationAt:at,exclusions:fields(),training:lines('training'),exceptions:lines('exceptions')});calculate();at=state.result.at;date=state.result.date;
   }else if(!state.manualDailyEdits&&!traineesFromUI().length&&!(state.edu||[]).length&&!state.eduReport&&!(state.adjust||[]).length&&!fields().some(r=>r.name)&&!sideShareHas())throw Error('상태 원문을 넣거나 저장할 입력을 먼저 등록하세요.');
   if(E.businessClock(at).date!==date)throw Error('저장 기준 시각과 데일리 운영일이 다릅니다. 기준 날짜와 시각을 확인하세요.');
-  const payload=S.makeSharedPayload({savedBy:myName(),savedAt:Date.now(),date,calculationAt:at,raw:$('raw').value,exclusions:fields(),training:lines('training'),exceptions:lines('exceptions'),trainees:traineesFromUI(),edu:state.edu||[],...(state.eduReport?{eduReport:state.eduReport}:{}),...(otSharedPart()?{ot:otSharedPart()}:{}),...(hourLogSharedPart()?{hourLog:hourLogSharedPart()}:{}),...(stampsForShare()?{stamps:stampsForShare()}:{}),...(changesSharedPart()?{changes:changesSharedPart()}:{}),...(rtSharedPart()||{}),...(macroSharedPart()||{}),...(handoverSharedPart()||{}),...(rosterSharedPart()||{}),...(leaveSharedPart()||{}),...(newbieSharedPart()||{}),...(outpSharedPart()||{}),...(apprSharedPart()||{}),...(guidesSharedPart()||{}),...(sheetsSharedPart()||{}),...(otsSharedPart()||{}),...(elistSharedPart()||{}),...(tsnapSharedPart()||{}),...(actSharedPart()||{}),...(noticesSharedPart()||{}),...(devpwSharedPart()||{}),...(devSharedPart()||{}),...(extSharedPart()||{}),...((state.adjust||[]).length?{adjust:state.adjust}:{}),...(state.manualDailyEdits?{dailyEdits:state.manualDailyEdits}:{})});
+  try{ksShare(false);}catch{}const payload=S.makeSharedPayload({savedBy:myName(),savedAt:Date.now(),date,calculationAt:at,raw:$('raw').value,exclusions:fields(),training:lines('training'),exceptions:lines('exceptions'),trainees:traineesFromUI(),edu:state.edu||[],...(state.eduReport?{eduReport:state.eduReport}:{}),...(otSharedPart()?{ot:otSharedPart()}:{}),...(hourLogSharedPart()?{hourLog:hourLogSharedPart()}:{}),...(stampsForShare()?{stamps:stampsForShare()}:{}),...(changesSharedPart()?{changes:changesSharedPart()}:{}),...(rtSharedPart()||{}),...ksOld(macroSharedPart),...(handoverSharedPart()||{}),...(rosterSharedPart()||{}),...(leaveSharedPart()||{}),...(newbieSharedPart()||{}),...(outpSharedPart()||{}),...(apprSharedPart()||{}),...ksOld(guidesSharedPart),...ksOld(sheetsSharedPart),...(otsSharedPart()||{}),...ksOld(elistSharedPart),...ksOld(tsnapSharedPart),...ksOld(actSharedPart),...(noticesSharedPart()||{}),...(devpwSharedPart()||{}),...(devSharedPart()||{}),...ksOld(extSharedPart),...((state.adjust||[]).length?{adjust:state.adjust}:{}),...(state.manualDailyEdits?{dailyEdits:state.manualDailyEdits}:{})});
   $('shared-copy-text').value=payload;$('shared-save-dialog').showModal();
   sharedStatus('저장할 내용을 준비했습니다. 수기 데일리도 포함됩니다. 아직 저장되지 않았으니 공유 저장창의 Payload 칸에 붙여넣고 저장하세요.');
   try{await navigator.clipboard.writeText(payload);$('shared-copy-note').textContent='복사했습니다. 공유 저장창의 Payload 칸 전체에 붙여넣고 저장하세요. 수기 데일리도 함께 저장됩니다.';}
@@ -4579,7 +4579,7 @@ async function autoShareAfterRun(opt){
   const ls=state.lastSharedInput,borrow=(!hasRaw&&ls&&typeof ls.raw==='string'&&ls.raw.trim()&&ls.date===E.businessClock(calculationClock()).date)?ls:null;
   const at=hasRaw?state.result.at:(borrow?borrow.calculationAt:calculationClock()),date=hasRaw?state.result.date:E.businessClock(at).date;
   if(E.businessClock(at).date!==date)throw Error('저장 기준 시각과 데일리 운영일이 다릅니다.');
-  const payload=S.makeSharedPayload({savedBy:myName(),savedAt:Date.now(),date,calculationAt:at,raw:hasRaw?$('raw').value:(borrow?borrow.raw:''),exclusions:fields(),training:lines('training'),exceptions:lines('exceptions'),trainees:traineesFromUI(),edu:state.edu||[],...(state.eduReport?{eduReport:state.eduReport}:{}),...(otSharedPart()?{ot:otSharedPart()}:{}),...(hourLogSharedPart()?{hourLog:hourLogSharedPart()}:{}),...(stampsForShare()?{stamps:stampsForShare()}:{}),...(changesSharedPart()?{changes:changesSharedPart()}:{}),...(rtSharedPart()||{}),...(macroSharedPart()||{}),...(handoverSharedPart()||{}),...(rosterSharedPart()||{}),...(leaveSharedPart()||{}),...(newbieSharedPart()||{}),...(outpSharedPart()||{}),...(apprSharedPart()||{}),...(guidesSharedPart()||{}),...(sheetsSharedPart()||{}),...(otsSharedPart()||{}),...(elistSharedPart()||{}),...(tsnapSharedPart()||{}),...(actSharedPart()||{}),...(noticesSharedPart()||{}),...(devpwSharedPart()||{}),...(devSharedPart()||{}),...(extSharedPart()||{}),...((state.adjust||[]).length?{adjust:state.adjust}:{}),...(state.manualDailyEdits?{dailyEdits:state.manualDailyEdits}:{})});
+  try{ksShare(false);}catch{}const payload=S.makeSharedPayload({savedBy:myName(),savedAt:Date.now(),date,calculationAt:at,raw:hasRaw?$('raw').value:(borrow?borrow.raw:''),exclusions:fields(),training:lines('training'),exceptions:lines('exceptions'),trainees:traineesFromUI(),edu:state.edu||[],...(state.eduReport?{eduReport:state.eduReport}:{}),...(otSharedPart()?{ot:otSharedPart()}:{}),...(hourLogSharedPart()?{hourLog:hourLogSharedPart()}:{}),...(stampsForShare()?{stamps:stampsForShare()}:{}),...(changesSharedPart()?{changes:changesSharedPart()}:{}),...(rtSharedPart()||{}),...ksOld(macroSharedPart),...(handoverSharedPart()||{}),...(rosterSharedPart()||{}),...(leaveSharedPart()||{}),...(newbieSharedPart()||{}),...(outpSharedPart()||{}),...(apprSharedPart()||{}),...ksOld(guidesSharedPart),...ksOld(sheetsSharedPart),...(otsSharedPart()||{}),...ksOld(elistSharedPart),...ksOld(tsnapSharedPart),...ksOld(actSharedPart),...(noticesSharedPart()||{}),...(devpwSharedPart()||{}),...(devSharedPart()||{}),...ksOld(extSharedPart),...((state.adjust||[]).length?{adjust:state.adjust}:{}),...(state.manualDailyEdits?{dailyEdits:state.manualDailyEdits}:{})});
   const result=await shareWrite(payload);
   if(result!=='none'&&result!=='denied'){}else{try{$('issue-save-state').textContent='공유 저장 안 됨 · 오른쪽 위 공유 저장 연결 확인';$('issue-save-state').className='bad';}catch{}}
   if(result==='none')devLogAdd('share','공유 저장 폴더가 연결되지 않음');
@@ -7658,12 +7658,12 @@ function devLogAdd(kind,msg){
 window.__devLive=(kind,msg)=>devLogAdd(kind,msg);
 try{for(const [k,m] of (window.__devEarly||[]))devLogAdd(k,m);window.__devEarly=[];}catch{}
 /* 20261201.43: 개발 로그는 공유 입력(6만자 칸)에 싣지 않고 종류별 파일(k_devlog)로 따로 보냅니다. */
-function devSharedPart(){return null;}
+function devSharedPart(){if(KIND_SPLIT)return null;const db=devLoad();if(!db.list.length&&!db.clr)return null;return {devLog:{clr:db.clr,rows:db.list.slice(0,60).map(x=>[x.i,x.a,x.w,x.k,x.v,x.b,x.m])}};}
 const DEV_KIND={last:0,sig:'',t:0};
 function devKindPayload(){const db=devLoad();return {v:1,at:Date.now(),clr:db.clr,rows:db.list.slice(0,60).map(x=>[x.i,x.a,x.w,x.k,x.v,x.b,x.m])};}
 async function devKindShare(force){
  try{
-  if(state.demo)return;const p=devKindPayload();if(!p.rows.length&&!p.clr)return;
+  if(!KIND_SPLIT||state.demo)return;const p=devKindPayload();if(!p.rows.length&&!p.clr)return;
   const sig=p.clr+'|'+p.rows.map(r=>r[0]).join(',');
   if(!force&&sig===DEV_KIND.sig)return;
   if(Date.now()-DEV_KIND.t<45000&&!force){clearTimeout(DEV_KIND.w);DEV_KIND.w=setTimeout(()=>devKindShare(false),46000-(Date.now()-DEV_KIND.t));return;}
@@ -7673,6 +7673,34 @@ async function devKindShare(force){
  }catch{}
 }
 KIND_HANDLERS.devlog=o=>{mergeDevLog({devLog:{clr:o.clr,rows:o.rows}});};
+/* ===== 20261201.46 공유 입력 분리: 큰 자료를 종류별 파일(k_lib·k_ext·k_act·k_tsnap)로 따로 보냅니다. 분리를 끈 빌드(KIND_SPLIT=false)는 기존처럼 공유 입력에 싣습니다. ===== */
+const KIND_SPLIT=true;
+function ksOld(fn){return KIND_SPLIT?{}:(fn()||{});}
+const KSPLIT=[
+ {k:'lib',part:()=>({...(macroSharedPart()||{}),...(guidesSharedPart()||{}),...(sheetsSharedPart()||{}),...(elistSharedPart()||{})}),apply:o=>{if(o.macros)mergeMacros(o.macros);mergeGuides(o);mergeSheets(o);mergeElist(o);}},
+ {k:'ext',part:()=>extSharedPart()||{},apply:o=>mergeExt(o)},
+ {k:'act',part:()=>actSharedPart()||{},apply:o=>mergeAct(o)},
+ {k:'tsnap',part:()=>tsnapSharedPart()||{},apply:o=>mergeTsnap(o)}
+];
+if(KIND_SPLIT)for(const g of KSPLIT)KIND_HANDLERS[g.k]=o=>g.apply(o);
+const KS_KEY='ginjo-ks-sig',KS_T={};
+function ksSigLoad(){try{return JSON.parse(localStorage.getItem(KS_KEY)||'{}')||{};}catch{return {};}}
+async function ksShare(force){
+ if(!KIND_SPLIT||state.demo)return;
+ const sg=ksSigLoad();let dirty=false;
+ for(const g of KSPLIT){try{
+  const part=g.part(),body=JSON.stringify(part);if(!body||body==='{}')continue;
+  const old=sg[g.k]||{sig:'',t:0},now=Date.now();
+  if(!force){if(body.length+40>58000){try{devLogAdd('warning','공유 종류 '+g.k+' 크기 '+body.length.toLocaleString()+'자 · 6만자 한도에 가까움');}catch{}}
+   if(old.sig===body&&now-old.t<6*3600000)continue;if(now-(KS_T[g.k]||0)<45000)continue;}
+  KS_T[g.k]=now;
+  const r=await kindWrite(g.k,{v:1,at:now,...part});
+  if(r==='ok'){sg[g.k]={sig:body,t:now};dirty=true;}
+ }catch{}}
+ if(dirty){try{localStorage.setItem(KS_KEY,JSON.stringify(sg));}catch{}}
+}
+try{setTimeout(()=>ksShare(false),12000);setInterval(()=>ksShare(false),60000);}catch{}
+
 document.addEventListener('click',async e=>{if(!e.target||e.target.id!=='kind-devlog')return;
  try{const p=devKindPayload();const r=await kindWrite('devlog',p);toast(r==='ok'?'공유데이터 폴더에 devlog 파일을 썼습니다 ('+p.rows.length+'건). 플로우가 도는 동안 잠시 기다리세요.':'공유 저장 폴더에 쓰지 못했습니다 ('+r+'). 연결·저장에서 폴더 연결·권한을 확인하세요.');}
  catch(err){toast('개발 로그 보내기 실패: '+(err&&err.message||err));}});

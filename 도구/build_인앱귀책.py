@@ -1,0 +1,443 @@
+#!/usr/bin/env python3
+# 긴조웹_템플릿.txt(저장소 원본) -> 인앱귀책웹_템플릿.txt 변환 도구
+import json, re, sys, os
+
+SRC = '/home/claude/work-scripts/긴급조치_투입률/템플릿/긴조웹_템플릿.txt'
+SRC_TS = '/home/claude/work-scripts/긴급조치_투입률/데일리/데일리_읽기_스크립트.ts'
+OUT_DIR = '/home/claude/work-scripts/인앱귀책_투입률'
+VERSION = '20261201.46'
+
+LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
+
+def extend_rows(text, label):
+    n = 0
+    def sub(pat, repl):
+        nonlocal n
+        text2, c = re.subn(pat, repl, text)
+        n += c
+        return text2
+    text = sub(r'([A-Z]{1,2}6:[A-Z]{1,2})140\b', r'\g<1>%d' % LAST_ROW)
+    text = sub(r'r<=140\b', 'r<=%d' % LAST_ROW)
+    text = sub(r"\?140:29", '?%d:29' % LAST_ROW)
+    text = sub(r'row<=140\b', 'row<=%d' % LAST_ROW)
+    text = sub(r'\[3,18,140\]', '[3,18,%d]' % LAST_ROW)
+    text = sub(r',(6,\d+),135,', lambda m: ',%s,%d,' % (m.group(1), LAST_ROW - 5))
+    text = sub(r'schedule\.length>135', 'schedule.length>%d' % (LAST_ROW - 5))
+    print('행 확장(%s): %d곳' % (label, n))
+    return text
+
+def read(p):
+    with open(p, encoding='utf-8', newline='') as f:
+        return f.read().replace('\r\n', '\n')
+
+def rep(text, old, new, count=1):
+    n = text.count(old)
+    if n != count:
+        raise SystemExit('치환 실패(%d회 발견, %d회 기대): %r' % (n, count, old[:80]))
+    return text.replace(old, new)
+
+# ---------------------------------------------------------------- 1. 데일리 읽기 스크립트
+def make_daily_ts():
+    ts = read(SRC_TS)
+    ts = rep(ts, '// 데일리 원본을 수정하지 않고 읽기만 합니다.\n',
+             '// [__NAME__] 데일리 읽기 스크립트 (인앱귀책 투입률)\n'
+             '// 데일리 원본을 수정하지 않고 읽기만 합니다.\n')
+    ts = rep(ts, 'function main(\n',
+             '// ★ 이 데일리 엑셀의 시트 이름 앞부분입니다. 예: "__PREFIX__ 11(23)" 시트면 "__PREFIX__"\n'
+             'const 시트머리말 = "__PREFIX__";\n'
+             '// 위 이름의 시트가 없으면 예전 이름("긴급 11(23)")도 찾아봅니다. 필요 없으면 ""로 비워 두세요.\n'
+             'const 예전머리말 = "긴급";\n\n'
+             'function main(\n')
+    ts = rep(ts,
+             '  const name = sheetName(at.date);\n  const sheet = workbook.getWorksheet(name);\n\n  if (!sheet) {\n    throw new Error("원본에 " + name + " 시트가 없습니다. 원본 월 파일 선택을 확인하세요.");\n  }\n',
+             '  const name = findSheetName(workbook, at.date);\n  const sheet = workbook.getWorksheet(name);\n\n  if (!sheet) {\n    throw new Error("원본에 " + sheetName(at.date) + " 시트가 없습니다. 원본 월 파일 선택을 확인하세요.");\n  }\n')
+    ts = rep(ts,
+             '    const name = sheetName(date);\n    const sheet = workbook.getWorksheet(name);\n',
+             '    const name = findSheetName(workbook, date);\n    const sheet = workbook.getWorksheet(name);\n')
+    ts = rep(ts,
+             'function sheetName(date: string): string {\n  return "긴급 " + date.slice(5, 7) + "(" + Number(date.slice(8, 10)) + ")";\n}\n',
+             'function sheetName(date: string): string {\n  return 시트머리말 + " " + date.slice(5, 7) + "(" + Number(date.slice(8, 10)) + ")";\n}\n\n'
+             '// 시트머리말 시트를 먼저 찾고, 없으면 예전머리말 시트를 찾습니다. (시트 이름만 돌려줍니다)\n'
+             'function findSheetName(workbook: ExcelScript.Workbook, date: string): string {\n'
+             '  const name = sheetName(date);\n'
+             '  if (workbook.getWorksheet(name)) return name;\n'
+             '  if (예전머리말) {\n'
+             '    const oldName = 예전머리말 + " " + date.slice(5, 7) + "(" + Number(date.slice(8, 10)) + ")";\n'
+             '    if (workbook.getWorksheet(oldName)) return oldName;\n'
+             '  }\n'
+             '  return name;\n'
+             '}\n')
+    # ---- 재정비(20261124.1): 일부 실패가 전체 갱신을 멈추지 않게, 점검용 정보 추가
+    ts = rep(ts, 'const 예전머리말 = "긴급";\n',
+             'const 예전머리말 = "긴급";\n'
+             '// 오늘 시트에 엑셀 오류 셀(#N/A 등)이 있을 때: true면 그 칸만 빈칸으로 두고 계속 진행하며 warnings에 기록합니다.\n'
+             '// false면 예전처럼 실행을 멈춥니다. (멈추면 데일리.json이 갱신되지 않습니다)\n'
+             'const 오류셀허용 = true;\n'
+             '// 이 스크립트 버전입니다. 데일리.json 안의 scriptVersion 으로 어떤 스크립트가 돌았는지 확인할 수 있습니다.\n'
+             'const 스크립트버전 = "20261124.1";\n')
+    ts = rep(ts,
+             '  const today = readBlocks(sheet);\n  if (today.bad.length > 0) {\n    throw new Error(name + "!" + today.bad.join(", ") + "에 엑셀 오류가 있습니다.");\n  }\n',
+             '  const startedAt = Date.now();\n'
+             '  const warnings: string[] = [];\n'
+             '  const today = readBlocks(sheet);\n'
+             '  if (today.bad.length > 0) {\n'
+             '    if (!오류셀허용) {\n'
+             '      throw new Error(name + "!" + today.bad.join(", ") + "에 엑셀 오류가 있습니다.");\n'
+             '    }\n'
+             '    for (const b of today.blocks) {\n'
+             '      b.values = b.values.map(row => row.map(v => (isErr(v) ? "" : v)));\n'
+             '    }\n'
+             '    warnings.push(name + "!" + today.bad.join(", ") + " 엑셀 오류 칸을 빈칸으로 처리했습니다.");\n'
+             '  }\n')
+    ts = rep(ts,
+             '  const r = readForecast(workbook, at.date);\n  const forecast = r.forecast;\n',
+             '  // 향후 예상을 읽다가 실패해도 오늘 데일리 갱신은 계속합니다.\n'
+             '  let r: { forecast: ForecastItem[]; next: FullDay | undefined } = { forecast: [], next: undefined };\n'
+             '  try {\n'
+             '    r = readForecast(workbook, at.date);\n'
+             '  } catch (error) {\n'
+             '    warnings.push("향후 예상을 읽지 못했습니다: " + String(error));\n'
+             '  }\n'
+             '  const forecast = r.forecast;\n')
+    ts = rep(ts,
+             '    sourceSheet: name,\n    blocks: today.blocks,\n    forecast: forecast,\n    next: next\n  });\n',
+             '    sourceSheet: name,\n    blocks: today.blocks,\n    forecast: forecast,\n    next: next,\n'
+             '    scriptVersion: 스크립트버전,\n'
+             '    readMs: Date.now() - startedAt,\n'
+             '    lastRow: lastFilledRow(today.blocks[0].values),\n'
+             '    warnings: warnings\n  });\n')
+    ts = rep(ts, 'function sheetName(date: string): string {\n',
+             '// 사번(C열)이 있는 마지막 행 번호입니다. (점검용)\n'
+             'function lastFilledRow(values: Cell[][]): number {\n'
+             '  let last = 0;\n'
+             '  for (let i = 0; i < values.length; i++) {\n'
+             '    const v = String(values[i][0] ?? "").trim();\n'
+             '    if (v && v !== "-") last = i + 6;\n'
+             '  }\n'
+             '  return last;\n'
+             '}\n\nfunction sheetName(date: string): string {\n')
+    return extend_rows(ts, 'TS')
+
+# ---------------------------------------------------------------- 2. 앱 본문(안쪽 화면)
+def make_inner():
+    t = read(SRC)
+    i = t.index('<html lang="ko">')
+    t = t[i:]
+
+    # 설정 / 리소스: 쓰지 않는 엑셀 연결형 자료(RESOURCES의 daily 외)는 빼고 껍데기가 주는 설정을 씁니다.
+    a = t.index('const APP_CONFIG=')
+    r = t.index('const RESOURCES=')
+    # RESOURCES 객체 끝 찾기
+    start = r + len('const RESOURCES=')
+    d = 0; ins = False; esc = False; end = None
+    for j in range(start, len(t)):
+        c = t[j]
+        if ins:
+            if esc: esc = False
+            elif c == '\\': esc = True
+            elif c == '"': ins = False
+            continue
+        if c == '"': ins = True
+        elif c == '{': d += 1
+        elif c == '}':
+            d -= 1
+            if d == 0:
+                end = j + 1; break
+    assert t[end] == ';', t[end:end+20]
+    t = t[:a] + 'const APP_CONFIG=window.__CFG;const RESOURCES={"daily":APP_CONFIG.dailyScript};' + t[end+1:]
+
+    # 저장소 분리(껍데기가 이름표를 붙여 줍니다)
+    shim = ('<script>window.__CFG=__CFG_JSON__;(function(){try{var C=window.__CFG,P=C.ns+":",SH={"ginjo-theme":1,"ginjo-zoom":1,"ginjo-me":1,"ginjo-me-lock":1,"ginjo-ho-leaders":1,"ginjo-devpw":1};'
+            'function wrap(S,share){var k=function(n){n=String(n);return share&&SH[n]?n:P+n};'
+            'function keys(){var o=[];for(var i=0;i<S.length;i++){var x=S.key(i);if(x&&x.indexOf(P)===0)o.push(x.slice(P.length));}return o;}'
+            'return {getItem:function(n){return S.getItem(k(n))},setItem:function(n,v){S.setItem(k(n),String(v))},'
+            'removeItem:function(n){S.removeItem(k(n))},key:function(i){return keys()[i]===undefined?null:keys()[i]},'
+            'get length(){return keys().length},clear:function(){keys().forEach(function(n){S.removeItem(P+n)})}};}'
+            'Object.defineProperty(window,"localStorage",{value:wrap(window.localStorage,true),configurable:true});'
+            'Object.defineProperty(window,"sessionStorage",{value:wrap(window.sessionStorage,false),configurable:true});'
+            '}catch(e){}})();</script>')
+    assert t.index('<head><meta charset="utf-8">') < 200
+    t = t.replace('<head><meta charset="utf-8">', '<head><meta charset="utf-8">' + shim, 1)
+
+    t = rep(t, "indexedDB.open('ginjo-share',1)", "indexedDB.open('ginjo-share-'+APP_CONFIG.ns,1)")
+
+    # 1분마다 새 데일리 읽기: 껍데기 페이지에서 가져옵니다
+    t = rep(t, 'async function autoFetch(){\n',
+            'async function autoFetch(){return await parent.__shellFetch(APP_CONFIG.dataKey);}\nasync function __autoFetchOld(){\n')
+
+    # 수동 대시보드 덮어쓰기(껍데기 템플릿 기준)
+    t = rep(t, "toast('① 템플릿 파일을 고르세요 (긴조_수동용.html 또는 ginjo_template_….txt)');",
+            "toast('① 템플릿 파일을 고르세요 (인앱귀책웹_템플릿.txt)');")
+    t = rep(t, """const key='"embeddedData":"__GINJO_'+'DAILY_BASE64__"';""",
+            "const key=parent.__shellKey(APP_CONFIG.dataKey);")
+    t = rep(t, "데일리가 들어가기 전 템플릿(긴조_수동용.html 또는 ginjo_template_….txt)을 고르세요.",
+            "데일리가 들어가기 전 템플릿(인앱귀책웹_템플릿.txt)을 고르세요.")
+    t = rep(t, """const html=tpl.replace(key,'"embeddedData":"'+manualB64(JSON.stringify(pub))+'"');""",
+            "const html=parent.__shellPublish(tpl,APP_CONFIG.dataKey,manualB64(JSON.stringify(pub)));")
+    t = rep(t, "suggestedName:'긴조 대시보드.html'", "suggestedName:APP_CONFIG.name+' 대시보드.html'")
+
+    # 화면 문구 (인앱/귀책 이름 반영)
+    t = rep(t, "throw Error('긴조 데일리 JSON 파일이 아닙니다.');", "throw Error(APP_CONFIG.name+' 데일리 JSON 파일이 아닙니다.');")
+    t = rep(t, "throw Error('긴조 데일리·상태출력 결과·연결 설정 JSON이 아닙니다.');",
+            "throw Error(APP_CONFIG.name+' 데일리·상태출력 결과·연결 설정 JSON이 아닙니다.');")
+    t = rep(t, "{description:'긴조 JSON',", "{description:APP_CONFIG.name+' JSON',")
+    t = rep(t, "download(`긴조_${r.date}_", "download(`${APP_CONFIG.name}_${r.date}_")
+    t = rep(t, "투입률 공유드립니다. · [긴급조치]`;", "투입률 공유드립니다. · [${APP_CONFIG.full}]`;")
+    t = rep(t, "'\\n\\n[긴급조치]\\n'", "'\\n\\n['+APP_CONFIG.full+']\\n'")
+    t = rep(t, "const out=['[긴급조치 OT모집]'];", "const out=['['+APP_CONFIG.full+' OT모집]'];")
+    t = rep(t, "'[긴급조치 OT모집]\\n\\n모집이 필요한 날이 없습니다.'", "'['+APP_CONFIG.full+' OT모집]\\n\\n모집이 필요한 날이 없습니다.'")
+    t = rep(t, "throw Error('긴조 백업 파일이 아닙니다.');", "throw Error(APP_CONFIG.name+' 백업 파일이 아닙니다.');")
+    t = rep(t, "devCopy('[긴조 로그 · 최근 '", "devCopy('['+APP_CONFIG.name+' 로그 · 최근 '")
+    t = rep(t, "download('긴조_백업_'+", "download(APP_CONFIG.name+'_백업_'+")
+
+    t = rep(t, '<span>GINJO DESK / html만 20261201.46</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
+
+    t = rep(t, 'const KIND_SPLIT=true;', 'const KIND_SPLIT=false;')  # 인앱귀책은 종류별 분리 플로우가 없어 기존 방식 유지
+
+    # 화면 바꿀 때 껍데기에 알림
+    t = rep(t, "state.view=view;state.filter='전체';",
+            "state.view=view;state.filter='전체';try{parent.__shellView&&parent.__shellView(APP_CONFIG.key,view);}catch(e){}")
+
+    t = rep(t, "if(APP_CONFIG.embedded){loadEmbedded();", "window.__setView=setView;if(APP_CONFIG.embedded){loadEmbedded();")
+
+    # 안쪽 사이드바는 숨기고(껍데기 사이드바 사용) 메뉴 정리
+    t = rep(t, '<b>긴급조치</b>운영 메뉴', '<b>투입률</b>운영 메뉴')
+    t = rep(t, '<button data-view="macro">매크로 검색</button>', '')
+    # ---- 자동 새로고침: 안쪽 화면은 srcdoc(about:)라서 자기 주소로는 열기 방식을 알 수 없습니다. 바깥 껍데기의 주소를 봅니다.
+    t = rep(t, "if(location.protocol==='https:'||location.protocol==='http:'){AUTO.mode='fetch'",
+            "const PROTO=(()=>{try{return parent.location.protocol;}catch(e){return location.protocol;}})();\n if(PROTO==='https:'||PROTO==='http:'){AUTO.mode='fetch'")
+    t = rep(t, "else if(location.protocol==='file:'){AUTO.mode='reload'", "else if(PROTO==='file:'){AUTO.mode='reload'")
+    # 파일로 열었을 때: 안쪽 화면만이 아니라 바깥 전체를 다시 읽습니다. (두 화면 모두 입력 중이 아닐 때만)
+    t = rep(t, "autoPersistUI();location.reload();",
+            "if(parent&&parent.__shellReload){parent.__shellReload();}else{autoPersistUI();location.reload();}")
+    # 두 화면(인앱/귀책)이 같은 키를 덮어쓰지 않게 이름을 나눕니다.
+    t = rep(t, "sessionStorage.setItem('ginjo-ui',", "sessionStorage.setItem('ginjo-ui-'+APP_CONFIG.ns,")
+    t = rep(t, "sessionStorage.getItem('ginjo-ui')", "sessionStorage.getItem('ginjo-ui-'+APP_CONFIG.ns)")
+    t = rep(t, "sessionStorage.removeItem('ginjo-ui')", "sessionStorage.removeItem('ginjo-ui-'+APP_CONFIG.ns)", 2)
+    t = rep(t, "function autoBusy(){",
+            "window.__autoCanReload=function(){return !(autoBusy()||Date.now()-AUTO.lastInput<20000);};\nwindow.__autoPersist=function(){autoPersistUI();};\nfunction autoBusy(){")
+    # ---- 귀책: 15명 이하 별도 투입률 표(이슈 #7). 인원 2→.53/10 … 15→.89/1.15, 15명 초과는 기본 .95/1.05
+    t = rep(t, "const index=Array.from({length:14},(_,i)=>i+1).findIndex(n=>goal<=n);",
+            "const index=Array.from({length:14},(_,i)=>i+(APP_CONFIG.key==='gwijaek'?2:1)).findIndex(n=>goal<=n);")
+    # ---- 교육 인원: 오늘 데일리에 팀장이 있는 사람만 (다른 팀장 소속·고정 팀장 빈 카드 제외)
+    t = rep(t, "const row=find(p.id),k=p.id.toLowerCase(),",
+            "const row=find(p.id);if(!row||!String(row.leader||'').trim())continue;const k=p.id.toLowerCase(),")
+    t = rep(t, "if(!groups.get('배정없음')?.length)groups.delete('배정없음');",
+            "for(const [gn,gv] of [...groups])if(!gv.length)groups.delete(gn);\n if(!groups.get('배정없음')?.length)groups.delete('배정없음');")
+    t = rep(t, "오늘 데일리에 없는 인원은 붙여넣을 때 확인된 팀장으로 유지됩니다. 05:00이 지나도 유지되고, 달이 바뀌면 비워집니다.",
+            "오늘 데일리에 없거나 데일리에 팀장이 없는 인원은 표시하지 않습니다. 05:00이 지나도 붙여넣은 교육시간은 유지되고, 달이 바뀌면 비워집니다.")
+    # 데일리 갱신 멈춤 경고: 5분 → 10분 이상 멈췄을 때부터 표시 (인앱귀책 전용)
+    t = rep(t, 'if(age>=5)items.unshift(', 'if(age>=10)items.unshift(')
+    t = rep(t, '<button data-view="ext">외부 팀즈</button>', '<!-- <button data-view="ext">외부 팀즈</button> -->')
+    # 첫 </style> 앞에 규칙 추가
+    k = t.index('</style><script>try{if(localStorage')
+    t = t[:k] + '.slim-side{display:none!important}.app{display:block!important}.rtduty-card{display:none!important}@media(min-width:1100px){#dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}#dashboard .workspace{grid-template-columns:300px minmax(0,1fr)!important;gap:18px!important}}' + t[k:]
+
+    # 남은 한글 이름 점검
+    left = [m.group(0) for m in re.finditer(r'.{0,30}(긴조|긴급조치).{0,30}', t)]
+    if left:
+        print('※ 안쪽 본문에 남은 이름:', left[:10])
+    return extend_rows(t, '본문')
+
+# ---------------------------------------------------------------- 3. 껍데기(사이드바 + 2개 화면)
+SHELL_CSS = r"""
+:root{color-scheme:light;--side:#f7f4e4;--line:#e6dcc0;--ink:#5f4f36;--mut:#8f7d5f;--hover:#efe8cf;--act:#e3d6ae;--accent:#2f6fd6;--bg:#f3ede2}
+html.dark{color-scheme:dark;--side:#151c26;--line:#27323f;--ink:#e0e8f1;--mut:#a3b1c2;--hover:#1e2a3a;--act:#2a3b50;--bg:#0b1017}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg)}
+body{display:grid;grid-template-columns:136px minmax(0,1fr);font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink)}
+.side{background:var(--side);border-right:1px solid var(--line);height:100vh;overflow-x:hidden;overflow-y:auto;padding:14px 8px 14px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:5}
+.title{font-size:11px;color:var(--mut);padding:0 8px 6px;line-height:1.5}.title b{display:block;font-size:15px;color:var(--ink);font-weight:800;letter-spacing:.02em}
+.grp{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.grp-head{width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 10px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:800;cursor:pointer;text-align:left}
+.grp-head small{display:block;font-size:10px;font-weight:600;color:var(--mut);margin-top:2px}.grp-head i{font-style:normal;font-size:11px;color:var(--mut);transition:transform .15s}
+.grp:hover .grp-head,.grp:focus-within .grp-head{background:var(--hover)}.grp.cur .grp-head{background:var(--act)}.grp-head{border-radius:10px}
+.grp-body{display:none;padding:2px 4px 6px;gap:2px;flex-direction:column}.grp.cur .grp-body,.grp:hover .grp-body,.grp:focus-within .grp-body{display:flex}.grp:hover .grp-head i,.grp.cur .grp-head i{transform:rotate(90deg)}.side-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:8px}.side-foot button{width:100%;border:0;background:transparent;color:var(--mut);font:inherit;font-size:11px;text-align:left;padding:7px 8px;border-radius:6px;cursor:pointer}.side-foot button:hover{background:var(--hover)}.side-foot button.act{background:var(--act);color:var(--ink);font-weight:800}
+.grp-body button{display:flex;justify-content:space-between;align-items:center;gap:4px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:12px;text-align:left;padding:7px 8px;border-radius:6px;cursor:pointer}
+.grp-body button:hover{background:var(--hover)}.grp-body button.act{background:var(--act);font-weight:800}
+.sgrp{display:flex;flex-direction:column}.sgrp-head{display:flex!important;justify-content:space-between;font-weight:800!important}.sgrp-head i{font-style:normal;font-size:10px;color:var(--mut);transition:transform .15s}.sgrp.open .sgrp-head i{transform:rotate(90deg)}.sgrp-body{display:none;flex-direction:column;gap:2px;padding-left:10px}.sgrp.open .sgrp-body{display:flex}
+.grp-body hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+.badge{min-width:16px;padding:0 5px;border-radius:999px;background:#b54340;color:#fff;font-size:10px;font-weight:800;line-height:16px;text-align:center}.badge:empty{display:none}
+.frames{position:relative;height:100vh;min-width:0}.frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}.frames iframe[hidden]{display:none}
+.boot{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;pointer-events:none}
+"""
+
+SHELL_JS = r"""
+'use strict';
+/* ===== 데이터 자리: Power Automate가 아래 두 값을 각각 바꿔 넣습니다 (인앱 / 귀책) ===== */
+const SHELL_DATA={"dataInapp":"__INAPP_DAILY_BASE64__","dataGwijaek":"__GWIJAEK_DAILY_BASE64__"};
+/* ===== 두 화면 설정 ===== */
+const APPS=[
+ {key:'inapp',ns:'ia',name:'인앱',full:'인앱전담',dataKey:'dataInapp',ph:'INAPP'},
+ {key:'gwijaek',ns:'gj',name:'귀책',full:'귀책전담',dataKey:'dataGwijaek',ph:'GWIJAEK'}
+];
+const MENU=[
+ ['people','현황'],['issues','문제 예상 인원'],['ot','OT 현황'],/* ['handover','인수인계'], */ ['forecast','10일 예상'],['macro','매크로 모음'],
+ {g:'재직 관련',items:[['roster','재직 리스트'],['approve','품의상신'],['elist','교육 리스트']]},
+ /* ['rt','실시간 배정'], */['edu','교육 인원'],['ext','외부 팀즈','inapp'],null,['daily','데일리 수정'],['settings','연결·저장'],['@last','↺ 마지막 데일리']
+];
+const DAILY_TS=__DAILY_TS__;
+const INNER=document.getElementById('inner-src').textContent.split('<'+'\\/script').join('<'+'/script');
+const $=s=>document.querySelector(s);
+const side=$('#side'),frames=$('#frames');
+const state={cur:APPS[0].key,view:{},ready:{},frame:{},groups:{}};
+try{const s0=JSON.parse(sessionStorage.getItem('shell-ui')||'null');sessionStorage.removeItem('shell-ui');if(s0){if(APPS.some(x=>x.key===s0.cur))state.cur=s0.cur;Object.assign(state.view,s0.view||{});}}catch(e){}
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function appOf(key){return APPS.find(a=>a.key===key);}
+
+/* ---- 안쪽 화면 만들기 ---- */
+function makeFrame(app){
+ const cfg={mode:'web',dailyUrl:'',statusUrl:'',embedded:true,sharedEnabled:true,embeddedData:SHELL_DATA[app.dataKey],sharedFormURL:'',
+  key:app.key,ns:app.ns,name:app.name,full:app.full,dataKey:app.dataKey,
+  dailyScript:DAILY_TS.split('__PREFIX__').join(app.name).split('__NAME__').join(app.name)};
+ const json=JSON.stringify(cfg).replace(/</g,'\\u003c');
+ const html=INNER.replace('__CFG_JSON__',()=>json).replace('<title>투입 현황</title>','<title>'+app.name+' 투입 현황</title>');
+ const f=document.createElement('iframe');f.title=app.name+' 화면';f.hidden=app.key!==state.cur;
+ f.addEventListener('load',()=>{state.ready[app.key]=true;try{const h=f.contentDocument.querySelector('header h1');if(h&&!h.dataset.n){h.dataset.n='1';h.textContent=app.name+' '+h.textContent;}}catch(e){}const v=state.view[app.key];if(v&&v!=='people')call(app.key,v);});
+ f.srcdoc=html;frames.appendChild(f);state.frame[app.key]=f;
+}
+function call(key,view){
+ const f=state.frame[key],w=f&&f.contentWindow;if(!w)return;
+ try{
+  if(view==='@last'){const b=w.document.getElementById('nav-last-daily');if(b)b.click();return;}
+  if(typeof w.__setView==='function')w.__setView(view);
+ }catch(e){console.error(e);}
+}
+
+/* ---- 사이드바 ---- */
+function buildSide(){
+ let h='<div class="title"><b>투입률</b>운영 메뉴</div>';
+ for(const a of APPS){
+  h+='<div class="grp" data-app="'+a.key+'"><button type="button" class="grp-head" data-head="'+a.key+'"><span>'+esc(a.name)+'<small>'+esc(a.full)+'</small></span><i>▸</i></button><div class="grp-body">';
+  for(const m of MENU){
+   if(!m){h+='<hr>';continue;}
+   if(m.g){h+='<div class="sgrp" data-sg="'+a.key+'"><button type="button" class="sgrp-head" data-sghead="1"><span>'+esc(m.g)+'</span><i>▸</i></button><div class="sgrp-body">';
+    for(const x of m.items)h+='<button type="button" data-app="'+a.key+'" data-view="'+x[0]+'">'+esc(x[1])+'</button>';
+    h+='</div></div>';continue;}
+   if(m[2]&&m[2]!==a.key)continue;
+   const label=m[0]==='people'?a.name+'현황':m[1];
+   h+='<button type="button" data-app="'+a.key+'" data-view="'+m[0]+'">'+esc(label)+(m[0]==='issues'?'<span class="badge" data-badge="'+a.key+'"></span>':'')+'</button>';
+  }
+  h+='</div></div>';
+ }
+ h+='<div class="side-foot"><button type="button" data-devbtn="1">개발 테스트 로그</button></div>';
+ side.innerHTML=h;
+}
+function paint(){
+ side.querySelectorAll('.grp').forEach(g=>{g.classList.toggle('cur',g.dataset.app===state.cur);});
+ const dv=side.querySelector('[data-devbtn]');if(dv)dv.classList.toggle('act',state.view[state.cur]==='dev');
+ side.querySelectorAll('.grp-body button[data-view]').forEach(b=>{b.classList.toggle('act',b.dataset.app===state.cur&&b.dataset.view===(state.view[state.cur]||'people')&&b.dataset.view!=='@last'&&state.view[state.cur]!=='dev');});
+ side.querySelectorAll('.sgrp').forEach(g=>{if(g.querySelector('button.act'))g.classList.add('open');});
+ for(const a of APPS)state.frame[a.key]&&(state.frame[a.key].hidden=a.key!==state.cur);
+}
+function go(key,view){
+ state.cur=key;if(view!=='@last')state.view[key]=view;paint();call(key,view);
+}
+side.addEventListener('click',e=>{
+ const sg=e.target.closest('[data-sghead]');if(sg){sg.parentNode.classList.toggle('open');return;}
+ const head=e.target.closest('[data-head]');
+ if(e.target.closest('[data-devbtn]')){go(state.cur,'dev');return;}
+ if(head){const k=head.dataset.head;go(k,state.view[k]&&state.view[k]!=='dev'?state.view[k]:'people');return;}
+ const b=e.target.closest('button[data-view]');if(b)go(b.dataset.app,b.dataset.view);
+});
+/* 안쪽 화면에서 화면이 바뀌면(버튼 등) 사이드바 표시를 맞춥니다 */
+window.__shellView=function(key,view){state.view[key]=view;paint();};
+/* 파일로 열었을 때 자동 새로고침: 두 화면 모두 입력 중이 아닐 때만 입력 내용을 보관하고 전체를 다시 읽습니다 */
+window.__shellReload=function(){
+ const ws=APPS.map(a=>state.frame[a.key]&&state.frame[a.key].contentWindow);
+ for(const w of ws){try{if(!w||(w.__autoCanReload&&!w.__autoCanReload()))return;}catch(e){return;}}
+ try{for(const w of ws){if(w.__autoPersist)w.__autoPersist();}sessionStorage.setItem('shell-ui',JSON.stringify({cur:state.cur,view:state.view}));}catch(e){}
+ location.reload();
+};
+
+/* ---- Power Automate 연동 ---- */
+/* 1분마다 같은 파일의 최신 내장 데일리를 가져옵니다 */
+window.__shellFetch=async function(dataKey){
+ const url=new URL(location.href);url.hash='';url.searchParams.set('_ginjo',String(Date.now()));
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
+ try{
+  const response=await fetch(url.href,{cache:'no-store',credentials:'include',signal:controller.signal});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const text=await response.text();
+  const found=new RegExp('"'+dataKey+'":"([A-Za-z0-9+/=]+)"').exec(text);
+  if(!found)throw Error('새 파일에서 내장 데일리를 찾지 못했습니다(로그인 화면이 반환됐을 수 있습니다).');
+  return found[1];
+ }finally{clearTimeout(timeout);}
+};
+/* 수동 덮어쓰기용: 템플릿에서 찾을 자리 문구 / 데일리 넣어 만든 HTML */
+function ph(app){return '"'+app.dataKey+'":"__'+app.ph+'_'+'DAILY_BASE64__"';}
+window.__shellKey=function(dataKey){return ph(APPS.find(a=>a.dataKey===dataKey));};
+window.__shellPublish=function(tpl,dataKey,b64){
+ let out=tpl;
+ for(const a of APPS){
+  const key=ph(a);if(!out.includes(key))continue;
+  const cur=a.dataKey===dataKey?b64:SHELL_DATA[a.dataKey];
+  if(cur&&!String(cur).startsWith('__'))out=out.split(key).join('"'+a.dataKey+'":"'+cur+'"');
+ }
+ return out;
+};
+
+/* ---- 제목·배지·테마 동기화 ---- */
+function sync(){
+ try{
+  const cur=state.frame[state.cur];let t=cur&&cur.contentDocument?cur.contentDocument.title:'';
+  for(const a of APPS){if(a.key===state.cur)continue;const o=state.frame[a.key]&&state.frame[a.key].contentDocument;
+   if(o&&/^[⚠🔔]/.test(o.title))t='['+a.name+'] '+o.title.split('·')[0].trim()+'  |  '+t;}
+  if(t&&document.title!==t)document.title=t;
+  for(const a of APPS){const d=state.frame[a.key]&&state.frame[a.key].contentDocument,el=d&&d.getElementById('issues-count'),b=side.querySelector('[data-badge="'+a.key+'"]');if(b&&el&&b.textContent!==el.textContent)b.textContent=el.textContent;}
+ }catch(e){}
+}
+function applyTheme(){
+ let dark=false;try{dark=localStorage.getItem('ginjo-theme')==='dark';}catch(e){}
+ document.documentElement.classList.toggle('dark',dark);
+ for(const a of APPS){try{const d=state.frame[a.key]&&state.frame[a.key].contentDocument;if(d&&d.documentElement.classList.contains('dark')!==dark&&d.readyState!=='loading'){/* 안쪽 화면이 직접 바꾼 경우는 그대로 둡니다 */}}catch(e){}}
+}
+window.addEventListener('storage',e=>{if(e.key==='ginjo-theme'){applyTheme();for(const a of APPS){try{state.frame[a.key].contentDocument.documentElement.classList.toggle('dark',localStorage.getItem('ginjo-theme')==='dark');}catch(x){}}}});
+
+buildSide();applyTheme();
+for(const a of APPS)makeFrame(a);
+state.view[state.cur]='people';paint();
+setInterval(sync,1500);sync();
+"""
+
+def make_shell(inner, ts):
+    inner_enc = inner.replace('</script', '<\\/script')
+    daily_ts = json.dumps(ts, ensure_ascii=False).replace('<', '\\u003c')
+    js = SHELL_JS.replace('__DAILY_TS__', daily_ts)
+    header = (
+        '<!doctype html>\n'
+        '<!-- INAPP_GWIJAEK_TEMPLATE_SOURCE / %s\n'
+        '적용 대상: Power Automate의 Read_template가 읽는 인앱귀책웹_템플릿.txt 원본.\n'
+        '이 파일 하나가 인앱 화면과 귀책 화면을 모두 담습니다. (안쪽에 각각의 전체 화면이 들어 있습니다)\n'
+        '데이터 자리: 아래 SHELL_DATA 의 두 자리(인앱용, 귀책용)를 Power Automate가 각각 바꿔 넣습니다. 이 자리 문구는 파일 안에서 한 번씩만 써야 합니다.\n'
+        '화면 코드는 <script type="text/plain" id="inner-src"> 안쪽에 있습니다. 거기서 </script> 글자는 <\\/script> 로 적혀 있습니다. 고칠 때 그대로 지켜주세요.\n'
+        '%s: 긴조웹_템플릿.txt(20261118.75 + 개발 테스트 로그)에서 분리. 인앱/귀책 2개 화면, 사이드바 묶음, 매크로 검색 제거, 외부 팀즈 주석, 마감업무 묶음 제거,\n'
+        '        입력·저장값(브라우저 저장소·공유 저장 연결)을 인앱/귀책에 따로 보관.\n'
+        '-->\n' % (VERSION, VERSION))
+    html = (header +
+        '<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\';script-src \'unsafe-inline\';style-src \'unsafe-inline\';img-src data:;connect-src \'self\';frame-src about: data:;base-uri \'none\';form-action \'none\'">'
+        '<meta name="ginjo-build" content="%s"><title>투입률</title>'
+        '<style>%s</style>'
+        '<script>try{if(localStorage.getItem("ginjo-theme")==="dark")document.documentElement.classList.add("dark");}catch(e){}</script>'
+        '</head><body><aside class="side" id="side"></aside><main class="frames" id="frames"></main>\n'
+        '<script type="text/plain" id="inner-src">%s</script>\n'
+        '<script>%s</script></body></html>\n') % (VERSION, SHELL_CSS.strip(), inner_enc, js)
+    return html
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='') as f:
+        f.write(text.replace('\n', '\r\n'))
+
+def main():
+    ts = make_daily_ts()
+    inner = make_inner()
+    shell = make_shell(inner, ts)
+    write(OUT_DIR + '/템플릿/인앱귀책웹_템플릿.txt', shell)
+    for name, full in (('인앱', '인앱전담'), ('귀책', '귀책전담')):
+        write(OUT_DIR + '/데일리/%s_데일리_읽기_스크립트.ts' % name,
+              ts.replace('__PREFIX__', name).replace('__NAME__', name))
+    print('완료', len(shell), '자')
+
+main()
