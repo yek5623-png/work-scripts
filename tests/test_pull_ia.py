@@ -25,6 +25,9 @@ def run():
             assert ap and 'IDX' in fr.evaluate("k=>localStorage.getItem(k)",ap[0]),keys
             assert not gd or '폴더가이드' not in fr.evaluate("k=>localStorage.getItem(k)",gd[0])
             res.append(1)
+        for fr in frs:
+            t=fr.evaluate("document.querySelector('#ro-kp')&&document.querySelector('#ro-kp').textContent")
+            assert t and '적용함' in t,t
         assert res,'앱 프레임을 찾지 못함'
         assert not p.errors,p.errors
     return 'ok(%d개 앱)'%len(res)
