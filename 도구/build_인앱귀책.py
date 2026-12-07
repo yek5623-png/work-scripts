@@ -5,7 +5,7 @@ import json, re, sys, os
 SRC = '/home/claude/work-scripts/긴급조치_투입률/템플릿/긴조웹_템플릿.txt'
 SRC_TS = '/home/claude/work-scripts/긴급조치_투입률/데일리/데일리_읽기_스크립트.ts'
 OUT_DIR = '/home/claude/work-scripts/인앱귀책_투입률'
-VERSION = '20261201.63'
+VERSION = '20261201.64'
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
@@ -190,7 +190,7 @@ def make_inner():
     t = rep(t, "devCopy('[긴조 로그 · 최근 '", "devCopy('['+APP_CONFIG.name+' 로그 · 최근 '")
     t = rep(t, "download('긴조_백업_'+", "download(APP_CONFIG.name+'_백업_'+")
 
-    t = rep(t, '<span>GINJO DESK / html만 20261201.63</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
+    t = rep(t, '<span>GINJO DESK / html만 20261201.64</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
 
     t = rep(t, 'const KIND_SPLIT=true;', 'const KIND_SPLIT=false;')  # 인앱귀책은 종류별 분리 플로우가 없어 기존 방식 유지
 
@@ -245,6 +245,11 @@ def make_inner():
     t = rep(t, "o.tr.classList.toggle('done',/^O+$/.test(r.c))", "o.tr.classList.toggle('done',/^O+$/.test(nbC(r.c)))")
     t = rep(t, "for(let k=0;k<13;k++)if(r.c[k]!=='O')miss.push(NB_COLS[k]);", "for(let k=0;k<13;k++)if(!NB_HIDE.includes(k)&&r.c[k]!=='O')miss.push(NB_COLS[k]);")
 
+    # 인수인계(공용 칸): 메인 공유 입력에 싣지 않고 종류별 파일(ho)로 보내고 폴더에서 직접 읽음
+    t = rep(t, "...(handoverSharedPart()||{}),", "", 2)
+    t = rep(t, "||handoverSharedPart()||", "||")
+    t = rep(t, "{k:'im',always:1,part:()=>imSharedPart()||{},apply:o=>mergeIm(o)}", "{k:'im',always:1,part:()=>imSharedPart()||{},apply:o=>mergeIm(o)},\n {k:'ho',always:1,part:()=>handoverSharedPart()||{},apply:o=>mergeHandover(o)}")
+    t = rep(t, "function hoShare(){clearTimeout(hoT);hoT=setTimeout(async()=>{try{autoMarkUnsaved();await autoShareAfter();}catch{}},1500);}", "function hoShare(){clearTimeout(hoT);hoT=setTimeout(async()=>{try{ksShare(false);}catch{}},1500);}")
     # 숨긴 열만큼 비고 칸을 넓힘
     t = rep(t, "Array(13-NB_HIDE.length).fill(3.4),[12.7,3.6]", "Array(13-NB_HIDE.length).fill(3.4),[12.7+3.4*NB_HIDE.length,3.6]")
     # 행정 메일 발송 열은 (숨긴) 메일 발송 열의 색(nb-g2)을 씀
@@ -284,8 +289,11 @@ const SHELL_DATA={"dataInapp":"__INAPP_DAILY_BASE64__","dataGwijaek":"__GWIJAEK_
 /* ===== 두 화면 설정 ===== */
 const APPS=[
  {key:'inapp',ns:'ia',name:'인앱',full:'인앱전담',dataKey:'dataInapp',ph:'INAPP'},
- {key:'gwijaek',ns:'gj',name:'귀책',full:'귀책전담',dataKey:'dataGwijaek',ph:'GWIJAEK'}
+ {key:'gwijaek',ns:'gj',name:'귀책',full:'귀책전담',dataKey:'dataGwijaek',ph:'GWIJAEK'},
+ {key:'common',ns:'cm',name:'공용',full:'인앱·귀책 공용',dataKey:'dataInapp',ph:'COMMON',defView:'handover'}/* 공용: 인수인계·IM이관 (데일리 자료는 인앱 것을 같이 씀) */
 ];
+const COMMON_MENU=[{g:'인수인계',items:[['handover','인수인계'],['im','IM이관']]}];
+function defView(k){const a=APPS.find(x=>x.key===k);return (a&&a.defView)||'people';}
 const MENU=[
  ['people','현황'],['issues','문제 예상 인원'],['ot','OT 현황'],/* ['handover','인수인계'], */ ['forecast','10일 예상'],['macro','매크로 모음'],
  {g:'재직 관련',items:[['roster','재직 리스트'],['leave','장기 휴무 인원'],['newbie','IN / OUT'],['tsnap','월별 팀 구성'],['approve','품의상신'],['elist','교육 리스트']]},
@@ -325,7 +333,7 @@ function buildSide(){
  let h='<div class="title"><b>투입률</b>운영 메뉴</div>';
  for(const a of APPS){
   h+='<div class="grp" data-app="'+a.key+'"><button type="button" class="grp-head" data-head="'+a.key+'"><span>'+esc(a.name)+'<small>'+esc(a.full)+'</small></span><i>▸</i></button><div class="grp-body">';
-  for(const m of MENU){
+  for(const m of (a.key==='common'?COMMON_MENU:MENU)){
    if(!m){h+='<hr>';continue;}
    if(m.g){h+='<div class="sgrp" data-sg="'+a.key+'"><button type="button" class="sgrp-head" data-sghead="1"><span>'+esc(m.g)+'</span><i>▸</i></button><div class="sgrp-body">';
     for(const x of m.items)h+='<button type="button" data-app="'+a.key+'" data-view="'+x[0]+'">'+esc(x[1])+'</button>';
@@ -342,7 +350,7 @@ function buildSide(){
 function paint(){
  side.querySelectorAll('.grp').forEach(g=>{g.classList.toggle('cur',g.dataset.app===state.cur);});
  const dv=side.querySelector('[data-devbtn]');if(dv)dv.classList.toggle('act',state.view[state.cur]==='dev');
- side.querySelectorAll('.grp-body button[data-view]').forEach(b=>{b.classList.toggle('act',b.dataset.app===state.cur&&b.dataset.view===(state.view[state.cur]||'people')&&b.dataset.view!=='@last'&&state.view[state.cur]!=='dev');});
+ side.querySelectorAll('.grp-body button[data-view]').forEach(b=>{b.classList.toggle('act',b.dataset.app===state.cur&&b.dataset.view===(state.view[state.cur]||defView(state.cur))&&b.dataset.view!=='@last'&&state.view[state.cur]!=='dev');});
  side.querySelectorAll('.sgrp').forEach(g=>g.classList.toggle('has-act',!!g.querySelector('button.act')));
  for(const a of APPS)state.frame[a.key]&&(state.frame[a.key].hidden=a.key!==state.cur);
 }
@@ -353,7 +361,7 @@ side.addEventListener('click',e=>{
  const sg=e.target.closest('[data-sghead]');if(sg){const g=sg.parentNode;g.classList.toggle('pin');flyPlace(g);return;}
  const head=e.target.closest('[data-head]');
  if(e.target.closest('[data-devbtn]')){go(state.cur,'dev');return;}
- if(head){const k=head.dataset.head;go(k,state.view[k]&&state.view[k]!=='dev'?state.view[k]:'people');return;}
+ if(head){const k=head.dataset.head;go(k,state.view[k]&&state.view[k]!=='dev'?state.view[k]:defView(k));return;}
  const b=e.target.closest('button[data-view]');if(b){go(b.dataset.app,b.dataset.view);side.querySelectorAll('.sgrp.pin,.sgrp.fly').forEach(g=>g.classList.remove('pin','fly'));}
 });
 /* 재직 관련: 마우스를 올리면 아래로 늘어나지 않고 오른쪽 옆에 메뉴가 열림(클릭하면 고정📌) */
