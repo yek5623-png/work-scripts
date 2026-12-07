@@ -5,7 +5,7 @@ import json, re, sys, os
 SRC = '/home/claude/work-scripts/긴급조치_투입률/템플릿/긴조웹_템플릿.txt'
 SRC_TS = '/home/claude/work-scripts/긴급조치_투입률/데일리/데일리_읽기_스크립트.ts'
 OUT_DIR = '/home/claude/work-scripts/인앱귀책_투입률'
-VERSION = '20261201.59'
+VERSION = '20261201.60'
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
@@ -190,7 +190,7 @@ def make_inner():
     t = rep(t, "devCopy('[긴조 로그 · 최근 '", "devCopy('['+APP_CONFIG.name+' 로그 · 최근 '")
     t = rep(t, "download('긴조_백업_'+", "download(APP_CONFIG.name+'_백업_'+")
 
-    t = rep(t, '<span>GINJO DESK / html만 20261201.59</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
+    t = rep(t, '<span>GINJO DESK / html만 20261201.60</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
 
     t = rep(t, 'const KIND_SPLIT=true;', 'const KIND_SPLIT=false;')  # 인앱귀책은 종류별 분리 플로우가 없어 기존 방식 유지
 
@@ -232,6 +232,18 @@ def make_inner():
     # 첫 </style> 앞에 규칙 추가
     k = t.index('</style><script>try{if(localStorage')
     t = t[:k] + '.slim-side{display:none!important}.app{display:block!important}.rtduty-card{display:none!important}@media(min-width:1100px){#dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}#dashboard .workspace{grid-template-columns:300px minmax(0,1fr)!important;gap:18px!important}}' + t[k:]
+
+    # ---- IN / OUT(IN 표): 인앱귀책은 '17000/17001 권한 신청' 열을 화면에서 숨기고(자료 칸 순서는 그대로),
+    #      '3주 후 인센 프로모션 설명'은 '5일 후 …'로 이름만 바꿈
+    t = rep(t, "'3주 후 인센 프로모션 설명'];", "'5일 후 인센 프로모션 설명'];\nconst NB_HIDE=[1,8];/* 인앱귀책: 숨길 열 번호(메일 발송, 17000/17001 권한 신청) */\nfunction nbC(c){return String(c||'').split('').map((x,i)=>NB_HIDE.includes(i)?'O':x).join('');}")
+    t = rep(t, "NB_COLS.map((c,i)=>{if(i>=12)return", "NB_COLS.map((c,i)=>{if(NB_HIDE.includes(i))return '';if(i>=12)return")
+    t = rep(t, "NB_COLS.map((c,k)=>{const x=r.c[k]", "NB_COLS.map((c,k)=>{if(NB_HIDE.includes(k))return '';const x=r.c[k]")
+    t = rep(t, "Array(13).fill(3.4)", "Array(13-NB_HIDE.length).fill(3.4)")
+    t = rep(t, '<td colspan="21" class="tiny"', '<td colspan="20" class="tiny"')
+    t = rep(t, "!(hide&&!/[-X]/.test(r.c))", "!(hide&&!/[-X]/.test(nbC(r.c)))")
+    t = rep(t, "(/^O+$/.test(r.c)?' done':'')", "(/^O+$/.test(nbC(r.c))?' done':'')")
+    t = rep(t, "o.tr.classList.toggle('done',/^O+$/.test(r.c))", "o.tr.classList.toggle('done',/^O+$/.test(nbC(r.c)))")
+    t = rep(t, "for(let k=0;k<13;k++)if(r.c[k]!=='O')miss.push(NB_COLS[k]);", "for(let k=0;k<13;k++)if(!NB_HIDE.includes(k)&&r.c[k]!=='O')miss.push(NB_COLS[k]);")
 
     # 남은 한글 이름 점검
     left = [m.group(0) for m in re.finditer(r'.{0,30}(긴조|긴급조치).{0,30}', t)]
