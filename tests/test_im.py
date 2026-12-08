@@ -14,9 +14,9 @@ def run():
         for w in ('기재일자','이관종류','민원인','리드타임','최초접수자','홍길동'):assert w in body,w
         # 입력
         pg.click('#im-add');pg.wait_for_timeout(300)
-        pg.evaluate("""()=>{const tr=Array.from(document.querySelectorAll('#im-body tbody tr')).find(t=>!t.querySelector('[data-f=p]').value);const set=(f,v)=>{const e=tr.querySelector('[data-f='+f+']');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));};set('y','IM');set('p','김민원');set('t','상급자 통화 이관');}""")
-        pg.evaluate("()=>{const tr=Array.from(document.querySelectorAll('#im-body tbody tr')).find(t=>t.querySelector('[data-f=p]').value==='김민원');const s=tr.querySelector('.ho-sel');s.value='확인';s.dispatchEvent(new Event('change',{bubbles:true}));}")
-        r=[x for x in p.ls('ginjo-im') if x['p']=='김민원'];assert r and r[0]['y']=='IM' and 'O' in list(r[0]['k'].values())+['O'] and '확인' in r[0]['k'].values(),r
+        pg.evaluate("""()=>{const tr=Array.from(document.querySelectorAll('#im-body tbody tr')).find(t=>!t.querySelector('[data-f=p]').value);const set=(f,v)=>{const e=tr.querySelector('[data-f='+f+']');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));};set('y','IM');set('p','SS');set('t','상급자 통화 이관');}""")
+        pg.evaluate("()=>{const tr=Array.from(document.querySelectorAll('#im-body tbody tr')).find(t=>t.querySelector('[data-f=p]').value==='SS');const s=tr.querySelector('.ho-sel');s.value='확인';s.dispatchEvent(new Event('change',{bubbles:true}));}")
+        r=[x for x in p.ls('ginjo-im') if x['p']=='SS'];assert r and r[0]['y']=='IM' and 'O' in list(r[0]['k'].values())+['O'] and '확인' in r[0]['k'].values(),r
         # 팀장별 확인 현황(개발 화면)
         p.view('dev');p.master();pg.evaluate("document.querySelector('#chk-box').open=true");pg.wait_for_timeout(400)
         tot=pg.evaluate("(()=>{const rs=Array.from(document.querySelectorAll('#chk-body tbody tr')).filter(r=>r.querySelector('td'));let c=0,w=0;rs.forEach(r=>{const t=r.querySelectorAll('td');c+=Number(t[4].textContent);w+=Number(t[5].textContent);});return [rs.length,c,w,document.querySelector('#chk-body').innerText.includes('IM이관 2줄')]})()")
