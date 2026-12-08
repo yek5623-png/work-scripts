@@ -8,7 +8,7 @@ def run():
         for i in IDS:
             inside=pg.evaluate("i=>{const e=document.getElementById(i);return !!(e&&e.closest('#dev-view')&&e.closest('#reset-box'))}",i)
             assert inside,i
-        p.view('dev');pg.evaluate("document.querySelector('#reset-box').open=true")
+        p.view('dev');p.master();pg.evaluate("document.querySelector('#reset-box').open=true")
         assert pg.evaluate("document.getElementById('ro-x-gc').options.length")>0
         pg.evaluate("document.getElementById('ro-clear').click()");pg.wait_for_timeout(600)
         v=p.ls('ginjo-roster');assert v and v['rows']==[],v

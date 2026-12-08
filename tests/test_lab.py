@@ -3,7 +3,7 @@ from lib import *
 def run():
     with Page('gj') as p:
         pg=p.pg;pg.on('dialog',lambda d:d.accept())
-        p.view('dev');pg.evaluate("document.querySelector('#lab-box').open=true");pg.wait_for_timeout(500)
+        p.view('dev');p.master();pg.evaluate("document.querySelector('#lab-box').open=true");pg.wait_for_timeout(500)
         # ① 시뮬: 사람/인원수
         t=pg.inner_text('#lab-body');assert '변경 후' in t and '목표' in t,t[:200]
         pg.select_option('#lab-sim-from','8');pg.select_option('#lab-sim-to','12');pg.fill('#lab-sim-n','2');pg.dispatch_event('#lab-sim-n','change');pg.wait_for_timeout(300)

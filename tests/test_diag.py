@@ -3,7 +3,7 @@ from lib import *
 def run():
     log={'clr':0,'list':[{'i':'a1','a':1796700000000,'w':'홍길동','k':'error','v':'people','b':'','m':'시험 오류 cssp-abc12 K12345 https://x.y/z 김가나'}]}
     with Page('gj',seed={'ginjo-devlog':log,'ginjo-roster':{'at':1,'rows':[['김가나']]}}) as p:
-        pg=p.pg;p.view('dev');pg.context.grant_permissions(['clipboard-read','clipboard-write'],origin='https://test.local')
+        pg=p.pg;p.view('dev');p.master();pg.context.grant_permissions(['clipboard-read','clipboard-write'],origin='https://test.local')
         pg.evaluate("document.getElementById('diag-copy').click()");pg.wait_for_timeout(600)
         t=pg.evaluate("navigator.clipboard.readText()")
         assert '[진단 묶음]' in t and '시험 오류' in t and '종류 분리 켬' in t,t

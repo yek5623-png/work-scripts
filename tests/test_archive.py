@@ -3,7 +3,7 @@ from lib import *
 def run():
     with Page('gj') as p:
         pg=p.pg;pg.on('dialog',lambda d:d.accept())
-        p.connect_folder();p.view('dev')
+        p.connect_folder();p.view('dev');p.master()
         pg.evaluate("document.querySelector('#arc-box').open=true");pg.wait_for_timeout(300)
         pg.click('#arv-now');pg.wait_for_timeout(1500)
         names=[f for f in p.files() if '보관' in str(f)]

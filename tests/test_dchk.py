@@ -6,12 +6,12 @@ def blocks(extra=()):
 def run():
     b=blocks()
     with Page('gj',{'blocks':b}) as p:
-        pg=p.pg;p.view('dev');pg.evaluate("document.querySelector('#dchk-box').open=true");pg.wait_for_timeout(500)
+        pg=p.pg;p.view('dev');p.master();pg.evaluate("document.querySelector('#dchk-box').open=true");pg.wait_for_timeout(500)
         t=pg.inner_text('#dchk-body');assert '예상과 다' not in t and '다릅니다. 기대' not in t and '같음' in t,t
         assert pg.evaluate("!!document.querySelector('#dev-view #changes-board')") and not p.errors,p.errors
     b=blocks();b[0]=dict(b[0],address='C6:C100')
     with Page('gj',{'blocks':b}) as p:
-        pg=p.pg;p.view('dev');pg.evaluate("document.querySelector('#dchk-box').open=true");pg.wait_for_timeout(500)
+        pg=p.pg;p.view('dev');p.master();pg.evaluate("document.querySelector('#dchk-box').open=true");pg.wait_for_timeout(500)
         t=pg.inner_text('#dchk-body');assert '사번 칸이 다릅니다. 기대 C6:C180 / 읽은 값 C6:C100' in t,t
     return 'ok'
 if __name__=='__main__':print(run())

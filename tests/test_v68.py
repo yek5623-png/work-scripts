@@ -21,7 +21,7 @@ def run():
         assert not pg.evaluate("Array.from(document.querySelectorAll('#im-body tbody tr')).some(t=>t.querySelector('[data-f=p]').value==='나')")
         rows={r['p']:r for r in p.ls('ginjo-im')};assert rows['나']['hd']==1
         # 확인 현황: 대기는 미완료 줄만, 독촉 문구
-        p.view('dev');pg.evaluate("document.querySelector('#chk-box').open=true");pg.wait_for_timeout(400)
+        p.view('dev');p.master();pg.evaluate("document.querySelector('#chk-box').open=true");pg.wait_for_timeout(400)
         t=pg.inner_text('#chk-body');assert '팀장 (' in t,t
         w=pg.evaluate("(()=>{const r=Array.from(document.querySelectorAll('#chk-body tbody tr')).filter(x=>x.querySelector('td'));const o={};r.forEach(x=>{o[x.querySelector('th').textContent]=Array.from(x.querySelectorAll('td')).map(c=>c.textContent)});return o})()")
         l2=[v for v in w.values() if v[0]=='0' and v[1]=='1']  # l2: r1에서 O(미완료) 1건, r2는 완료라 대기 제외
@@ -33,18 +33,18 @@ def run():
         assert p.ls('ginjo-links')[0]['u']=='https://example.com/sheet1'
         assert pg.get_attribute('#lk-fly button','data-url')=='https://example.com/sheet1'
         # 데일리 점검(정상) · 변경 이력 · 정리
-        p.view('dev');pg.evaluate("['dchk-box','chg-box','arc-box'].forEach(i=>document.getElementById(i).open=true)");pg.wait_for_timeout(500)
+        p.view('dev');p.master();pg.evaluate("['dchk-box','chg-box','arc-box'].forEach(i=>document.getElementById(i).open=true)");pg.wait_for_timeout(500)
         assert '확인 필요' in pg.inner_text('#dchk-body') or '이상 없음' in pg.inner_text('#dchk-body')
         assert '시트 바로가기 추가' in pg.inner_text('#chg-body')
         assert '전체 ' in pg.inner_text('#arc-body')
         assert not p.errors,p.errors
     # 데일리 형식이 바뀌면 경고
     with Page('gj',{'blocks':[]}) as p:
-        p.view('dev');p.pg.evaluate("document.querySelector('#dchk-box').open=true");p.pg.wait_for_timeout(500)
+        p.view('dev');p.master();p.pg.evaluate("document.querySelector('#dchk-box').open=true");p.pg.wait_for_timeout(500)
         t=p.pg.inner_text('#dchk-body');assert '확인 필요' in t and ('읽은 블록' in t or '읽지 않았습니다' in t),t
     # 정상 데일리는 범위 점검 통과(시간 경과 경고는 제외)
     with Page('gj') as p:
-        p.view('dev');p.pg.evaluate("document.querySelector('#dchk-box').open=true");p.pg.wait_for_timeout(500)
+        p.view('dev');p.master();p.pg.evaluate("document.querySelector('#dchk-box').open=true");p.pg.wait_for_timeout(500)
         t=p.pg.inner_text('#dchk-body');assert '범위가 예상과 다릅니다' not in t and '종류가 예상과 다릅니다' not in t,t
     # 인앱귀책 공용 칸에는 바로가기 메뉴 숨김
     with Page('ia') as p:

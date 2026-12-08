@@ -1,5 +1,5 @@
 """시험 공통 도구. 시험은 파일을 직접 열지 않고 https://test.local 주소로 서비스해(브라우저 저장소가 동작하도록) 실행합니다."""
-import base64,json,os,sys,datetime
+import base64,json,os,sys,datetime,re,hashlib
 from playwright.sync_api import sync_playwright
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'))
 TEMPLATES={'gj':os.path.join(ROOT,'긴급조치_투입률','템플릿','긴조웹_템플릿.txt'),'ia':os.path.join(ROOT,'인앱귀책_투입률','템플릿','인앱귀책웹_템플릿.txt')}
@@ -13,6 +13,8 @@ def html(which='gj',extra=None):
     for k in keys:
         assert k in t,k
         t=t.replace(k,b)
+    t,n=re.subn(r"MASTER_H='[0-9a-f]{64}'","MASTER_H='"+hashlib.sha256(b'gj|test-master').hexdigest()+"'",t)
+    assert n==1,'마스터 해시 자리'
     return t
 FAKE_FOLDER="""()=>{window.__files=[];const mk=(n)=>({kind:'directory',name:n,queryPermission:async()=>'granted',requestPermission:async()=>'granted',getDirectoryHandle:async(x)=>mk(x),getFileHandle:async(nm)=>({createWritable:async()=>{let buf='';return {write:async(c)=>{buf+=c},close:async()=>{window.__files.push(nm+' '+buf)},abort:async()=>{}}}})});window.showDirectoryPicker=async()=>mk('root');}"""
 class Page:
@@ -40,4 +42,9 @@ class Page:
     def files(self):return self.pg.evaluate('window.__files')
     def view(self,name):
         self.pg.evaluate("v=>document.querySelector('[data-view='+v+']').click()",name);self.pg.wait_for_timeout(400)
+    def master(self,frame=None):
+        """개발 화면에서 마스터 권한 켜기(시험용 비밀번호)"""
+        t=frame or self.pg
+        t.evaluate("(()=>{for(const c of 'MASTER')document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'Key'+c,bubbles:true}));document.getElementById('master-input').value='test-master';document.getElementById('master-ok').click();})()")
+        self.pg.wait_for_timeout(400)
     def ls(self,key):return self.pg.evaluate("k=>JSON.parse(localStorage.getItem(k)||'null')",key)

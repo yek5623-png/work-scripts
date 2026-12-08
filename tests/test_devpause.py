@@ -2,7 +2,7 @@
 from lib import *
 def run():
     with Page('gj') as p:
-        p.view('dev');p.pg.evaluate("window.__mark=1");p.pg.clock.run_for(300000);p.pg.wait_for_timeout(500)
+        p.view('dev');p.master();p.pg.evaluate("window.__mark=1");p.pg.clock.run_for(300000);p.pg.wait_for_timeout(500)
         assert p.pg.evaluate("window.__mark")==1 and '개발 테스트 로그 보는 중' in p.pg.inner_text('#auto-chip') and not p.errors,(p.pg.inner_text('#auto-chip'),p.errors)
     with Page('ia') as p:
         p.pg.wait_for_timeout(2500)
