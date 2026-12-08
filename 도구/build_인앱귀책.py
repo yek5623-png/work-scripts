@@ -5,7 +5,7 @@ import json, re, sys, os
 SRC = '/home/claude/work-scripts/긴급조치_투입률/템플릿/긴조웹_템플릿.txt'
 SRC_TS = '/home/claude/work-scripts/긴급조치_투입률/데일리/데일리_읽기_스크립트.ts'
 OUT_DIR = '/home/claude/work-scripts/인앱귀책_투입률'
-VERSION = '20261201.71'
+VERSION = '20261201.72'
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
@@ -192,7 +192,7 @@ def make_inner():
     t = rep(t, "devCopy('[긴조 로그 · 최근 '", "devCopy('['+APP_CONFIG.name+' 로그 · 최근 '")
     t = rep(t, "download('긴조_백업_'+", "download(APP_CONFIG.name+'_백업_'+")
 
-    t = rep(t, '<span>GINJO DESK / html만 20261201.71</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
+    t = rep(t, '<span>GINJO DESK / html만 20261201.72</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
 
     t = rep(t, 'const KIND_SPLIT=true;', 'const KIND_SPLIT=false;')  # 인앱귀책은 종류별 분리 플로우가 없어 기존 방식 유지
 
@@ -217,7 +217,7 @@ def make_inner():
     t = rep(t, "sessionStorage.getItem('ginjo-ui')", "sessionStorage.getItem('ginjo-ui-'+APP_CONFIG.ns)")
     t = rep(t, "sessionStorage.removeItem('ginjo-ui')", "sessionStorage.removeItem('ginjo-ui-'+APP_CONFIG.ns)", 2)
     t = rep(t, "function autoBusy(){",
-            "window.__autoCanReload=function(){return !(autoBusy()||Date.now()-AUTO.lastInput<20000);};\nwindow.__autoPersist=function(){autoPersistUI();};\nfunction autoBusy(){")
+            "window.__autoCanReload=function(){if(state.view==='sop'&&!(window.frameElement&&window.frameElement.hidden))return false;return !(autoBusy()||Date.now()-AUTO.lastInput<20000);};\nwindow.__autoPersist=function(){autoPersistUI();};\nfunction autoBusy(){")
     # ---- 귀책: 15명 이하 별도 투입률 표(이슈 #7). 인원 2→.53/10 … 15→.89/1.15, 15명 초과는 기본 .95/1.05
     t = rep(t, "const index=Array.from({length:14},(_,i)=>i+1).findIndex(n=>goal<=n);",
             "const index=Array.from({length:14},(_,i)=>i+(APP_CONFIG.key==='gwijaek'?2:1)).findIndex(n=>goal<=n);")
@@ -277,7 +277,7 @@ body{display:grid;grid-template-columns:136px minmax(0,1fr);font-family:system-u
 .grp-body{display:none;padding:2px 4px 6px;gap:2px;flex-direction:column}.grp.cur .grp-body,.grp:hover .grp-body,.grp:focus-within .grp-body{display:flex}.grp:hover .grp-head i,.grp.cur .grp-head i{transform:rotate(90deg)}.side-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:8px}.side-foot button{width:100%;border:0;background:transparent;color:var(--mut);font:inherit;font-size:11px;text-align:left;padding:7px 8px;border-radius:6px;cursor:pointer}.side-foot button:hover{background:var(--hover)}.side-foot button.act{background:var(--act);color:var(--ink);font-weight:800}
 .grp-body button{display:flex;justify-content:space-between;align-items:center;gap:4px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:12px;text-align:left;padding:7px 8px;border-radius:6px;cursor:pointer}
 .grp-body button:hover{background:var(--hover)}.grp-body button.act{background:var(--act);font-weight:800}
-.sgrp{display:flex;flex-direction:column}.sgrp-head{display:flex!important;justify-content:space-between;font-weight:800!important}.sgrp-head i{font-style:normal;font-size:10px;color:var(--mut)}.sgrp.has-act .sgrp-head,.sgrp.fly .sgrp-head,.sgrp.pin .sgrp-head{background:var(--act)}.sgrp.pin .sgrp-head i::after{content:' 📌';font-size:9px}.sgrp-body{display:none;position:fixed;z-index:60;flex-direction:column;gap:2px;padding:6px;min-width:150px;background:var(--side);border:1px solid var(--line);border-radius:10px;box-shadow:6px 6px 16px rgba(10,25,45,.28)}.sgrp.fly .sgrp-body,.sgrp.pin .sgrp-body{display:flex}.sgrp-body button{white-space:nowrap}
+.sgrp{display:flex;flex-direction:column}.sgrp-head{display:flex!important;justify-content:space-between;font-weight:800!important}.sgrp-head i{font-style:normal;flex:none;width:16px;text-align:center;line-height:1;font-size:16px;color:var(--mut)}.sgrp.has-act .sgrp-head,.sgrp.fly .sgrp-head,.sgrp.pin .sgrp-head{background:var(--act)}.sgrp.pin .sgrp-head i::after{content:' 📌';font-size:9px}.sgrp-body{display:none;position:fixed;z-index:60;flex-direction:column;gap:2px;padding:6px;min-width:150px;background:var(--side);border:1px solid var(--line);border-radius:10px;box-shadow:6px 6px 16px rgba(10,25,45,.28)}.sgrp.fly .sgrp-body,.sgrp.pin .sgrp-body{display:flex}.sgrp-body button{white-space:nowrap}
 .grp-body hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
 .badge{min-width:16px;padding:0 5px;border-radius:999px;background:#b54340;color:#fff;font-size:10px;font-weight:800;line-height:16px;text-align:center}.badge:empty{display:none}
 .frames{position:relative;height:100vh;min-width:0}.frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}.frames iframe[hidden]{display:none}
@@ -306,8 +306,8 @@ const COMMON_MENU=[{g:'인수인계',items:[['handover','인수인계'],['im','I
 function defView(k){const a=APPS.find(x=>x.key===k);return (a&&a.defView)||'people';}
 const MENU=[
  ['people','현황'],['issues','문제 예상 인원'],['ot','OT 현황'],/* ['handover','인수인계'], */ ['forecast','10일 예상'],['macro','매크로 모음'],{g:'시트 바로가기',links:1},
- {g:'재직 관련',items:[['roster','재직 리스트'],['leave','장기 휴무 인원'],['newbie','IN / OUT'],['tsnap','월별 팀 구성'],['approve','품의상신'],['elist','교육 리스트']]},
- /* ['rt','실시간 배정'], */['edu','교육 인원'],['ext','외부 팀즈','inapp'],['sop','SOP 한 장 정리'],null,{g:'관리',items:[['daily','데일리 수정'],['settings','연결·저장'],['@last','↺ 마지막 데일리']]}
+ {g:'재직 관련',items:[['roster','재직 리스트'],['leave','장기 휴무 인원'],['newbie','IN / OUT'],['tsnap','월별 팀 구성'],['approve','품의상신'],['elist','교육 리스트']]},['sop','SOP 한 장 정리'],
+ /* ['rt','실시간 배정'], */['edu','교육 인원'],['ext','외부 팀즈','inapp'],null,{g:'관리',items:[['daily','데일리 수정'],['settings','연결·저장'],['@last','↺ 마지막 데일리']]}
 ];
 const DAILY_TS=__DAILY_TS__;
 const INNER=document.getElementById('inner-src').textContent.split('<'+'\\/script').join('<'+'/script');
