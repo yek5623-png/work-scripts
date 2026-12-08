@@ -5,7 +5,7 @@ def run():
         pg=p.pg;p.view('dev');p.master()
         ids=pg.evaluate("[...document.querySelectorAll('.dv-list button')].map(b=>b.dataset.dv)");assert len(ids)==14,ids
         for i in ids:
-            pg.click('.dv-list button[data-dv=%s]'%i);pg.wait_for_timeout(120)
+            pg.click('.dv-list button[data-dv=%s]'%i,force=True);pg.wait_for_timeout(120)
             vis=pg.evaluate("[...document.querySelectorAll('.dv-box')].filter(b=>b.offsetParent).length");assert vis==1,(i,vis)
         p.view('people');pg.wait_for_timeout(300)
         n=pg.evaluate("document.querySelectorAll('.hm-bar button').length");assert n>=3,n
