@@ -26,7 +26,7 @@
 
 ## 공유 구조 (중요)
 - 공유 입력(`현재 입력`) 한도 6만자. 큰 자료는 종류별 파일(`kindWrite(종류)` → 공유데이터 폴더 `종류__*.json` → 플로우 B가 GinjoShared `k_종류` 항목에 담음 → 3번 플로우가 `sharedItems`로 HTML에 주입 → `KIND_HANDLERS`).
-- 지금 분리된 종류: devlog, lib(macros·guides·sheets·elist), ext, act, tsnap. 설정 `KIND_SPLIT`(긴조 true, 인앱귀책 false: 분리 플로우가 없어 기존 방식).
+- 지금 분리된 종류: devlog, lib(macros·guides·sheets·elist), ext, act, tsnap. 설정 `KIND_SPLIT`(v.77부터 긴조·인앱귀책 모두 true). 인앱귀책 플로우: 인앱·귀책 각각 `*_공유데이터_종류별` → 목록 `인앱공유`의 `kia_종류`/`kgj_종류` → 화면 만들기에서 `k_종류`로 바꿔 sharedItems 주입.
 - 재직 리스트·품의상신은 별도 항목(`sharedRoster`/`sharedAppr`)이며 초기화는 `clr` 표시(tombstone)로 전파.
 - 팀장이 만지면 안 되는 도구는 개발 테스트 로그(비밀번호) 화면 안에 둔다.
 
@@ -38,7 +38,7 @@
 - 새 버전은 `ver` 종류 파일로 알려 오래된 화면에 새로고침 안내가 뜬다. 버전은 푸터 `html만 YYYYMMDD.N`.
 - 상태 점검(개발 화면): 공유 입력 크기, 브라우저 저장 용량(약 5,000,000자), 종류별 수신, 화면 사용 통계(30일). 주의는 개발 로그에도 남는다.
 - 날짜별 로컬 키(`ginjo-rt-`, `ginjo-ot-`, `ginjo-changes-` 등)는 저장 함수가 오래된 것을 스스로 지운다. 새 날짜별 키를 만들면 같은 방식으로 정리한다.
-- 인앱귀책은 `KIND_SPLIT=false`(build.py가 치환). 폴더 직접 읽기로 플로우 없이 켤 수 있는지는 긴조에서 안정화된 뒤 결정.
+- 사용자 방침(2026-12-08): 저장 공간은 여유 있게 먼저 확보하고 기능을 늘린다. 개발 화면의 "클로드에게 보낼 진단 복사"(`diagText`, 이름·사번 가림)로 상태를 받는다.
 
 ## 사용자
 - 한국어, Asia/Seoul. 비전문가에게 쉬운 말로, 화면 위치(어느 메뉴 → 어느 칸)까지 구체적으로 안내.

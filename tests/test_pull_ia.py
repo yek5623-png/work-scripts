@@ -1,4 +1,4 @@
-"""인앱귀책: 폴더 직접 읽기는 재직 리스트·품의상신만 켜짐(종류별 공유 파일은 안 읽음)"""
+"""인앱귀책: 폴더 직접 읽기로 재직 리스트·품의상신·종류별 공유 파일(v.77부터)을 읽음"""
 from lib import *
 from test_pull import FS
 import json
@@ -23,7 +23,7 @@ def run():
             ro=[k for k in keys if k.endswith('ginjo-roster')];ap=[k for k in keys if k.endswith('ginjo-appr')];gd=[k for k in keys if k.endswith('ginjo-guides')]
             assert ro and 'K1' in fr.evaluate("k=>localStorage.getItem(k)",ro[0]),keys
             assert ap and 'IDX' in fr.evaluate("k=>localStorage.getItem(k)",ap[0]),keys
-            assert not gd or '폴더가이드' not in fr.evaluate("k=>localStorage.getItem(k)",gd[0])
+            assert gd and '폴더가이드' in fr.evaluate("k=>localStorage.getItem(k)",gd[0])
             res.append(1)
         for fr in frs:
             t=fr.evaluate("document.querySelector('#ro-kp')&&document.querySelector('#ro-kp').textContent")
