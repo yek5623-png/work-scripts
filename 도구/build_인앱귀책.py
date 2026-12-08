@@ -5,7 +5,7 @@ import json, re, sys, os
 SRC = '/home/claude/work-scripts/긴급조치_투입률/템플릿/긴조웹_템플릿.txt'
 SRC_TS = '/home/claude/work-scripts/긴급조치_투입률/데일리/데일리_읽기_스크립트.ts'
 OUT_DIR = '/home/claude/work-scripts/인앱귀책_투입률'
-VERSION = '20261201.75'
+VERSION = '20261201.76'
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
@@ -192,7 +192,7 @@ def make_inner():
     t = rep(t, "devCopy('[긴조 로그 · 최근 '", "devCopy('['+APP_CONFIG.name+' 로그 · 최근 '")
     t = rep(t, "download('긴조_백업_'+", "download(APP_CONFIG.name+'_백업_'+")
 
-    t = rep(t, '<span>GINJO DESK / html만 20261201.75</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
+    t = rep(t, '<span>GINJO DESK / html만 20261201.76</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
 
     t = rep(t, 'const KIND_SPLIT=true;', 'const KIND_SPLIT=false;')  # 인앱귀책은 종류별 분리 플로우가 없어 기존 방식 유지
 
@@ -267,7 +267,7 @@ SHELL_CSS = r"""
 :root{color-scheme:light;--side:#f7f4e4;--line:#e6dcc0;--ink:#5f4f36;--mut:#8f7d5f;--hover:#efe8cf;--act:#e3d6ae;--accent:#2f6fd6;--bg:#f3ede2}
 html.dark{color-scheme:dark;--side:#151c26;--line:#27323f;--ink:#e0e8f1;--mut:#a3b1c2;--hover:#1e2a3a;--act:#2a3b50;--bg:#0b1017}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg)}
-body{display:grid;grid-template-columns:136px minmax(0,1fr);font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink)}
+body{display:grid;grid-template-columns:max-content minmax(0,1fr);font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink)}
 .side{background:var(--side);border-right:1px solid var(--line);height:100vh;overflow-x:hidden;overflow-y:auto;padding:14px 8px 14px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:5}
 .title{font-size:11px;color:var(--mut);padding:0 8px 6px;line-height:1.5}.title b{display:block;font-size:15px;color:var(--ink);font-weight:800;letter-spacing:.02em}
 .grp{border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -283,9 +283,10 @@ body{display:grid;grid-template-columns:136px minmax(0,1fr);font-family:system-u
 .frames{position:relative;height:100vh;min-width:0}.frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}.frames iframe[hidden]{display:none}
 .boot{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;pointer-events:none}
 
-.switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0 2px}.sw[data-head=common]{grid-column:1/-1;justify-self:center;width:60px;height:60px;font-size:13px}
-.sw{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:800;padding:7px 0;border-radius:8px;cursor:pointer}
-.sw:hover{background:var(--hover)}.sw.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.side{min-width:156px}.side button,.title{white-space:nowrap}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--hover)}.sw[data-head=common]{grid-column:1/-1}
+.sw{border:0;background:var(--side);color:var(--ink);font:inherit;font-size:12.5px;font-weight:800;height:34px;padding:0 10px;border-radius:8px;cursor:pointer;box-shadow:0 1px 2px rgba(60,45,20,.14)}
+.sw:hover{filter:brightness(.97)}.sw.on{background:var(--accent);color:#fff}
 .swname{font-size:10.5px;color:var(--mut);text-align:center;margin:-2px 0 2px}
 .grp{display:none;border:0;border-radius:0;overflow:visible}.grp.cur{display:block}
 .grp .grp-body,.grp:hover .grp-body,.grp:focus-within .grp-body{display:flex;padding:0 2px}
