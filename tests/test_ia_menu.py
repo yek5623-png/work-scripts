@@ -3,7 +3,7 @@ from lib import *
 def run():
     with Page('ia') as p:
         pg=p.pg;pg.wait_for_timeout(2500)
-        items=pg.evaluate("Array.from(document.querySelectorAll('.sgrp-body')[0].querySelectorAll('button')).map(b=>b.textContent)")
+        items=pg.evaluate("Array.from(document.querySelector('.sgrp-body:not([data-lkbox])').querySelectorAll('button')).map(b=>b.textContent)")
         assert items==['재직 리스트','장기 휴무 인원','IN / OUT','월별 팀 구성','품의상신','교육 리스트'],items
         head=pg.query_selector('.sw[data-head=inapp]');head.click();pg.wait_for_timeout(300)
         # 사이드바: 고른 칸의 메뉴 하나만 보이고, 다른 칸 위에 마우스를 올려도 늘어나지 않는다. 작은 화면에서도 스크롤 없이 들어간다.
@@ -15,18 +15,18 @@ def run():
         pg.click('.sw[data-head=gwijaek]');pg.wait_for_timeout(500)
         vis=pg.evaluate("Array.from(document.querySelectorAll('.grp')).filter(g=>getComputedStyle(g).display!=='none').map(g=>g.dataset.app)");assert vis==['gwijaek'],vis
         pg.click('.sw[data-head=inapp]');pg.wait_for_timeout(500)
-        sg=pg.query_selector('.grp[data-app=inapp] .sgrp-head')
+        sg=pg.query_selector('.grp[data-app=inapp] .sgrp:has(.sgrp-body:not([data-lkbox])) .sgrp-head')
         sg.hover();pg.wait_for_timeout(300)
-        info=pg.evaluate("(()=>{const g=document.querySelector('.grp[data-app=inapp] .sgrp');const b=g.querySelector('.sgrp-body');const h=g.querySelector('.sgrp-head').getBoundingClientRect();const r=b.getBoundingClientRect();return {disp:getComputedStyle(b).display,left:r.left,hr:h.right,top:r.top,ht:h.top}})()")
+        info=pg.evaluate("(()=>{const g=document.querySelector('.grp[data-app=inapp] .sgrp-body:not([data-lkbox])').parentNode;const b=g.querySelector('.sgrp-body');const h=g.querySelector('.sgrp-head').getBoundingClientRect();const r=b.getBoundingClientRect();return {disp:getComputedStyle(b).display,left:r.left,hr:h.right,top:r.top,ht:h.top}})()")
         assert info['disp']=='flex' and info['left']>=info['hr']-4,info
         # 옆 메뉴 항목 클릭 → 해당 화면 열림(안쪽 화면 id)
         for label,vid in (('장기 휴무 인원','leave-view'),('IN / OUT','nb-view'),('월별 팀 구성','ts-view')):
-            pg.evaluate("t=>{const g=document.querySelector('.grp[data-app=inapp] .sgrp');g.classList.add('fly');Array.from(g.querySelectorAll('button')).find(b=>b.textContent===t).click();}",label)
+            pg.evaluate("t=>{const g=document.querySelector('.grp[data-app=inapp] .sgrp-body:not([data-lkbox])').parentNode;g.classList.add('fly');Array.from(g.querySelectorAll('button')).find(b=>b.textContent===t).click();}",label)
             pg.wait_for_timeout(600)
             vis=pg.evaluate("v=>{const f=document.querySelector('iframe:not([hidden])');return !f.contentDocument.getElementById(v).classList.contains('hidden')}",vid)
             assert vis,label
         # IN 표: 17000/17001 열 숨김, 5일 후 인센 이름, 칸 수 12
-        pg.evaluate("t=>{const g=document.querySelector('.grp[data-app=inapp] .sgrp');g.classList.add('fly');Array.from(g.querySelectorAll('button')).find(b=>b.textContent===t).click();}",'IN / OUT')
+        pg.evaluate("t=>{const g=document.querySelector('.grp[data-app=inapp] .sgrp-body:not([data-lkbox])').parentNode;g.classList.add('fly');Array.from(g.querySelectorAll('button')).find(b=>b.textContent===t).click();}",'IN / OUT')
         pg.wait_for_timeout(500)
         r=pg.evaluate("""()=>{const f=document.querySelector('iframe:not([hidden])');const d=f.contentDocument;d.getElementById('nb-add').click();const h=d.getElementById('nb-table').tHead.textContent;return {w:Array.from(d.querySelectorAll('#nb-table col')).map(c=>parseFloat(c.style.width)).reduce((a,b)=>a+b,0),cls:Array.from(d.querySelectorAll('#nb-table thead th')).filter(x=>x.textContent==='행정 메일 발송').map(x=>x.className),th:Array.from(d.querySelectorAll('#nb-table thead th')).map(x=>x.textContent),h,sel:d.querySelectorAll('#nb-table tbody tr:first-child select').length,cols:d.querySelectorAll('#nb-table col').length}}""")
         assert '17000' not in r['h'] and '5일 후 인센 프로모션 설명' in r['h'] and '3주 후' not in r['h'],r

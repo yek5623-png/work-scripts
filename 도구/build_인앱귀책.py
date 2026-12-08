@@ -5,7 +5,7 @@ import json, re, sys, os
 SRC = '/home/claude/work-scripts/긴급조치_투입률/템플릿/긴조웹_템플릿.txt'
 SRC_TS = '/home/claude/work-scripts/긴급조치_투입률/데일리/데일리_읽기_스크립트.ts'
 OUT_DIR = '/home/claude/work-scripts/인앱귀책_투입률'
-VERSION = '20261201.70'
+VERSION = '20261201.71'
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
@@ -192,7 +192,7 @@ def make_inner():
     t = rep(t, "devCopy('[긴조 로그 · 최근 '", "devCopy('['+APP_CONFIG.name+' 로그 · 최근 '")
     t = rep(t, "download('긴조_백업_'+", "download(APP_CONFIG.name+'_백업_'+")
 
-    t = rep(t, '<span>GINJO DESK / html만 20261201.70</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
+    t = rep(t, '<span>GINJO DESK / html만 20261201.71</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
 
     t = rep(t, 'const KIND_SPLIT=true;', 'const KIND_SPLIT=false;')  # 인앱귀책은 종류별 분리 플로우가 없어 기존 방식 유지
 
@@ -302,12 +302,12 @@ const APPS=[
  {key:'gwijaek',ns:'gj',name:'귀책',full:'귀책전담',dataKey:'dataGwijaek',ph:'GWIJAEK'},
  {key:'common',ns:'cm',name:'공용',full:'인앱·귀책 공용',dataKey:'dataInapp',ph:'COMMON',defView:'handover'}/* 공용: 인수인계·IM이관 (데일리 자료는 인앱 것을 같이 씀) */
 ];
-const COMMON_MENU=[{g:'인수인계',items:[['handover','인수인계'],['im','IM이관']]},['links','시트 바로가기'],null,{g:'관리',items:[['settings','연결·저장']]}];
+const COMMON_MENU=[{g:'인수인계',items:[['handover','인수인계'],['im','IM이관']]},{g:'시트 바로가기',links:1},['sop','SOP 한 장 정리'],null,{g:'관리',items:[['settings','연결·저장']]}];
 function defView(k){const a=APPS.find(x=>x.key===k);return (a&&a.defView)||'people';}
 const MENU=[
- ['people','현황'],['issues','문제 예상 인원'],['ot','OT 현황'],/* ['handover','인수인계'], */ ['forecast','10일 예상'],['macro','매크로 모음'],['links','시트 바로가기'],
+ ['people','현황'],['issues','문제 예상 인원'],['ot','OT 현황'],/* ['handover','인수인계'], */ ['forecast','10일 예상'],['macro','매크로 모음'],{g:'시트 바로가기',links:1},
  {g:'재직 관련',items:[['roster','재직 리스트'],['leave','장기 휴무 인원'],['newbie','IN / OUT'],['tsnap','월별 팀 구성'],['approve','품의상신'],['elist','교육 리스트']]},
- /* ['rt','실시간 배정'], */['edu','교육 인원'],['ext','외부 팀즈','inapp'],null,{g:'관리',items:[['daily','데일리 수정'],['settings','연결·저장'],['@last','↺ 마지막 데일리']]}
+ /* ['rt','실시간 배정'], */['edu','교육 인원'],['ext','외부 팀즈','inapp'],['sop','SOP 한 장 정리'],null,{g:'관리',items:[['daily','데일리 수정'],['settings','연결·저장'],['@last','↺ 마지막 데일리']]}
 ];
 const DAILY_TS=__DAILY_TS__;
 const INNER=document.getElementById('inner-src').textContent.split('<'+'\\/script').join('<'+'/script');
@@ -339,6 +339,8 @@ function call(key,view){
 }
 
 /* ---- 사이드바 ---- */
+const LK_EMPTY='<button type="button" disabled>등록된 링크 없음 (개발 테스트 로그에서 등록)</button>';
+window.__shellLinks=function(key,list){const box=side.querySelector('[data-lkbox="'+key+'"]');if(box)box.innerHTML=list.length?list.map(x=>'<button type="button" data-url="'+esc(x[1])+'">'+esc(x[0])+' ↗</button>').join(''):LK_EMPTY;};
 function buildSide(){
  let h='<div class="title"><b>투입률</b>운영 메뉴</div><div class="switch">';
  for(const a of [APPS[2],APPS[0],APPS[1]])h+='<button type="button" class="sw" data-head="'+a.key+'" title="'+esc(a.full)+'">'+esc(a.name)+'</button>';
@@ -347,8 +349,9 @@ function buildSide(){
   h+='<div class="grp" data-app="'+a.key+'"><div class="grp-body">';
   for(const m of (a.key==='common'?COMMON_MENU:MENU)){
    if(!m){h+='<hr>';continue;}
-   if(m.g){h+='<div class="sgrp" data-sg="'+a.key+'"><button type="button" class="sgrp-head" data-sghead="1"><span>'+esc(m.g)+'</span><i>▸</i></button><div class="sgrp-body">';
-    for(const x of m.items)h+='<button type="button" data-app="'+a.key+'" data-view="'+x[0]+'">'+esc(x[1])+'</button>';
+   if(m.g){h+='<div class="sgrp" data-sg="'+a.key+'"><button type="button" class="sgrp-head" data-sghead="1"><span>'+esc(m.g)+'</span><i>▸</i></button><div class="sgrp-body"'+(m.links?' data-lkbox="'+a.key+'"':'')+'>';
+    if(m.links)h+=LK_EMPTY;
+    for(const x of m.items||[])h+='<button type="button" data-app="'+a.key+'" data-view="'+x[0]+'">'+esc(x[1])+'</button>';
     h+='</div></div>';continue;}
    if(m[2]&&m[2]!==a.key)continue;
    const label=m[0]==='people'?a.name+'현황':m[1];
@@ -372,6 +375,7 @@ function go(key,view){
 }
 side.addEventListener('click',e=>{
  const sg=e.target.closest('[data-sghead]');if(sg){const g=sg.parentNode;g.classList.toggle('pin');flyPlace(g);return;}
+ const u=e.target.closest('button[data-url]');if(u){window.open(u.dataset.url,'_blank','noopener,noreferrer');return;}
  const head=e.target.closest('[data-head]');
  if(e.target.closest('[data-devbtn]')){go(state.cur,'dev');return;}
  if(head){const k=head.dataset.head;go(k,state.view[k]&&state.view[k]!=='dev'?state.view[k]:defView(k));return;}

@@ -31,7 +31,7 @@ def run():
         assert not p.ls('ginjo-links'),p.ls('ginjo-links')
         pg.fill('#lk-url','https://example.com/sheet1');pg.click('#lk-add');pg.wait_for_timeout(300)
         assert p.ls('ginjo-links')[0]['u']=='https://example.com/sheet1'
-        p.view('links');assert pg.get_attribute('#lk-view a','href')=='https://example.com/sheet1' and pg.get_attribute('#lk-view a','rel')=='noopener noreferrer'
+        assert pg.get_attribute('#lk-fly button','data-url')=='https://example.com/sheet1'
         # 데일리 점검(정상) · 변경 이력 · 정리
         p.view('dev');pg.evaluate("['dchk-box','chg-box','arc-box'].forEach(i=>document.getElementById(i).open=true)");pg.wait_for_timeout(500)
         assert '확인 필요' in pg.inner_text('#dchk-body') or '이상 없음' in pg.inner_text('#dchk-body')
@@ -49,7 +49,7 @@ def run():
     # 인앱귀책 공용 칸에 바로가기 메뉴
     with Page('ia') as p:
         p.pg.wait_for_timeout(2500)
-        assert p.pg.evaluate("Array.from(document.querySelectorAll('.grp[data-app=common] button[data-view]')).map(b=>b.dataset.view).includes('links')")
+        assert p.pg.evaluate("!!document.querySelector('.grp[data-app=common] [data-lkbox]')")
         assert not p.errors,p.errors
     return 'ok'
 if __name__=='__main__':print(run())
