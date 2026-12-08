@@ -46,10 +46,10 @@ def run():
     with Page('gj') as p:
         p.view('dev');p.pg.evaluate("document.querySelector('#dchk-box').open=true");p.pg.wait_for_timeout(500)
         t=p.pg.inner_text('#dchk-body');assert '범위가 예상과 다릅니다' not in t and '종류가 예상과 다릅니다' not in t,t
-    # 인앱귀책 공용 칸에 바로가기 메뉴
+    # 인앱귀책 공용 칸에는 바로가기 메뉴 숨김
     with Page('ia') as p:
         p.pg.wait_for_timeout(2500)
-        assert p.pg.evaluate("!!document.querySelector('.grp[data-app=common] [data-lkbox]')")
+        assert p.pg.evaluate("!document.querySelector('.grp[data-app=common] [data-lkbox]')")
         assert not p.errors,p.errors
     return 'ok'
 if __name__=='__main__':print(run())
