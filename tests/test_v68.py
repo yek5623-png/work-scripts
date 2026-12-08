@@ -41,7 +41,7 @@ def run():
     # 데일리 형식이 바뀌면 경고
     with Page('gj',{'blocks':[]}) as p:
         p.view('dev');p.pg.evaluate("document.querySelector('#dchk-box').open=true");p.pg.wait_for_timeout(500)
-        t=p.pg.inner_text('#dchk-body');assert '확인 필요' in t and ('읽은 블록' in t or '예상과 다릅니다' in t),t
+        t=p.pg.inner_text('#dchk-body');assert '확인 필요' in t and ('읽은 블록' in t or '읽지 않았습니다' in t),t
     # 정상 데일리는 범위 점검 통과(시간 경과 경고는 제외)
     with Page('gj') as p:
         p.view('dev');p.pg.evaluate("document.querySelector('#dchk-box').open=true");p.pg.wait_for_timeout(500)
