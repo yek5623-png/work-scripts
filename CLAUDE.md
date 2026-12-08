@@ -2,6 +2,9 @@
 
 > 새 대화를 시작하면 먼저 `이어하기_메모.md`(현재 버전·남은 일)를 읽는다.
 
+@AGENTS.md
+> 위 파일은 Claude와 GPT(Codex)가 함께 쓰는 **공동작업 규칙**(분업·교차검토)이다. Orca에서 둘이 함께 작업할 때는 아래 순서보다 AGENTS.md의 브랜치 규칙이 우선한다. 이 PC의 Claude 표기는 **Claude**, 브랜치는 `claude/<작업ID>-<설명>`.
+
 ## 구성
 - 긴조 화면 원본: `긴급조치_투입률/템플릿/긴조웹_템플릿.txt` (CRLF, 단일 HTML 템플릿)
 - 인앱귀책 화면: 위 원본에서 `도구/build_인앱귀책.py`로 생성 → `인앱귀책_투입률/템플릿/인앱귀책웹_템플릿.txt`. 직접 고치지 않는다.
@@ -16,6 +19,7 @@
 4. 시험: `python3 tests/run_all.py` (전부 PASS여야 함). 새 기능은 `tests/test_*.py`에 시험을 추가한다. 시험 자료는 이름을 가린 `tests/fixtures/daily_sanitized.json` (실제 데일리로 새로 만들려면 `tests/make_fixture.py`, 실명 원본은 저장소에 올리지 않음). 화면 시험은 `tests/lib.py`의 `Page`(https://test.local로 서비스, 가짜 공유 폴더 포함) 사용. `state`는 IIFE 안이라 DOM으로 확인.
    정리: `python3 도구/미사용_함수_찾기.py` → 사용처 없는 함수가 0개여야 한다(생기면 지우고 시험).
 5. 커밋(마지막에 Co-Authored-By·Claude-Session 줄) → `git pull --rebase origin main` → push
+   (단, Orca 공동작업 중이면 자기 브랜치에만 커밋하고 `main` 병합·push는 사용자가 정한다 — AGENTS.md)
 6. 두 템플릿을 PC 폴더(C:\Users\yek56\Desktop\투입률\...\템플릿)에 복사
 7. 사용자에게: SharePoint 템플릿 덮어쓰기 → 3번 플로우 재실행 → 화면 맨 아래 버전 확인
 
