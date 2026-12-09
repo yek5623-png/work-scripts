@@ -7382,8 +7382,8 @@ function roxState(){
   if(!r.rows.length){$('ro-note').textContent='읽을 수 있는 줄이 없습니다. 엑셀에서 행을 복사해 그대로 붙여넣어 주세요. (열 순서: 계정(C사번) TCK사번 K사번 이름 근무시간 Shift 담당 관리자 입사일 채널 배치일 근속 주차 일자 연락처)';return;}
   const cur=roLoad().rows.length;
   if(cur&&!confirm('저장된 '+cur+'명을 새로 붙여넣은 '+r.rows.length+'명으로 바꿉니다. 계속할까요?'))return;
-  if(!roSave({at:Date.now(),rows:r.rows.map(x=>{const y={...x};delete y.lv;return y;})})){$('ro-note').textContent='저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.';return;}
-  fmtSave('roster',fmt,r.rows.length);
+  if(!roSave({at:Date.now(),rows:r.rows.map(x=>{const y={...x};delete y.lv;return y;})})){$('ro-note').textContent='저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.';try{bbAdd('save','roster-fail');}catch{}return;}
+  fmtSave('roster',fmt,r.rows.length);try{bbAdd('save','roster',r.rows.length);}catch{}
   let ap=null;try{ap=apImportRoster(r.rows,r.range);}catch{}
   $('ro-raw').value='';$('ro-note').textContent=r.rows.length+'명 저장 완료'+(r.header?' · 제목 줄은 건너뜀':'')+(r.skipped?' · C사번이 없는 줄(반차1·반차2 등) '+r.skipped+'건 건너뜀':'')+(r.dup?' · 같은 사람 중복 '+r.dup+'건 건너뜀':'')+(r.range?' · 날짜 '+r.range[0].slice(5).replace('-','/')+' ~ '+r.range[1].slice(5).replace('-','/')+' · 품의상신에 반차·연차 등 '+(ap?ap.total:r.leaves)+'건 반영 (데일리와 겹치면 데일리 우선)':'');
   try{logChange('재직 리스트 저장 · '+r.rows.length+'명');}catch{}
@@ -8742,7 +8742,7 @@ async function navShare(s){
  if(!isMaster())return {ok:false,msg:'마스터 권한이 필요합니다.'};
  try{await pgWrite(d,NAV_FILE,txt);}catch{return {ok:false,msg:'공유 폴더에 쓰지 못했습니다. 폴더 권한을 확인하세요.'};}
  const chk=await navReadRemote();if(!chk||chk.rev!==out.rev)return {ok:false,msg:'공유 폴더에 쓴 내용을 다시 읽지 못했습니다. 잠시 뒤 다시 눌러 주세요.'};
- navLocalSave(out);navApply(out);try{devLogAdd('normal','메뉴 구조 공유 · '+out.rev+'판');}catch{}
+ navLocalSave(out);navApply(out);try{devLogAdd('normal','메뉴 구조 공유 · '+out.rev+'판');bbAdd('save','nav',out.rev);}catch{}
  return {ok:true,msg:'메뉴를 공유했습니다('+out.rev+'판). 다른 팀장님 화면은 잠시 뒤 바뀝니다.',rev:out.rev};
 }
 async function navPull(){const r=await navReadRemote();if(!r)return false;if(r.rev>(navStruct().rev||0)){navLocalSave(r);navApply(r);return true;}return false;}
@@ -8844,7 +8844,7 @@ async function xpSave(force){
  await xpPut(page);fmtSave('page-'+id,f,x.rows.length);await xpSync();
  const r=old?{ok:true}:await xpNav(id,$('xp-cat').value);
  note.textContent=r.ok?('"'+name+'" 페이지를 '+(old?'바꿨':'만들었')+'습니다. 다른 팀장님 화면에도 잠시 뒤 나타납니다.'):('페이지는 저장했지만 메뉴 공유에 실패했습니다: '+r.msg+' 메뉴 구조 편집에서 다시 공유하세요.');
- XP_DRAFT=null;xpPreview();$('xp-name').value='';await xpFillTargets();try{devLogAdd('normal','엑셀 페이지 저장 · '+page.rev+'판');}catch{}return r.ok;
+ XP_DRAFT=null;xpPreview();$('xp-name').value='';await xpFillTargets();try{devLogAdd('normal','엑셀 페이지 저장 · '+page.rev+'판');bbAdd('save','xpage',x.rows.length);}catch{}return r.ok;
 }
 async function xpDelete(){
  const note=$('xp-note'),id=$('xp-target').value;if(!isMaster()||!id)return;
@@ -8870,6 +8870,44 @@ async function xpDelete(){
  window.__xpRender=xpRender;
  xpSync().catch(()=>{});setTimeout(()=>{xpPull().catch(()=>{});},2000);setInterval(()=>{xpPull().catch(()=>{});},20000);
  window.__v98=Object.assign(window.__v98||{},{xpPull});
+})();
+/* ===== v.98-7: 블랙박스. 화면 이름·버튼 id·결과 코드·건수만 기록(입력값·이름·파일 이름·오류 원문은 저장 안 함).
+   최근 행동 50칸은 1분마다·창을 떠날 때 IndexedDB 'ginjo-bb'에, 오류가 나면 그 순간을 따로 저장(최근 10개·14일) ===== */
+const BB={ring:[],snaps:[],seen:0,dbFail:false,loaded:false};
+function bbIdb(){return new Promise((res,rej)=>{const r=indexedDB.open('ginjo-bb',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function bbGet(k){const db=await bbIdb();return await new Promise((res,rej)=>{const q=db.transaction('k').objectStore('k').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+async function bbSet(k,v){const db=await bbIdb();await new Promise((res,rej)=>{const tx=db.transaction('k','readwrite');tx.objectStore('k').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
+function bbCode(v){return String(v??'').replace(/[^\w:.\-가-힣 ]/g,'').slice(0,80);}
+function bbAdd(type,code,n){BB.ring.push([Date.now(),bbCode(type),bbCode(code),Number.isFinite(n)?n:null]);if(BB.ring.length>50)BB.ring.splice(0,BB.ring.length-50);}
+async function bbFlush(){try{await bbSet('ring',BB.ring);await bbSet('snaps',BB.snaps);await bbSet('seen',BB.seen);BB.dbFail=false;}catch{BB.dbFail=true;}}
+function bbErr(e,kind){
+ const er=e&&(e.error||e.reason),name=bbCode((er&&er.name)||kind),stack=String((er&&er.stack)||''),m=stack.split('\n').map(s=>s.match(/at ([\w$.]+) \(/)).find(Boolean),line=(e&&e.lineno)||((stack.match(/:(\d+):\d+\)?\s*$/m)||[])[1])||'';
+ bbAdd('error',name+(line?' 줄 '+line:''));
+ const ver=(()=>{try{return myVer();}catch{return '';}})();
+ BB.snaps.push({at:Date.now(),ver:bbCode(ver),view:bbCode(typeof state!=='undefined'?state.view:''),err:{name,line:String(line).slice(0,8),fn:m?bbCode(m[1]):''},ring:BB.ring.slice(-50)});
+ const cut=Date.now()-14*864e5;BB.snaps=BB.snaps.filter(s=>s.at>cut).slice(-10);bbDot();bbFlush();
+}
+function bbDot(){const d=$('bb-dot');if(d)d.classList.toggle('hidden',BB.snaps.length<=BB.seen);}
+const bbT=ms=>{const d=new Date(ms+9*36e5);return d.toISOString().slice(5,19).replace('T',' ');};
+const bbLine=r=>bbT(r[0])+' '+r[1]+' '+r[2]+(r[3]!=null?' ('+r[3]+')':'');
+async function bbText(){
+ const s=BB.snaps.slice().reverse(),ua=navigator.userAgent,br=(ua.match(/(Edg|Chrome|Firefox|Safari)\/(\d+)/)||[]).slice(1).join(' ');
+ const out=['[블랙박스]','브라우저 '+bbCode(br)+' · 화면 '+innerWidth+'×'+innerHeight+(BB.dbFail?' · 기록 저장 실패(메모리에만 있음)':''),'','[오류 순간 기록 '+s.length+'건]'];
+ s.forEach((x,i)=>{out.push((i<3?'■ ':'· ')+bbT(x.at)+' '+x.err.name+(x.err.line?' 줄 '+x.err.line:'')+(x.err.fn?' · '+x.err.fn:'')+' · 화면 '+x.view+' · '+x.ver);if(i<3)for(const r of x.ring.slice(-15))out.push('    '+bbLine(r));});
+ out.push('','[최근 행동 '+BB.ring.length+'칸]',...BB.ring.map(bbLine));
+ return out.join('\n');
+}
+function bbSeen(){BB.seen=BB.snaps.length;bbDot();bbFlush();}
+(function(){
+ window.addEventListener('error',e=>{try{bbErr(e,'Error');}catch{}});
+ window.addEventListener('unhandledrejection',e=>{try{bbErr(e,'Rejection');}catch{}});
+ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('button,summary,[data-view]');if(!b)return;if(b.dataset&&b.dataset.view)bbAdd('view',b.dataset.view);else if(b.id)bbAdd('click',b.id);}catch{}},true);
+ const ec=$('dev-copy-err');if(ec&&!$('bb-dot')){const d=document.createElement('span');d.id='bb-dot';d.className='hidden';d.title='새 오류 기록이 있습니다';d.style.cssText='display:inline-block;width:9px;height:9px;border-radius:50%;background:#d33;margin-left:6px;vertical-align:middle';ec.after(d);}
+ (async()=>{try{const [r,s,n]=await Promise.all([bbGet('ring'),bbGet('snaps'),bbGet('seen')]);if(Array.isArray(r))BB.ring=r.concat(BB.ring).slice(-50);if(Array.isArray(s))BB.snaps=s.concat(BB.snaps).slice(-10);BB.seen=Number(n)||0;}catch{BB.dbFail=true;}BB.loaded=true;bbDot();})();
+ setInterval(()=>{if(BB.loaded)bbFlush();},60000);
+ window.addEventListener('pagehide',()=>{if(BB.loaded)bbFlush();});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&BB.loaded)bbFlush();});
+ window.__v98=Object.assign(window.__v98||{},{bbText,bbAdd,bbFlush,bbRing:()=>BB.ring});
 })();
 /* ===== v.97: 백업 복원 연습(실제로 바꾸지 않음) · 파일 크기·속도 기록 · 자료 보관 방침 표 ===== */
 function drillReport(obj,label){
@@ -9097,7 +9135,7 @@ async function repairEverything(mode){
   if(note)note.textContent='끝(세 칸) · 수리한 것 '+fix+' · 못 고친 것 '+bad+' · 주의 '+warn;
  }finally{clearInterval(tick);REPAIR.multi=false;if(stopBtn)stopBtn.classList.add('hidden');rpPaint();}
 }
-document.addEventListener('click',e=>{const t=e.target;if(!t)return;if(t.id==='repair-run')repairEverything('full');else if(t.id==='repair-quick')repairEverything('quick');else if(t.id==='repair-stop'){REPAIR.cancel=true;try{for(const x of window.parent.__repairFrames())if(x.win!==window&&x.win.__repairCancel)x.win.__repairCancel();}catch{}}else if(t.id==='repair-copy')devCopy(diagMask(rpText()+'\n\n'+diagText()),'수리 결과와 진단을 복사했습니다. 대화창에 붙여넣어 주세요.');});
+document.addEventListener('click',e=>{const t=e.target;if(!t)return;if(t.id==='repair-run')repairEverything('full');else if(t.id==='repair-quick')repairEverything('quick');else if(t.id==='repair-stop'){REPAIR.cancel=true;try{for(const x of window.parent.__repairFrames())if(x.win!==window&&x.win.__repairCancel)x.win.__repairCancel();}catch{}}else if(t.id==='repair-copy')(async()=>{let bb='';try{bb='\n\n'+await bbText();bbSeen();}catch{}devCopy(diagMask(rpText()+'\n\n'+diagText())+bb,'수리 결과와 진단을 복사했습니다. 대화창에 붙여넣어 주세요.');})();});
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='repair-box'&&e.target.open)rpPaint();},true);
 try{setTimeout(rpPaint,2000);setInterval(()=>{try{if(state.view==='dev')hbRender();}catch{}},30000);}catch{}
 
@@ -9139,7 +9177,7 @@ function devRestoreApply(obj){
 }
 (function(){
  $('dev-chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;devFilter=b.dataset.f;devRender();});
- $('dev-copy-err').addEventListener('click',()=>{devHealth();devCopy('[긴조 오류 진단]'+'\n'+devSnapshotText()+'\n--- 오류·주의 기록(같은 내용은 묶음) ---\n'+devErrText(),'진단과 오류 기록을 복사했습니다. 이슈에 붙여넣으세요.');});
+ $('dev-copy-err').addEventListener('click',async()=>{devHealth();let bb='';try{bb='\n\n'+await bbText();bbSeen();}catch{}devCopy('[긴조 오류 진단]'+'\n'+devSnapshotText()+'\n--- 오류·주의 기록(같은 내용은 묶음) ---\n'+devErrText()+bb,'진단과 오류 기록을 복사했습니다. 이슈에 붙여넣으세요.');});
  $('dev-copy').addEventListener('click',()=>{const rows=devRows().slice(0,50);if(!rows.length){toast('복사할 기록이 없습니다.');return;}devCopy('[긴조 로그 · 최근 '+rows.length+'건 · '+((document.querySelector('footer span:last-child')||{}).textContent||'')+']\n'+devText(rows),'로그 '+rows.length+'건을 복사했습니다. 이슈에 붙여넣으세요.');});
  $('dev-clear').addEventListener('click',async()=>{if(!confirm('쌓인 로그를 모두 지울까요?\n다른 팀장님 화면의 기록도 함께 지워집니다.'))return;devSave({clr:Date.now(),list:[]});devRender();toast('로그를 지웠습니다.');try{await devKindShare(true);}catch{}});
  $('dev-backup').addEventListener('click',()=>{const b=devBackupBuild(),d=new Date(),p=n=>String(n).padStart(2,'0');download('긴조_백업_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+'.json',JSON.stringify(b),'application/json');$('dev-bk-note').textContent='백업 파일을 내려받았습니다 ('+Object.keys(b.keys).length+'개 항목: 매크로·인수인계·재직 리스트·식사 규칙·외부 팀즈 등).';});
