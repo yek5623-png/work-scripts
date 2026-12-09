@@ -24,7 +24,7 @@ def run():
         assert pg.is_visible('#sop-pw-dialog'),'youn 으로 변경창이 떠야 함'
         pg.fill('#sop-pw-new','sop12');pg.fill('#sop-pw-new2','sop12');pg.click('#sop-pw-save');pg.wait_for_timeout(400)
         assert '잠금.json' in pg.evaluate('[...window.__sop.keys()]'),pg.evaluate('[...window.__sop.keys()]')
-        pg.click('#sop-pw-close')
+        assert not pg.is_visible('#sop-pw-dialog'),'저장하면 창이 닫힘'
         pg.click('#nav-sop button');pg.wait_for_timeout(300);pg.click('#sop-add-box summary')
         pg.fill('#sop-name','논푸드');pg.set_input_files('#sop-file',PNG);pg.click('#sop-add');pg.wait_for_timeout(300)
         assert pg.is_visible('#sop-ask-dialog');pg.fill('#sop-ask-input','틀림');pg.click('#sop-ask-ok');pg.wait_for_timeout(400)

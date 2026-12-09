@@ -5,7 +5,7 @@ from test_v98_roparse import H,P,tsv
 def run():
     with Page('ia') as p:
         pg=p.pg;pg.wait_for_timeout(2500)
-        assert '20261201.98' in pg.content()
+        assert '20261201.99' in pg.content()
         f=next(fr for fr in pg.frames if fr!=pg.main_frame and fr.evaluate("!!document.getElementById('ro-raw')"))
         pg.evaluate("window.__master=true")
         f.evaluate("document.documentElement.classList.add('master-on')")
@@ -18,5 +18,5 @@ def run():
         assert '이름 열을 찾지 못했습니다' in f.evaluate("document.getElementById('ro-note').textContent")
         assert not p.errors,p.errors
     with Page('gj') as p:
-        assert '20261201.98' in p.pg.inner_text('footer')
+        assert '20261201.99' in p.pg.inner_text('footer')
     return 'ok'
