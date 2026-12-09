@@ -1129,7 +1129,7 @@ html.dark .nt-item{background:#3f3710;border-color:#6b5c1c;color:#f7e9a8}
 #ho-hist-box{margin-top:16px}#ho-body.table-wrap{max-height:calc(100vh - 250px)}.ho-hist-table td,.ho-hist-table th{white-space:normal}.ro-search{width:100%;box-sizing:border-box;font-size:20px;padding:14px 18px;border:2px solid #2f6fd6;border-radius:12px;background:transparent;color:inherit;font-family:inherit;margin:0 0 12px}
 .ro-head-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ro-meta{font-size:12px;color:var(--muted);font-weight:700}
 #ro-team-wrap{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:12px}#ro-team-wrap label{white-space:nowrap}#ro-team-wrap select{width:auto;min-width:160px;font-size:12px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:transparent;color:inherit;font-family:inherit}.edu-teams.ro-teams{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))}.ro-teams .edu-team{overflow-x:auto}
-.v98m{display:none!important}html.master-on .v98m{display:inline-flex!important}#ro-paste-box{margin:0 0 12px}#ro-raw{width:100%;box-sizing:border-box;min-height:110px;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font-family:inherit;margin-top:8px}
+.v98m{display:none!important}.nav-hid{display:none!important}.nav-struct-dlg{max-width:640px;width:92vw;max-height:86vh;overflow:auto}.nse-cat{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:6px 0}.nse-head{display:flex;gap:6px;align-items:center}.nse-head input{flex:1;padding:4px 6px}.nse-cat ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:3px}.nse-cat li{display:flex;gap:6px;align-items:center;font-size:12px}.nse-cat li span{flex:1}.nse-add,.nse-act{display:flex;gap:6px;margin-top:8px}html.master-on .v98m{display:inline-flex!important}#ro-paste-box{margin:0 0 12px}#ro-raw{width:100%;box-sizing:border-box;min-height:110px;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font-family:inherit;margin-top:8px}
 .ro-paste-actions{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
 .ro-hit{display:flex;align-items:center;flex-wrap:wrap;gap:10px 30px;padding:20px 24px;border:1px solid var(--line);border-left:6px solid #2f6fd6;border-radius:14px;background:#fff;margin-bottom:12px;box-shadow:0 2px 10px rgba(23,50,77,.06)}
 .ro-hit:hover{box-shadow:0 6px 20px rgba(23,50,77,.12)}
@@ -8685,6 +8685,100 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='health-refresh
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='health-box'&&e.target.open)healthRender();},true);
 try{setTimeout(()=>{try{healthRender();}catch{}},3000);setInterval(()=>{try{if(state.view==='dev')healthRender();}catch{}},30000);}catch{}
 
+/* ===== v.98-5: 메뉴 구조. 마스터가 묶음(카테고리) 추가·삭제·이름·순서, 메뉴 옮기기·숨기기를 정하고 공유 폴더 '페이지/메뉴구조.json'으로 공유.
+   팀장은 지금처럼 맨 위 묶음 순서만 자기 PC에서 바꿉니다. 개발 테스트 로그·연결·저장·데일리 수정·마지막 데일리는 구조 밖(항상 보임) ===== */
+const NAV_LOCKED=['dev','settings','daily'],NAV_FILE='메뉴구조.json',PAGE_DIR='페이지';
+let NAV_DEF=null,NAV_DRAFT=null;
+const navEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function navKey(b){return b.dataset.xpage?'page:'+b.dataset.xpage:b.dataset.view;}
+function navItems(){const m=new Map();for(const b of document.querySelectorAll('#nav>button[data-view],.nav-group-body>button[data-view],#nav-hold>button[data-view]')){const k=navKey(b);if(k&&!NAV_LOCKED.includes(k))m.set(k,b);}return m;}
+function navCatEl(id){return id==='top'?$('nav'):$('nav-'+id);}
+function navCatOf(b){if(b.parentElement&&b.parentElement.id==='nav')return 'top';const g=b.closest('.nav-group');return g?g.id.replace(/^nav-/,''):null;}
+function navDefault(){
+ if(NAV_DEF)return NAV_DEF;
+ const cats=[{id:'top',name:'기본 메뉴',items:[...document.querySelectorAll('#nav>button[data-view]')].map(navKey)}];
+ for(const g of document.querySelectorAll('aside .nav-group'))cats.push({id:g.id.replace(/^nav-/,''),name:((g.querySelector('.nav-group-head span')||{}).textContent||'').trim(),items:[...g.querySelectorAll('.nav-group-body>button[data-view]')].map(navKey)});
+ return NAV_DEF={rev:0,at:0,cats,hidden:[]};
+}
+function navValid(s){return !!s&&Array.isArray(s.cats)&&s.cats.length>0&&s.cats.every(c=>c&&typeof c.id==='string'&&/^[\w-]{1,24}$/.test(c.id)&&Array.isArray(c.items))&&(!s.hidden||Array.isArray(s.hidden));}
+function navStruct(){try{const s=JSON.parse(localStorage.getItem('ginjo-nav-struct')||'null');if(navValid(s))return s;}catch{}return navDefault();}
+function navLocalSave(s){try{localStorage.setItem('ginjo-nav-struct',JSON.stringify(s));return true;}catch{return false;}}
+/* 구조에 없는 메뉴(새 기능 등)는 지금 있는 묶음 끝에 붙여서 빠짐없게 */
+function navNormalize(s){
+ const out={rev:s.rev||0,at:s.at||0,cats:s.cats.map(c=>({id:c.id,name:c.name||'',items:c.items.filter(k=>!NAV_LOCKED.includes(k))})),hidden:(s.hidden||[]).filter(k=>!NAV_LOCKED.includes(k))};
+ const seen=new Set(out.cats.flatMap(c=>c.items));
+ for(const [k,b] of navItems()){if(seen.has(k))continue;const cid=navCatOf(b),c=out.cats.find(x=>x.id===cid)||out.cats[0];c.items.push(k);seen.add(k);}
+ return out;
+}
+function navMkGroup(c){const g=document.createElement('div');g.className='nav-group nav-u';g.id='nav-'+c.id;g.innerHTML='<button type="button" class="nav-group-head"><span></span><i>▸</i></button><div class="nav-group-body"><div class="nav-fly-title"></div></div>';return g;}
+function navOrderTop(){const nav=$('nav');let ord=null;try{ord=JSON.parse(localStorage.getItem('ginjo-nav-order')||'null');}catch{}if(!Array.isArray(ord))return;const list=[...nav.querySelectorAll(':scope>button[data-view]')];list.map((b,i)=>[b,ord.indexOf(navKey(b)),i]).sort((a,b)=>(a[1]<0?999+a[2]:a[1])-(b[1]<0?999+b[2]:b[1])).forEach(([b])=>nav.appendChild(b));}
+function navApply(s){
+ if(!navValid(s))return;
+ const items=navItems(),anchor=document.querySelector('.nav-edit-box'),parent=anchor&&anchor.parentElement,ids=new Set(s.cats.map(c=>c.id));
+ if(!parent)return;
+ for(const g of [...document.querySelectorAll('.nav-group.nav-u')])if(!ids.has(g.id.replace(/^nav-/,''))){for(const b of g.querySelectorAll('.nav-group-body>button[data-view]'))$('nav').appendChild(b);g.remove();}
+ for(const c of s.cats){
+  let el=navCatEl(c.id);
+  if(c.id!=='top'){if(!el)el=navMkGroup(c);parent.insertBefore(el,anchor);const nm=String(c.name||'').trim().slice(0,20);if(nm){const sp=el.querySelector('.nav-group-head span'),ft=el.querySelector('.nav-fly-title');if(sp)sp.textContent=nm;if(ft)ft.textContent=nm;}}
+  if(!el)continue;const box=c.id==='top'?el:el.querySelector('.nav-group-body');if(!box)continue;
+  for(const k of c.items){const b=items.get(k);if(b)box.appendChild(b);}
+ }
+ const hid=new Set(s.hidden||[]);for(const [k,b] of items)b.classList.toggle('nav-hid',hid.has(k));
+ for(const g of document.querySelectorAll('.nav-group.nav-u'))g.classList.toggle('nav-hid',!g.querySelector('.nav-group-body>button[data-view]:not(.nav-hid)'));
+ navOrderTop();
+ try{const cur=state.view==='xpage'?'page:'+(window.__xpCur||''):state.view;if(hid.has(cur)||(state.view==='xpage'&&!items.has(cur)))setView('people');}catch{}
+}
+async function navDir(create){const h=await kpHandle(!!create);if(!h)return null;try{return await h.getDirectoryHandle(PAGE_DIR,{create:!!create});}catch{return null;}}
+async function pgWrite(dir,name,text){const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(text);await w.close();}
+async function pgReadJson(dir,name){try{const f=await (await dir.getFileHandle(name)).getFile();return JSON.parse(await f.text());}catch{return null;}}
+async function navReadRemote(){const d=await navDir(false);if(!d)return null;const s=await pgReadJson(d,NAV_FILE);return navValid(s)?s:null;}
+async function navShare(s){
+ if(!isMaster())return {ok:false,msg:'마스터 권한이 필요합니다.'};
+ const d=await navDir(true);if(!d)return {ok:false,msg:'공유 폴더가 연결되지 않았습니다. 오른쪽 위 공유 연결을 먼저 눌러 주세요.'};
+ const remote=await navReadRemote(),base=s.base||0;
+ if(remote&&remote.rev>base){navLocalSave(remote);navApply(remote);return {ok:false,msg:'더 최신 메뉴가 있습니다(다른 PC에서 공유함). 새로 불러왔으니 다시 편집해 주세요.'};}
+ const out={rev:Math.max(base,remote?remote.rev:0)+1,at:Date.now(),cats:s.cats.filter(c=>c.id==='top'||!c.user||c.items.length||c.keep).map(c=>({id:c.id,name:c.name,items:c.items})),hidden:s.hidden||[]};
+ const txt=JSON.stringify(out);if(txt.length>20000)return {ok:false,msg:'메뉴 구조가 너무 큽니다.'};
+ if(!isMaster())return {ok:false,msg:'마스터 권한이 필요합니다.'};
+ try{await pgWrite(d,NAV_FILE,txt);}catch{return {ok:false,msg:'공유 폴더에 쓰지 못했습니다. 폴더 권한을 확인하세요.'};}
+ const chk=await navReadRemote();if(!chk||chk.rev!==out.rev)return {ok:false,msg:'공유 폴더에 쓴 내용을 다시 읽지 못했습니다. 잠시 뒤 다시 눌러 주세요.'};
+ navLocalSave(out);navApply(out);try{devLogAdd('normal','메뉴 구조 공유 · '+out.rev+'판');}catch{}
+ return {ok:true,msg:'메뉴를 공유했습니다('+out.rev+'판). 다른 팀장님 화면은 잠시 뒤 바뀝니다.',rev:out.rev};
+}
+async function navPull(){const r=await navReadRemote();if(!r)return false;if(r.rev>(navStruct().rev||0)){navLocalSave(r);navApply(r);return true;}return false;}
+function navEdRender(){
+ const d=NAV_DRAFT,items=navItems(),lab=k=>{const b=items.get(k);return b?b.textContent.replace(/\s+/g,' ').trim():k;},hid=new Set(d.hidden);
+ const opts=sel=>d.cats.map(c=>'<option value="'+navEsc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+navEsc(c.id==='top'?'기본 메뉴(맨 위)':c.name||c.id)+'</option>').join('');
+ $('nav-struct-list').innerHTML=d.cats.map((c,ci)=>'<div class="nse-cat"><div class="nse-head">'+(c.id==='top'?'<b>기본 메뉴(맨 위, 자리 고정)</b>':'<input data-cat-name="'+navEsc(c.id)+'" value="'+navEsc(c.name)+'" maxlength="20"><button type="button" class="quiet" data-cat-up="'+navEsc(c.id)+'"'+(ci<=1?' disabled':'')+'>↑</button><button type="button" class="quiet" data-cat-dn="'+navEsc(c.id)+'"'+(ci===d.cats.length-1?' disabled':'')+'>↓</button>'+(c.user?'<button type="button" class="quiet" data-cat-del="'+navEsc(c.id)+'">묶음 삭제</button>':''))+'</div><ul>'+c.items.filter(k=>items.has(k)).map((k,i,a)=>'<li><span>'+navEsc(lab(k))+'</span><button type="button" class="quiet" data-item-up="'+navEsc(k)+'"'+(i===0?' disabled':'')+'>↑</button><button type="button" class="quiet" data-item-dn="'+navEsc(k)+'"'+(i===a.length-1?' disabled':'')+'>↓</button><select data-item-move="'+navEsc(k)+'">'+opts(c.id)+'</select><label><input type="checkbox" data-item-hide="'+navEsc(k)+'"'+(hid.has(k)?' checked':'')+'> 숨김</label></li>').join('')+'</ul></div>').join('');
+}
+function navEdOpen(){if(!isMaster())return;const s=navNormalize(navStruct()),def=new Set(navDefault().cats.map(c=>c.id));NAV_DRAFT={...s,base:s.rev||0,cats:s.cats.map(c=>({...c,user:!def.has(c.id)}))};$('nav-struct-note').textContent='고친 뒤 공유를 누르면 모든 팀장님 화면에 적용됩니다.';navEdRender();$('nav-struct-dlg').showModal();}
+function navEdItem(k){const c=NAV_DRAFT.cats.find(x=>x.items.includes(k));return c?[c,c.items.indexOf(k)]:[null,-1];}
+(function(){
+ navDefault();
+ const box=document.querySelector('.nav-edit-box');
+ if(box&&!$('nav-struct-edit')){const b=document.createElement('button');b.type='button';b.id='nav-struct-edit';b.className='v98m';b.textContent='메뉴 구조 편집';box.appendChild(b);}
+ if(!$('nav-hold')){const h=document.createElement('div');h.id='nav-hold';h.hidden=true;document.body.appendChild(h);}
+ if(!$('nav-struct-dlg')){const dl=document.createElement('dialog');dl.id='nav-struct-dlg';dl.className='nav-struct-dlg';dl.innerHTML='<h2>메뉴 구조 편집 (마스터)</h2><p class="tiny">묶음 이름·순서, 메뉴 옮기기·숨기기. 개발 테스트 로그·연결·저장·데일리 수정은 항상 보입니다.</p><div id="nav-struct-list"></div><div class="nse-add"><input id="nav-cat-new" maxlength="20" placeholder="새 묶음 이름"><button type="button" class="quiet" id="nav-cat-add">묶음 추가</button></div><p class="tiny" id="nav-struct-note"></p><div class="nse-act"><button type="button" class="primary" id="nav-struct-share">공유</button><button type="button" class="quiet" id="nav-struct-close">닫기</button></div>';document.body.appendChild(dl);}
+ $('nav-struct-edit').addEventListener('click',navEdOpen);
+ $('nav-struct-close').addEventListener('click',()=>$('nav-struct-dlg').close());
+ $('nav-cat-add').addEventListener('click',()=>{const nm=$('nav-cat-new').value.trim().slice(0,20);if(!nm||!NAV_DRAFT)return;NAV_DRAFT.cats.push({id:'u'+Date.now().toString(36),name:nm,items:[],user:true,keep:true});$('nav-cat-new').value='';navEdRender();});
+ $('nav-struct-list').addEventListener('change',e=>{const t=e.target,d=NAV_DRAFT;if(!d)return;
+  if(t.dataset.catName){const c=d.cats.find(x=>x.id===t.dataset.catName);if(c)c.name=t.value.trim().slice(0,20)||c.name;}
+  else if(t.dataset.itemMove){const k=t.dataset.itemMove,[c]=navEdItem(k),to=d.cats.find(x=>x.id===t.value);if(c&&to&&c!==to){c.items=c.items.filter(x=>x!==k);to.items.push(k);}navEdRender();}
+  else if(t.dataset.itemHide){const k=t.dataset.itemHide;d.hidden=d.hidden.filter(x=>x!==k);if(t.checked)d.hidden.push(k);}});
+ $('nav-struct-list').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!NAV_DRAFT)return;const d=NAV_DRAFT,mv=(a,i,j)=>{if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];};
+  if(t.dataset.catUp||t.dataset.catDn){const id=t.dataset.catUp||t.dataset.catDn,i=d.cats.findIndex(x=>x.id===id),j=i+(t.dataset.catUp?-1:1);if(j>=1)mv(d.cats,i,j);}
+  else if(t.dataset.itemUp||t.dataset.itemDn){const k=t.dataset.itemUp||t.dataset.itemDn,[c,i]=navEdItem(k);if(c)mv(c.items,i,i+(t.dataset.itemUp?-1:1));}
+  else if(t.dataset.catDel){const i=d.cats.findIndex(x=>x.id===t.dataset.catDel);if(i<1||!d.cats[i].user)return;const c=d.cats[i];if(c.items.length&&!confirm('"'+c.name+'" 묶음을 지울까요? 안의 메뉴 '+c.items.length+'개는 \'분류 없음\'으로 옮깁니다.'))return;d.cats.splice(i,1);if(c.items.length){let n=d.cats.find(x=>x.name==='분류 없음'&&x.user);if(!n){n={id:'none',name:'분류 없음',items:[],user:true};if(d.cats.some(x=>x.id==='none'))n.id='none'+Date.now().toString(36);d.cats.push(n);}n.items.push(...c.items);}}
+  else return;navEdRender();});
+ $('nav-struct-share').addEventListener('click',async()=>{if(!NAV_DRAFT)return;const b=$('nav-struct-share');b.disabled=true;$('nav-struct-note').textContent='공유하는 중…';try{const r=await navShare(NAV_DRAFT);$('nav-struct-note').textContent=r.msg;if(r.ok){NAV_DRAFT=null;$('nav-struct-dlg').close();try{toast(r.msg);}catch{}}else if(/더 최신/.test(r.msg))NAV_DRAFT=null;}catch(err){$('nav-struct-note').textContent='공유하지 못했습니다: '+(err&&err.message||err);}finally{b.disabled=false;}});
+ /* 마스터가 만든 묶음: 메뉴 누르면 화면 이동, 묶음 이름 누르면 펼친 채 고정 */
+ document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.nav-group.nav-u');if(!g)return;const b=e.target.closest('[data-view]');if(b){setView(b.dataset.view);return;}if(e.target.closest('.nav-group-head'))g.classList.toggle('hover-lock');});
+ window.__navCloseSync=v=>{for(const g of document.querySelectorAll('.nav-group'))g.classList.toggle('has-active',!!g.querySelector('[data-view="'+v+'"]'));};
+ try{const s=navStruct();if(s.rev)navApply(s);}catch{}
+ setTimeout(()=>{navPull().catch(()=>{});},1500);setInterval(()=>{navPull().catch(()=>{});},20000);
+ window.__v98=Object.assign(window.__v98||{},{navPull,navStruct});
+})();
 /* ===== v.97: 백업 복원 연습(실제로 바꾸지 않음) · 파일 크기·속도 기록 · 자료 보관 방침 표 ===== */
 function drillReport(obj,label){
  const rows=[];let bad=0;
