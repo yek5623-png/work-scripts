@@ -5,7 +5,7 @@ import json, re, sys, os
 SRC = '/home/claude/work-scripts/긴급조치_투입률/템플릿/긴조웹_템플릿.txt'
 SRC_TS = '/home/claude/work-scripts/긴급조치_투입률/데일리/데일리_읽기_스크립트.ts'
 OUT_DIR = '/home/claude/work-scripts/인앱귀책_투입률'
-VERSION = '20261201.87'
+VERSION = '20261201.88'
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
@@ -192,7 +192,7 @@ def make_inner():
     t = rep(t, "devCopy('[긴조 로그 · 최근 '", "devCopy('['+APP_CONFIG.name+' 로그 · 최근 '")
     t = rep(t, "download('긴조_백업_'+", "download(APP_CONFIG.name+'_백업_'+")
 
-    t = rep(t, '<span>GINJO DESK / html만 20261201.87</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
+    t = rep(t, '<span>GINJO DESK / html만 20261201.88</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
 
 
     # 화면 바꿀 때 껍데기에 알림
@@ -246,11 +246,6 @@ def make_inner():
     t = rep(t, "o.tr.classList.toggle('done',/^O+$/.test(r.c))", "o.tr.classList.toggle('done',/^O+$/.test(nbC(r.c)))")
     t = rep(t, "for(let k=0;k<13;k++)if(r.c[k]!=='O')miss.push(NB_COLS[k]);", "for(let k=0;k<13;k++)if(!NB_HIDE.includes(k)&&r.c[k]!=='O')miss.push(NB_COLS[k]);")
 
-    # 인수인계(공용 칸): 메인 공유 입력에 싣지 않고 종류별 파일(ho)로 보내고 폴더에서 직접 읽음
-    t = rep(t, "...(handoverSharedPart()||{}),", "", 2)
-    t = rep(t, "||handoverSharedPart()||", "||")
-    t = rep(t, "{k:'im',always:1,part:()=>imSharedPart()||{},apply:o=>mergeIm(o)}", "{k:'im',always:1,part:()=>imSharedPart()||{},apply:o=>mergeIm(o)},\n {k:'ho',always:1,part:()=>handoverSharedPart()||{},apply:o=>mergeHandover(o)}")
-    t = rep(t, "function hoShare(){clearTimeout(hoT);hoT=setTimeout(async()=>{try{autoMarkUnsaved();await autoShareAfter();}catch{}},1500);}", "function hoShare(){clearTimeout(hoT);hoT=setTimeout(async()=>{try{ksShare(false);}catch{}},1500);}")
     # 숨긴 열만큼 비고 칸을 넓힘
     t = rep(t, "Array(13-NB_HIDE.length).fill(3.4),[12.7,3.6]", "Array(13-NB_HIDE.length).fill(3.4),[12.7+3.4*NB_HIDE.length,3.6]")
     # 행정 메일 발송 열은 (숨긴) 메일 발송 열의 색(nb-g2)을 씀
