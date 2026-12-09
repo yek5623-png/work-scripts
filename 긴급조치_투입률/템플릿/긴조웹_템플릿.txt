@@ -7228,8 +7228,8 @@ function roHeader(lines){
   for(const [f,syn] of Object.entries(RO_SYN)){col[f]=cells.findIndex(x=>x&&syn.includes(x));if(col[f]>=0)hit++;}
   if(col.s<0)col.s=cells.indexOf('근무시간');
   const first=(lines[r]||[]).findIndex(x=>String(x??'').trim());
-  if(hit>=3&&col.c>=0&&col.n>=0)return {kind:'ok',row:r,col,first,missing:[]};
-  if(hit>=2&&!part)part={kind:'partial',row:r,col,first,missing:[col.c<0?'계정':'',col.n<0?'이름':''].filter(Boolean)};
+  if(hit>=2&&col.c>=0&&col.n>=0)return {kind:'ok',row:r,col,first,missing:[]};
+  if(hit>=3&&!part)part={kind:'partial',row:r,col,first,missing:[col.c<0?'계정':'',col.n<0?'이름':''].filter(Boolean)};
  }
  return part||{kind:'none',row:-1,col:{},first:0,missing:[]};
 }
@@ -7279,7 +7279,7 @@ function roParse(text){
   const row={c:c||'',t:t||'',k:k||'',n:n||'',s:s||'',l:l||'',j:j||'',m:m||'',p:roPhone(p),...(lv.length?{lv}:{})};rows.push(row);for(const x of keys)seenKey.set(x,row);
  }
  const ds=[...dateCols.values()].sort();
- return {hdr,hdrRow,rows,skipped,header,dup,dateN:ds.length,unk:[...unk.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8),range:ds.length?[ds[0],ds[ds.length-1]]:null,leaves:rows.reduce((a,x)=>a+(x.lv?x.lv.length:0),0)};
+ return {hdr,hdrRow,rows,skipped,header,dup,dates:ds,dateN:ds.length,unk:[...unk.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8),range:ds.length?[ds[0],ds[ds.length-1]]:null,leaves:rows.reduce((a,x)=>a+(x.lv?x.lv.length:0),0)};
 }
 function roLeaderMap(){
  const m=new Map();
@@ -7370,12 +7370,14 @@ function roxState(){
   roCommit(r);
  });
  let roFmtPending=null;
+ window.addEventListener('v98-lock',()=>{roFmtPending=null;roSeq++;$('ro-fmt-warn').classList.add('hidden');});
  $('ro-fmt-ok').addEventListener('click',()=>{const a=roFmtPending;roFmtPending=null;$('ro-fmt-warn').classList.add('hidden');if(a)roCommit(a[0],a[1],a[2],true);});
  /* v.98-3: 마스터 전용 엑셀 첨부 (버튼·끌어다 놓기). 읽기 전후로 마스터인지 다시 확인 */
+ let roSeq=0;
  const roXlsx=async(file,sheet)=>{
-  if(!isMaster()||!file||!V98_PAGES)return;const note=$('ro-note');note.textContent='엑셀을 읽는 중…';
-  let x,r;try{x=await xlsxRoster(file,sheet);r=roParse(x.rows);}catch(e){note.textContent=String(e&&e.message||e);$('ro-hdr').textContent='';return;}
-  if(!isMaster())return;
+  if(!isMaster()||!file||!V98_PAGES)return;const my=++roSeq,note=$('ro-note');note.textContent='엑셀을 읽는 중…';
+  let x,r;try{x=await xlsxRoster(file,sheet);r=roParse(x.rows);}catch(e){if(my===roSeq){note.textContent=String(e&&e.message||e);$('ro-hdr').textContent='';}return;}
+  if(my!==roSeq||!isMaster())return;
   const chips=$('ro-xlsx-sheets');chips.innerHTML='';if(x.sheets.length>1)for(const nm of x.sheets){const b=document.createElement('button');b.type='button';b.className='quiet'+(nm===x.sheet?' on':'');b.textContent=nm;b.onclick=()=>roXlsx(file,nm);chips.appendChild(b);}
   roCommit(r,i=>colLetter(x.c0+i),x.sheet);
  };
@@ -7392,8 +7394,9 @@ function roxState(){
   if(cur&&!confirm('저장된 '+cur+'명을 새로 붙여넣은 '+r.rows.length+'명으로 바꿉니다. 계속할까요?'))return;
   if(!roSave({at:Date.now(),rows:r.rows.map(x=>{const y={...x};delete y.lv;return y;})})){$('ro-note').textContent='저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.';try{bbAdd('save','roster-fail');}catch{}return;}
   fmtSave('roster',fmt,r.rows.length);try{bbAdd('save','roster',r.rows.length);}catch{}
-  let ap=null;try{ap=apImportRoster(r.rows,r.range);}catch{}
+  let ap=null;try{ap=apImportRoster(r.rows,r.dates);}catch{}
   $('ro-raw').value='';$('ro-note').textContent=r.rows.length+'명 저장 완료'+(r.header?' · 제목 줄은 건너뜀':'')+(r.skipped?' · C사번이 없는 줄(반차1·반차2 등) '+r.skipped+'건 건너뜀':'')+(r.dup?' · 같은 사람 중복 '+r.dup+'건 건너뜀':'')+(r.range?' · 날짜 '+r.range[0].slice(5).replace('-','/')+' ~ '+r.range[1].slice(5).replace('-','/')+' · 품의상신에 반차·연차 등 '+(ap?ap.total:r.leaves)+'건 반영 (데일리와 겹치면 데일리 우선)':'');
+  if(ap&&ap.fail)$('ro-hdr').textContent+=' · 품의상신 반영은 저장 공간이 가득 차 실패했습니다(개발 테스트 로그 → 상태 점검)';else if(ap&&ap.del)$('ro-hdr').textContent+=' · 엑셀에 있는 날짜 중 빠진 휴가 '+ap.del+'건 제거';
   try{logChange('재직 리스트 저장 · '+r.rows.length+'명');}catch{}
   toast(r.rows.length+'명을 저장했습니다. 다른 팀장님 화면에도 공유됩니다.');roRender();roShare();if(ap&&ap.total)apFileShare();
  }
@@ -7682,7 +7685,8 @@ function apSync(){
 function apImportRoster(rows,range,dry){
  const v=apLoad(),have=new Map(v.rows.map(x=>[apKey(x),x])),cut=apShift(apToday(),-400),want=new Set();let add=0,del=0,total=0;
  for(const p of rows){const name=String(p.n||'').trim();if(!name)continue;for(const [d,t] of p.lv||[]){if(d<cut)continue;const k=d+'|'+name+'|'+t;want.add(k);total++;if(!have.has(k)){if(!dry)v.rows.push([d,name,t,0,'',1,'r']);have.set(k,1);add++;}}}
- if(range)v.rows=v.rows.filter(r=>{if(r[6]==='r'&&!r[3]&&r[0]>=range[0]&&r[0]<=range[1]&&!want.has(apKey(r))){del++;return !!dry;}return true;});
+ const rs=new Set(range||[]);/* v.98: range는 이번 입력에 실제로 있던 날짜 목록. 그 날짜의 미상신 엑셀 가져오기 줄만 지움 */
+ if(range)v.rows=v.rows.filter(r=>{if(r[6]==='r'&&!r[3]&&rs.has(r[0])&&!want.has(apKey(r))){del++;return !!dry;}return true;});
  if(dry)return {add,del,total};
  if(!apSave(v))return {add:0,del:0,total,fail:true};try{if(state.view==='approve')apRender();}catch{}return {add,del,total};
 }
@@ -8335,16 +8339,17 @@ function otsRender(){
   const note=$('ap-import-note');
   if(!r.range){note.textContent='제목 줄 오른쪽에서 날짜(11월 1일, 11/1 등)를 찾지 못했습니다. 재직 리스트와 같은 열 순서인지 확인하세요.';return;}
   if(!r.leaves){note.textContent=r.rows.length+'명을 읽었지만 반차·연차 등으로 적힌 칸이 없습니다.';return;}
-  const pv=apImportPreview(r.rows,r.range),fc=fmtCheck('appr',fmtNames(r),r.rows.length);
+  const pv=apImportPreview(r.rows,r.dates),fc=fmtCheck('appr',fmtNames(r),r.rows.length);
   if(fc.level==='warn'&&!r.fmtOk){r.fmtOk=1;apPending=r;$('ap-import-confirm').classList.remove('hidden');note.textContent=fc.msg+' · 추가 '+pv.add+'건'+(pv.del?' · 삭제 예정 '+pv.del+'건':'')+' — 맞으면 \'삭제 포함 가져오기\'를 누르세요.';try{devLogAdd('warning','품의상신 가져오기 양식 바뀜 · '+fc.msg);}catch{}return;}
   if(pv.del){apPending=r;$('ap-import-confirm').classList.remove('hidden');note.textContent='추가 '+pv.add+'건 · 삭제 예정 '+pv.del+'건 — 엑셀에서 빠진 휴가(아직 상신 안 한 것)를 지웁니다. 맞으면 \'삭제 포함 가져오기\'를 누르세요.';return;}
   await apDoImport(r);
  }
  let apPending=null;
+ window.addEventListener('v98-lock',()=>{apPending=null;$('ap-import-confirm').classList.add('hidden');});
  $('ap-import-confirm').addEventListener('click',async()=>{const r=apPending;apPending=null;$('ap-import-confirm').classList.add('hidden');if(r)await apDoImport(r);});
  async function apDoImport(r){
   const note=$('ap-import-note');
-  const a=apImportRoster(r.rows,r.range);if(a.fail){note.textContent='저장하지 못했습니다. 브라우저 저장 공간이 가득 찼습니다(개발 테스트 로그 → 상태 점검).';return;}$('ap-raw').value='';fmtSave('appr',fmtNames(r),r.rows.length);$('ap-import-confirm').classList.add('hidden');
+  const a=apImportRoster(r.rows,r.dates);if(a.fail){note.textContent='저장하지 못했습니다. 브라우저 저장 공간이 가득 찼습니다(개발 테스트 로그 → 상태 점검).';return;}$('ap-raw').value='';fmtSave('appr',fmtNames(r),r.rows.length);$('ap-import-confirm').classList.add('hidden');
   note.textContent=r.rows.length+'명 · 날짜 '+r.range[0].slice(5).replace('-','/')+' ~ '+r.range[1].slice(5).replace('-','/')+' ('+r.dateN+'칸) · 휴가 '+a.total+'건 중 추가 '+a.add+'건'+(a.del?' · 엑셀에서 빠진 '+a.del+'건 제거':'')+(r.skipped?' · 사람이 아닌 줄(반차1·반차2 칸 등) '+r.skipped+'개는 건너뜀':'')+(r.dup?' · 같은 사람 겹침 '+r.dup+'줄':'')+(r.unk.length?' · 읽지 못한 값: '+r.unk.map(x=>x[0]+' '+x[1]).join(', '):'');
   try{logChange('품의상신 이전 달 가져오기 · '+a.add+'건');}catch{}
   apRender();await apFileShare();
@@ -8406,6 +8411,7 @@ function devLoad(){try{const v=JSON.parse(localStorage.getItem(DEV_KEY)||'null')
 function devSave(v){return lsSet(DEV_KEY,JSON.stringify(v));}
 function devDescribe(t){
  try{const el=t.closest&&t.closest('button,summary,a,select,input,textarea,label,[data-view]');if(!el)return '';
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))return String(el.getAttribute('aria-label')||el.placeholder||el.id||'입력칸').replace(/\s+/g,' ').trim().slice(0,30);
   let s=(el.innerText||el.value||'').replace(/\s+/g,' ').trim();
   if(!s||s.length>40)s=(el.getAttribute('aria-label')||el.title||el.placeholder||el.id||s||'').replace(/\s+/g,' ').trim();
   return s.slice(0,30);}catch{return '';}
@@ -8703,6 +8709,8 @@ const navEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 function navKey(b){return b.dataset.xpage?'page:'+b.dataset.xpage:b.dataset.view;}
 function navItems(){const m=new Map();for(const b of document.querySelectorAll('#nav>button[data-view],.nav-group-body>button[data-view],#nav-hold>button[data-view]')){const k=navKey(b);if(k&&!NAV_LOCKED.includes(k))m.set(k,b);}return m;}
 function navCatEl(id){return id==='top'?$('nav'):$('nav-'+id);}
+function xpActive(){const v=typeof state!=='undefined'?state.view:'';for(const b of document.querySelectorAll('[data-xpage]'))b.classList.toggle('active',v==='xpage'&&b.dataset.xpage===window.__xpCur);}
+function navCanHold(c){if(c.id==='top'||c.user)return true;const el=navCatEl(c.id);return !!(el&&el.querySelector('.nav-group-body'));}
 function navCatOf(b){if(b.parentElement&&b.parentElement.id==='nav')return 'top';const g=b.closest('.nav-group');return g?g.id.replace(/^nav-/,''):null;}
 function navDefault(){
  if(NAV_DEF)return NAV_DEF;
@@ -8733,10 +8741,12 @@ function navApply(s){
   if(!el)continue;const box=c.id==='top'?el:el.querySelector('.nav-group-body');if(!box)continue;
   for(const k of c.items){const b=items.get(k);if(b)box.appendChild(b);}
  }
+ const listed=new Set(s.cats.flatMap(c=>c.items));for(const [k,b] of items)if(k.startsWith('page:')&&!listed.has(k))$('nav-hold').appendChild(b);
  const hid=new Set(s.hidden||[]);for(const [k,b] of items)b.classList.toggle('nav-hid',hid.has(k));
  for(const g of document.querySelectorAll('.nav-group.nav-u'))g.classList.toggle('nav-hid',!g.querySelector('.nav-group-body>button[data-view]:not(.nav-hid)'));
  navOrderTop();
- try{const cur=state.view==='xpage'?'page:'+(window.__xpCur||''):state.view;if(hid.has(cur)||(state.view==='xpage'&&!items.has(cur)))setView('people');}catch{}
+ try{const cur=state.view==='xpage'?'page:'+(window.__xpCur||''):state.view;if(hid.has(cur)||(state.view==='xpage'&&(!items.has(cur)||$('nav-hold').contains(items.get(cur)))))setView('people');}catch{}
+ try{xpActive();window.__navCloseSync(state.view);}catch{}
 }
 async function navDir(create){const h=await kpHandle(!!create);if(!h)return null;try{return await h.getDirectoryHandle(PAGE_DIR,{create:!!create});}catch{return null;}}
 async function pgWrite(dir,name,text){const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(text);await w.close();}
@@ -8758,7 +8768,7 @@ async function navShare(s){
 async function navPull(){const r=await navReadRemote();if(!r)return false;if(r.rev>(navStruct().rev||0)){navLocalSave(r);navApply(r);return true;}return false;}
 function navEdRender(){
  const d=NAV_DRAFT,items=navItems(),lab=k=>{const b=items.get(k);return b?b.textContent.replace(/\s+/g,' ').trim():k;},hid=new Set(d.hidden);
- const opts=sel=>d.cats.map(c=>'<option value="'+navEsc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+navEsc(c.id==='top'?'기본 메뉴(맨 위)':c.name||c.id)+'</option>').join('');
+ const opts=sel=>d.cats.filter(c=>c.id===sel||navCanHold(c)).map(c=>'<option value="'+navEsc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+navEsc(c.id==='top'?'기본 메뉴(맨 위)':c.name||c.id)+'</option>').join('');
  $('nav-struct-list').innerHTML=d.cats.map((c,ci)=>'<div class="nse-cat"><div class="nse-head">'+(c.id==='top'?'<b>기본 메뉴(맨 위, 자리 고정)</b>':'<input data-cat-name="'+navEsc(c.id)+'" value="'+navEsc(c.name)+'" maxlength="20"><button type="button" class="quiet" data-cat-up="'+navEsc(c.id)+'"'+(ci<=1?' disabled':'')+'>↑</button><button type="button" class="quiet" data-cat-dn="'+navEsc(c.id)+'"'+(ci===d.cats.length-1?' disabled':'')+'>↓</button>'+(c.user?'<button type="button" class="quiet" data-cat-del="'+navEsc(c.id)+'">묶음 삭제</button>':''))+'</div><ul>'+c.items.filter(k=>items.has(k)).map((k,i,a)=>'<li><span>'+navEsc(lab(k))+'</span><button type="button" class="quiet" data-item-up="'+navEsc(k)+'"'+(i===0?' disabled':'')+'>↑</button><button type="button" class="quiet" data-item-dn="'+navEsc(k)+'"'+(i===a.length-1?' disabled':'')+'>↓</button><select data-item-move="'+navEsc(k)+'">'+opts(c.id)+'</select><label><input type="checkbox" data-item-hide="'+navEsc(k)+'"'+(hid.has(k)?' checked':'')+'> 숨김</label></li>').join('')+'</ul></div>').join('');
 }
 function navEdOpen(){if(!isMaster())return;const s=navNormalize(navStruct()),def=new Set(navDefault().cats.map(c=>c.id));NAV_DRAFT={...s,base:s.rev||0,cats:s.cats.map(c=>({...c,user:!def.has(c.id)}))};$('nav-struct-note').textContent='고친 뒤 공유를 누르면 모든 팀장님 화면에 적용됩니다.';navEdRender();$('nav-struct-dlg').showModal();}
@@ -8785,7 +8795,8 @@ function navEdItem(k){const c=NAV_DRAFT.cats.find(x=>x.items.includes(k));return
  $('nav-struct-share').addEventListener('click',async()=>{if(!NAV_DRAFT)return;const b=$('nav-struct-share');b.disabled=true;$('nav-struct-note').textContent='공유하는 중…';try{const r=await navShare(NAV_DRAFT);$('nav-struct-note').textContent=r.msg;if(r.ok){NAV_DRAFT=null;$('nav-struct-dlg').close();try{toast(r.msg);}catch{}}else if(/더 최신/.test(r.msg))NAV_DRAFT=null;}catch(err){$('nav-struct-note').textContent='공유하지 못했습니다: '+(err&&err.message||err);}finally{b.disabled=false;}});
  /* 마스터가 만든 묶음: 메뉴 누르면 화면 이동, 묶음 이름 누르면 펼친 채 고정 */
  document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.nav-group.nav-u');if(!g)return;const b=e.target.closest('[data-view]');if(b){setView(b.dataset.view);return;}if(e.target.closest('.nav-group-head'))g.classList.toggle('hover-lock');});
- window.__navCloseSync=v=>{for(const g of document.querySelectorAll('.nav-group'))g.classList.toggle('has-active',!!g.querySelector('[data-view="'+v+'"]'));};
+ window.__navCloseSync=v=>{const sel=v==='xpage'?'[data-xpage="'+(window.__xpCur||'')+'"]':'[data-view="'+v+'"]';for(const g of document.querySelectorAll('.nav-group'))g.classList.toggle('has-active',!!g.querySelector(sel));};
+ document.addEventListener('click',e=>{if(e.target&&e.target.id==='dev-lock'){NAV_DRAFT=null;try{$('nav-struct-dlg').close();}catch{}window.dispatchEvent(new Event('v98-lock'));}});
  try{const s=navStruct();if(s.rev)navApply(s);}catch{}
  setTimeout(()=>{navPull().catch(()=>{});},1500);setInterval(()=>{navPull().catch(()=>{});},20000);
  window.__v98=Object.assign(window.__v98||{},{navPull,navStruct});
@@ -8793,7 +8804,7 @@ function navEdItem(k){const c=NAV_DRAFT.cats.find(x=>x.items.includes(k));return
 /* ===== v.98-6: 엑셀로 페이지 만들기 (마스터 전용). 페이지마다 공유 폴더 '페이지/<id>.json' 한 파일, 받은 사본은 IndexedDB 'ginjo-pages'.
    저장 순서: 페이지 파일 → 메뉴. 삭제 순서: 메뉴에서 빼기 → 파일에 삭제 표시(30일 뒤 마스터 PC가 정리) ===== */
 const XP_MAX=180000;
-let XP_DRAFT=null,XP_PEND=null;
+let XP_DRAFT=null,XP_SEQ=0;
 function xpIdb(){return new Promise((res,rej)=>{const r=indexedDB.open('ginjo-pages',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function xpAll(){try{const db=await xpIdb();return await new Promise((res,rej)=>{const out=[],q=db.transaction('p').objectStore('p').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.push(c.value);c.continue();}else res(out);};q.onerror=()=>rej(q.error);});}catch{return [];}}
 async function xpPut(pg){const db=await xpIdb();await new Promise((res,rej)=>{const tx=db.transaction('p','readwrite');tx.objectStore('p').put(pg,pg.id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
@@ -8806,7 +8817,7 @@ async function xpSync(){
  navApply(navStruct());
 }
 async function xpPull(){
- const d=await navDir(false);if(!d)return false;const mine=new Map((await xpAll()).map(p=>[p.id,p]));let ch=false;
+ const d=await navDir(false);try{if(state.view==='xpage')$('xp-nofolder').classList.toggle('hidden',!!d&&!(window.__v98&&window.__v98.xpNoFolder));}catch{}if(!d)return false;const mine=new Map((await xpAll()).map(p=>[p.id,p]));let ch=false;
  try{for await(const [name,fh] of d.entries()){if(!name.endsWith('.json')||name===NAV_FILE||fh.kind!=='file')continue;
   let p=null;try{p=JSON.parse(await (await fh.getFile()).text());}catch{continue;}if(!xpValid(p)||name!==p.id+'.json')continue;
   if(p.deleted&&isMaster()&&Date.now()-(p.at||0)>30*864e5){try{await d.removeEntry(name);}catch{}}
@@ -8832,7 +8843,7 @@ function xpPreview(){
 async function xpFillTargets(){
  const all=(await xpAll()).filter(p=>!p.deleted),t=$('xp-target'),cur=t.value;
  t.innerHTML='<option value="">새 페이지</option>'+all.map(p=>'<option value="'+navEsc(p.id)+'">'+navEsc(p.name)+' (바꾸기)</option>').join('');t.value=all.some(p=>p.id===cur)?cur:'';
- const s=navNormalize(navStruct());$('xp-cat').innerHTML=s.cats.map(c=>'<option value="'+navEsc(c.id)+'">'+navEsc(c.id==='top'?'기본 메뉴(맨 위)':c.name||c.id)+'</option>').join('');
+ const s=navNormalize(navStruct());$('xp-cat').innerHTML=s.cats.filter(navCanHold).map(c=>'<option value="'+navEsc(c.id)+'">'+navEsc(c.id==='top'?'기본 메뉴(맨 위)':c.name||c.id)+'</option>').join('');
  $('xp-del').classList.toggle('hidden',!t.value);
 }
 /* 메뉴 구조에 페이지 넣기/빼기 후 공유 */
@@ -8850,6 +8861,9 @@ async function xpSave(force){
  if(new Blob([txt]).size>XP_MAX){note.textContent='페이지가 너무 큽니다('+Math.round(new Blob([txt]).size/1000)+'KB, 180KB까지). 엑셀에서 필요 없는 행·열을 줄여 저장한 뒤 다시 올려 주세요.';return false;}
  const d=await navDir(true);if(!d){note.textContent='공유 폴더가 연결되지 않았습니다. 오른쪽 위 공유 연결을 먼저 눌러 주세요.';return false;}
  if(!isMaster()){note.textContent='마스터 권한이 필요합니다.';return false;}
+ const rem=await pgReadJson(d,id+'.json');
+ if(rem&&xpValid(rem)&&rem.rev>=page.rev){await xpPut(rem);await xpSync();await xpFillTargets();note.textContent='다른 PC에서 이 페이지를 먼저 바꿨습니다('+rem.rev+'판). 새로 불러왔으니 다시 저장하세요.';return false;}
+ if(!isMaster()){note.textContent='마스터 권한이 필요합니다.';return false;}
  note.textContent='저장하는 중…';
  try{await pgWrite(d,id+'.json',txt);const chk=await pgReadJson(d,id+'.json');if(!chk||chk.rev!==page.rev)throw Error('다시 읽기 실패');}catch(e){note.textContent='공유 폴더에 쓰지 못했습니다: '+(e&&e.message||e);return false;}
  await xpPut(page);fmtSave('page-'+id,f,x.rows.length);await xpSync();
@@ -8860,7 +8874,10 @@ async function xpSave(force){
 async function xpDelete(){
  const note=$('xp-note'),id=$('xp-target').value;if(!isMaster()||!id)return;
  const p=(await xpAll()).find(x=>x.id===id);if(!p||!confirm('"'+p.name+'" 페이지를 지울까요? 모든 팀장님 화면에서 사라집니다.'))return;
+ const d0=await navDir(true),rem=d0&&await pgReadJson(d0,id+'.json');
+ if(rem&&xpValid(rem)&&rem.rev>p.rev){await xpPut(rem);await xpSync();await xpFillTargets();note.textContent='다른 PC에서 이 페이지를 먼저 바꿨습니다. 새로 불러왔으니 다시 확인하세요.';return;}
  const r=await xpNav(id,null);if(!r.ok){note.textContent='메뉴에서 빼지 못했습니다: '+r.msg;return;}
+ if(!isMaster()){note.textContent='마스터 권한이 필요합니다.';return;}
  const d=await navDir(true),del={id,rev:p.rev+1,at:Date.now(),deleted:true};
  try{await pgWrite(d,id+'.json',JSON.stringify(del));}catch{note.textContent='메뉴에서는 뺐지만 파일 삭제 표시를 쓰지 못했습니다.';return;}
  await xpPut(del);await xpSync();await xpFillTargets();note.textContent='"'+p.name+'" 페이지를 지웠습니다.';
@@ -8871,14 +8888,16 @@ async function xpDelete(){
  const hb=$('health-box');
  if(hb&&!$('xp-make-box')){const b=document.createElement('details');b.id='xp-make-box';b.className='v98mb';b.innerHTML='<summary>엑셀로 페이지 만들기 (마스터)</summary><div class="xp-make"><label>바꿀 페이지 <select id="xp-target"></select></label> <button type="button" class="quiet hidden" id="xp-del">이 페이지 지우기</button><div><input type="file" id="xp-file" accept=".xlsx"></div><div class="ts-chips" id="xp-sheets"></div><div id="xp-preview" class="xp-wrap"></div><label>페이지 이름 <input id="xp-name" maxlength="20"></label> <label>넣을 묶음 <select id="xp-cat"></select></label> <button type="button" class="primary" id="xp-save">저장</button><button type="button" class="quiet hidden" id="xp-save-ok">확인했고 그대로 저장</button><p class="tiny" id="xp-note">엑셀 파일을 고르면 시트를 그대로 미리 보여 줍니다.</p></div>';hb.parentElement.insertBefore(b,hb);}
  if(!$('xp-make-box'))return;
- const pick=async(sheet)=>{if(!isMaster())return;const f=XP_DRAFT&&XP_DRAFT.file;if(!f)return;try{const x=await xlsxRead(f,{sheet});XP_DRAFT={...x,file:f};}catch(e){$('xp-note').textContent=String(e&&e.message||e);XP_DRAFT=null;}xpPreview();};
- $('xp-file').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!isMaster())return;$('xp-note').textContent='엑셀을 읽는 중…';try{const x=await xlsxRead(f);XP_DRAFT={...x,file:f};$('xp-note').textContent='시트 '+x.sheet+' · '+x.rows.length+'줄. 이름과 묶음을 정하고 저장하세요.';}catch(err){XP_DRAFT=null;$('xp-note').textContent=String(err&&err.message||err);}xpPreview();});
+ const load=async(f,sheet)=>{if(!isMaster()||!f)return;const my=++XP_SEQ;$('xp-save').disabled=true;$('xp-note').textContent='엑셀을 읽는 중…';let x=null,err=null;try{x=await xlsxRead(f,{sheet});}catch(e){err=e;}if(my!==XP_SEQ)return;$('xp-save').disabled=false;if(err){XP_DRAFT=null;$('xp-note').textContent=String(err&&err.message||err);}else{XP_DRAFT={...x,file:f};$('xp-note').textContent='시트 '+x.sheet+' · '+x.rows.length+'줄. 이름과 묶음을 정하고 저장하세요.';}xpPreview();};
+ const pick=sheet=>load(XP_DRAFT&&XP_DRAFT.file,sheet);
+ $('xp-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';load(f);});
  $('xp-sheets').addEventListener('click',e=>{const b=e.target.closest('[data-xp-sheet]');if(b)pick(b.dataset.xpSheet);});
  $('xp-save').addEventListener('click',()=>xpSave(false));$('xp-save-ok').addEventListener('click',()=>xpSave(true));
  $('xp-del').addEventListener('click',xpDelete);$('xp-target').addEventListener('change',()=>{$('xp-del').classList.toggle('hidden',!$('xp-target').value);});
  $('xp-make-box').addEventListener('toggle',()=>{if($('xp-make-box').open)xpFillTargets();});
  $('xp-q').addEventListener('input',()=>xpRender());
- document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xpage]');if(b){window.__xpCur=b.dataset.xpage;$('xp-q').value='';}},true);
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xpage]');if(b){window.__xpCur=b.dataset.xpage;$('xp-q').value='';setTimeout(()=>{xpActive();try{window.__navCloseSync('xpage');}catch{}},0);}},true);
+ window.addEventListener('v98-lock',()=>{XP_DRAFT=null;XP_SEQ++;try{xpPreview();$('xp-save-ok').classList.add('hidden');}catch{}});
  window.__xpRender=xpRender;
  xpSync().catch(()=>{});setTimeout(()=>{xpPull().catch(()=>{});},2000);setInterval(()=>{xpPull().catch(()=>{});},20000);
  window.__v98=Object.assign(window.__v98||{},{xpPull});
@@ -8893,7 +8912,7 @@ function bbCode(v){return String(v??'').replace(/[^\w:.\-가-힣 ]/g,'').slice(0
 function bbAdd(type,code,n){BB.ring.push([Date.now(),bbCode(type),bbCode(code),Number.isFinite(n)?n:null]);if(BB.ring.length>50)BB.ring.splice(0,BB.ring.length-50);}
 async function bbFlush(){try{await bbSet('ring',BB.ring);await bbSet('snaps',BB.snaps);await bbSet('seen',BB.seen);BB.dbFail=false;}catch{BB.dbFail=true;}}
 function bbErr(e,kind){
- const er=e&&(e.error||e.reason),name=bbCode((er&&er.name)||kind),stack=String((er&&er.stack)||''),m=stack.split('\n').map(s=>s.match(/at ([\w$.]+) \(/)).find(Boolean),line=(e&&e.lineno)||((stack.match(/:(\d+):\d+\)?\s*$/m)||[])[1])||'';
+ const er=e&&(e.error||e.reason),en=String((er&&er.name)||''),name=/^[A-Za-z]{1,30}$/.test(en)?en:kind,stack=String((er&&er.stack)||''),m=stack.split('\n').map(s=>s.match(/at ([\w$.]+) \(/)).find(Boolean),line=(e&&e.lineno)||((stack.match(/:(\d+):\d+\)?\s*$/m)||[])[1])||'';
  bbAdd('error',name+(line?' 줄 '+line:''));
  const ver=(()=>{try{return myVer();}catch{return '';}})();
  BB.snaps.push({at:Date.now(),ver:bbCode(ver),view:bbCode(typeof state!=='undefined'?state.view:''),err:{name,line:String(line).slice(0,8),fn:m?bbCode(m[1]):''},ring:BB.ring.slice(-50)});
