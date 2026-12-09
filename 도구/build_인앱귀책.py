@@ -2,10 +2,11 @@
 # 긴조웹_템플릿.txt(저장소 원본) -> 인앱귀책웹_템플릿.txt 변환 도구
 import json, re, sys, os
 
-SRC = '/home/claude/work-scripts/긴급조치_투입률/템플릿/긴조웹_템플릿.txt'
-SRC_TS = '/home/claude/work-scripts/긴급조치_투입률/데일리/데일리_읽기_스크립트.ts'
-OUT_DIR = '/home/claude/work-scripts/인앱귀책_투입률'
-VERSION = '20261201.97'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 저장소 위치 기준(어느 PC에서든)
+SRC = os.path.join(ROOT, '긴급조치_투입률', '템플릿', '긴조웹_템플릿.txt')
+SRC_TS = os.path.join(ROOT, '긴급조치_투입률', '데일리', '데일리_읽기_스크립트.ts')
+OUT_DIR = os.path.join(ROOT, '인앱귀책_투입률')
+VERSION = '20261201.98'
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
@@ -192,7 +193,9 @@ def make_inner():
     t = rep(t, "devCopy('[긴조 로그 · 최근 '", "devCopy('['+APP_CONFIG.name+' 로그 · 최근 '")
     t = rep(t, "download('긴조_백업_'+", "download(APP_CONFIG.name+'_백업_'+")
 
-    t = rep(t, '<span>GINJO DESK / html만 20261201.97</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
+    t = rep(t, "const V98_PAGES=true;", "const V98_PAGES=false;")  # v.98: 메뉴 구조 편집·엑셀 페이지·엑셀 첨부는 긴조만
+    t = rep(t, "indexedDB.open('ginjo-bb',1)", "indexedDB.open('ginjo-bb-'+APP_CONFIG.ns,1)")
+    t = rep(t, '<span>GINJO DESK / html만 20261201.98</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
 
 
     # 화면 바꿀 때 껍데기에 알림
