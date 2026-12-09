@@ -43,4 +43,15 @@ def run():
         assert sorted(r['n'] for r in rows)==[r[3] for r in P],(rows,pg.inner_text('#ro-note'))
         t=pg.inner_text('#ro-hdr');assert '계정=C' in t and '이름=F' in t and '재직' in t,t
         assert not p.errors,p.errors
+    # 품의상신 이전 달 가져오기: 마스터면 엑셀 파일로
+    with Page('gj') as p:
+        pg=p.pg;p.view('approve');pg.evaluate("document.getElementById('ap-paste-box').open=true")
+        assert not pg.is_visible('#ap-xlsx')
+        pg.set_input_files('#ap-xlsx-in',f);pg.wait_for_timeout(800)
+        assert not any(a[1]=='가나2' for a in (p.ls('ginjo-appr') or {}).get('rows',[])),'마스터 아니면 반영 안 됨'
+        p.view('dev');p.master();p.view('approve')
+        assert pg.is_visible('#ap-xlsx')
+        pg.set_input_files('#ap-xlsx-in',f);pg.wait_for_timeout(1000)
+        assert any(a[1]=='가나2' and a[2]=='연차' for a in p.ls('ginjo-appr')['rows']),pg.inner_text('#ap-import-note')
+        assert not p.errors,p.errors
     return 'ok'
