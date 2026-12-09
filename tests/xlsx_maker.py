@@ -62,3 +62,48 @@ def roster_cells(H,P,c0='C',r0=6):
         for ci,v in enumerate(row):
             if v!='':out[f'{col(base+ci)}{r0+ri}']=v
     return out
+
+def make_xlsb(sheets,date1904=False):
+    """시험용 최소 .xlsb (엑셀 바이너리). 값 종류: 문자열→공유 문자열, int→RK, float→실수, ('날짜일련번호','date'), ('x','inl') 셀 안 문자열, ('', 'err')"""
+    import struct
+    def vi(n):
+        b=bytearray()
+        while True:
+            x=n&0x7f;n>>=7
+            if n:b.append(x|0x80)
+            else:b.append(x);break
+        return bytes(b)
+    def rec(t,d=b''):return vi(t)+vi(len(d))+d
+    def ws(s):return struct.pack('<I',len(s))+s.encode('utf-16le')
+    ss=[];bins=[]
+    for name,cells in sheets:
+        byrow={}
+        for ref,val in cells.items():
+            c,r=_split(ref);ci=0
+            for ch in c:ci=ci*26+ord(ch)-64
+            byrow.setdefault(r-1,[]).append((ci-1,val))
+        out=b''
+        for r in sorted(byrow):
+            out+=rec(0,struct.pack('<I',r)+b'\0'*13)
+            for ci,val in sorted(byrow[r],key=lambda x:x[0]):
+                v,k=val if isinstance(val,tuple) else (val,None)
+                if k=='date':out+=rec(5,struct.pack('<IId',ci,1,v))
+                elif k=='inl':out+=rec(6,struct.pack('<II',ci,0)+ws(v))
+                elif k=='err':out+=rec(3,struct.pack('<IIB',ci,0,7))
+                elif isinstance(v,bool):out+=rec(4,struct.pack('<IIB',ci,0,int(v)))
+                elif isinstance(v,int):out+=rec(2,struct.pack('<III',ci,0,((v<<2)|2)&0xffffffff))
+                elif isinstance(v,float):out+=rec(5,struct.pack('<IId',ci,0,v))
+                else:
+                    if v not in ss:ss.append(v)
+                    out+=rec(7,struct.pack('<III',ci,0,ss.index(v)))
+        bins.append(rec(129)+rec(145)+out+rec(146)+rec(130))
+    wb=rec(131)+rec(153,struct.pack('<I',1 if date1904 else 0)+b'\0'*8)+rec(143)+b''.join(rec(156,struct.pack('<II',0,i+1)+ws(f'rId{i+1}')+ws(n)) for i,(n,_) in enumerate(sheets))+rec(144)+rec(132)
+    rels='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+''.join(f'<Relationship Id="rId{i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet{i+1}.bin"/>' for i in range(len(sheets)))+'</Relationships>'
+    sst=rec(159,struct.pack('<II',len(ss),len(ss)))+b''.join(rec(19,b'\0'+ws(s)) for s in ss)+rec(160)
+    sty=rec(278)+rec(615,struct.pack('<I',1))+rec(44,struct.pack('<H',164)+ws('yyyy"년"m"월"d"일"'))+rec(616)+rec(617,struct.pack('<I',2))+rec(47,struct.pack('<HH',0,0)+b'\0'*12)+rec(47,struct.pack('<HH',0,164)+b'\0'*12)+rec(618)+rec(279)
+    buf=io.BytesIO()
+    with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as z:
+        z.writestr('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>')
+        z.writestr('xl/workbook.bin',wb);z.writestr('xl/_rels/workbook.bin.rels',rels);z.writestr('xl/styles.bin',sty);z.writestr('xl/sharedStrings.bin',sst)
+        for i,x in enumerate(bins):z.writestr(f'xl/worksheets/sheet{i+1}.bin',x)
+    return buf.getvalue()
