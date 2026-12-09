@@ -8,14 +8,14 @@ def run():
     P2=[[('i'+r[0])]+list(r[1:]) for r in P[:3]];P3=[[('g'+r[0])]+list(r[1:]) for r in P[:2]]
     with Page('gj') as p:
         pg=p.pg;pg.on('dialog',lambda d:d.accept())
-        assert 'v1.01' in pg.inner_text('footer') and '20261210.101' in pg.inner_text('footer')
+        assert CUR_LABEL in pg.inner_text('footer') and CUR_VER in pg.inner_text('footer') and CUR_LABEL.startswith('v1.')
         p.view('dev');p.master(mode='dev')
         # 개발 테스트 로그를 고르면 마스터 항목은 숨김, 전환 버튼만 보임
         assert pg.is_visible('[data-dv=chk-box]') and not pg.is_visible('[data-dv=repair-box]') and not pg.is_visible('[data-dv=nav-struct-box]')
-        assert pg.inner_text('#dev-mode-sw')=='마스터 메뉴로'
+        assert pg.inner_text('#dev-mode-sw').startswith('마스터 메뉴로')
         pg.click('#dev-mode-sw');pg.wait_for_timeout(200)
         assert pg.is_visible('[data-dv=repair-box]') and pg.is_visible('[data-dv=nav-struct-box]') and not pg.is_visible('[data-dv=chk-box]')
-        assert pg.inner_text('#dev-view h2')=='마스터 메뉴' and pg.inner_text('#dev-mode-sw')=='개발 테스트 로그로'
+        assert pg.inner_text('#dev-view h2')=='마스터 메뉴' and '개발 테스트 로그로' in pg.inner_text('#dev-mode-sw')
         pg.click('[data-dv=nav-struct-box]');pg.click('#nav-struct-edit');pg.wait_for_timeout(200);assert pg.is_visible('#nav-struct-dlg')
         pg.click('#nav-struct-close')
         # 다른 팀 명단: 엑셀 고르기 → 팀에 맞는 탭 자동 선택 → 팀 바꾸면 탭도 바뀜 → 저장

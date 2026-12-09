@@ -3,6 +3,8 @@ import base64,json,os,sys,datetime,re,hashlib
 from playwright.sync_api import sync_playwright
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'))
 TEMPLATES={'gj':os.path.join(ROOT,'긴급조치_투입률','템플릿','긴조웹_템플릿.txt'),'ia':os.path.join(ROOT,'인앱귀책_투입률','템플릿','인앱귀책웹_템플릿.txt')}
+_bp=open(os.path.join(ROOT,'도구','build_인앱귀책.py'),encoding='utf-8').read()
+CUR_VER=re.search(r"VERSION = '([^']+)'",_bp).group(1);CUR_LABEL=re.search(r"LABEL = '([^']+)'",_bp).group(1)  # 지금 버전(시험이 버전마다 안 고쳐지게)
 FIX=os.path.join(os.path.dirname(__file__),'fixtures','daily_sanitized.json')
 def run_repair(pg,sec=120):
     pg.evaluate("document.querySelector('#repair-box').open=true");pg.click('#repair-run')
