@@ -1129,7 +1129,7 @@ html.dark .nt-item{background:#3f3710;border-color:#6b5c1c;color:#f7e9a8}
 #ho-hist-box{margin-top:16px}#ho-body.table-wrap{max-height:calc(100vh - 250px)}.ho-hist-table td,.ho-hist-table th{white-space:normal}.ro-search{width:100%;box-sizing:border-box;font-size:20px;padding:14px 18px;border:2px solid #2f6fd6;border-radius:12px;background:transparent;color:inherit;font-family:inherit;margin:0 0 12px}
 .ro-head-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ro-meta{font-size:12px;color:var(--muted);font-weight:700}
 #ro-team-wrap{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:12px}#ro-team-wrap label{white-space:nowrap}#ro-team-wrap select{width:auto;min-width:160px;font-size:12px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:transparent;color:inherit;font-family:inherit}.edu-teams.ro-teams{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))}.ro-teams .edu-team{overflow-x:auto}
-.v98m{display:none!important}.nav-hid{display:none!important}.nav-struct-dlg{max-width:640px;width:92vw;max-height:86vh;overflow:auto}.nse-cat{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:6px 0}.nse-head{display:flex;gap:6px;align-items:center}.nse-head input{flex:1;padding:4px 6px}.nse-cat ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:3px}.nse-cat li{display:flex;gap:6px;align-items:center;font-size:12px}.nse-cat li span{flex:1}.nse-add,.nse-act{display:flex;gap:6px;margin-top:8px}html.master-on .v98m{display:inline-flex!important}#ro-paste-box{margin:0 0 12px}#ro-raw{width:100%;box-sizing:border-box;min-height:110px;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font-family:inherit;margin-top:8px}
+.v98m{display:none!important}.nav-hid{display:none!important}.v98mb{display:none!important}html.master-on .v98mb{display:block!important}.xp-wrap{overflow:auto;max-height:65vh;margin-top:8px}.xp-wrap thead th{position:sticky;top:0;background:var(--panel,#fff)}.xp-pv{border-collapse:collapse;font-size:12px}.xp-pv td,.xp-pv th{border:1px solid var(--line);padding:2px 6px;white-space:nowrap}.xp-make{display:grid;gap:8px;padding:8px 0}.nav-struct-dlg{max-width:640px;width:92vw;max-height:86vh;overflow:auto}.nse-cat{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:6px 0}.nse-head{display:flex;gap:6px;align-items:center}.nse-head input{flex:1;padding:4px 6px}.nse-cat ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:3px}.nse-cat li{display:flex;gap:6px;align-items:center;font-size:12px}.nse-cat li span{flex:1}.nse-add,.nse-act{display:flex;gap:6px;margin-top:8px}html.master-on .v98m{display:inline-flex!important}#ro-paste-box{margin:0 0 12px}#ro-raw{width:100%;box-sizing:border-box;min-height:110px;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font-family:inherit;margin-top:8px}
 .ro-paste-actions{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
 .ro-hit{display:flex;align-items:center;flex-wrap:wrap;gap:10px 30px;padding:20px 24px;border:1px solid var(--line);border-left:6px solid #2f6fd6;border-radius:14px;background:#fff;margin-bottom:12px;box-shadow:0 2px 10px rgba(23,50,77,.06)}
 .ro-hit:hover{box-shadow:0 6px 20px rgba(23,50,77,.12)}
@@ -3998,7 +3998,7 @@ function sample(){
  bridge.stop();state.demo=true;state.daily=null;state.result=null;state.journal.clear();state.pending=false;state.dirty=false;$('run-btn').disabled=false;
  const data=E.makeSample();state.daily=E.normalizeDaily(data.daily);state.rawSample=true;$('raw').value=data.raw;setFields();$('training').value='';$('exceptions').value='';fillTime(data.at);capture(E.calculate(state.daily,data.raw,{at:data.at}),true);
 }
-function setView(view){if(view==='dev'&&!devUnlocked()){devAskPw();return;}if(view==='trainee'){view='people';setTimeout(()=>{const d=$('trainee-board');if(d){d.open=true;try{d.scrollIntoView({block:'center'});}catch{}}},60);}state.view=view;state.filter='전체';try{actView(view);}catch{}document.querySelectorAll('#nav button,#nav2 button,.nav-group [data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===view));try{window.__navCloseSync&&window.__navCloseSync(view);}catch{}const other=['settings','daily','issues','forecast','edu','ot','trainee','rt','macro','ext','handover','im','sop','clist','roster','leave','newbie','approve','otsign','guide','sheets','elist','tsnap','dev'].includes(view);$('ext-view').classList.toggle('hidden',view!=='ext');if(view==='ext')renderExt();$('dev-view').classList.toggle('hidden',view!=='dev');if(view==='dev'){devRender();try{dmRender();}catch{}}$('ho-view').classList.toggle('hidden',view!=='handover');if(view==='handover')hoRender();$('im-view').classList.toggle('hidden',view!=='im');if(view==='im')imRender();$('cl-view').classList.toggle('hidden',view!=='clist');if(view==='clist')clRender();$('sop-view').classList.toggle('hidden',view!=='sop');if(view==='sop')sopRender();$('ts-view').classList.toggle('hidden',view!=='tsnap');if(view==='tsnap')tsRender();$('el-view').classList.toggle('hidden',view!=='elist');if(view==='elist')elRender();$('nb-view').classList.toggle('hidden',view!=='newbie');if(view==='newbie')nbTabSet(nbTab);$('ap-view').classList.toggle('hidden',view!=='approve');if(view==='approve')apRender();$('ots-vdate').classList.toggle('hidden',view!=='otsign');if(view==='otsign')otsRender();$('gd-view').classList.toggle('hidden',view!=='guide');if(view==='guide'){gdRender();setTimeout(()=>$('gd-q').focus(),0);}$('sh-view').classList.toggle('hidden',view!=='sheets');if(view==='sheets'){shRender();setTimeout(()=>$('sh-q').focus(),0);}$('leave-view').classList.toggle('hidden',view!=='leave');if(view==='leave')lvPageRender();$('ro-view').classList.toggle('hidden',view!=='roster');if(view==='roster'){roRender();$('ro-paste-box').open=!roLoad().rows.length;setTimeout(()=>$('ro-q').focus(),0);}$('macro-view').classList.toggle('hidden',view!=='macro');if(view==='macro'){renderMacros();setTimeout(()=>$('macro-q').focus(),0);}$('rt-view').classList.toggle('hidden',view!=='rt');if(view==='rt')setTimeout(()=>{try{renderRT();}catch(e){console.error(e);}},0);if(view==='people'){try{renderOverview();renderTraineeSoon();}catch(error){}}$('ot-view').classList.toggle('hidden',view!=='ot');if(view==='ot')renderOT();$('dashboard').classList.toggle('hidden',other);$('settings').classList.toggle('show',view==='settings');$('daily-editor').classList.toggle('hidden',view!=='daily');$('issues-view').classList.toggle('hidden',view!=='issues');$('forecast-view').classList.toggle('hidden',view!=='forecast');$('edu-view').classList.toggle('hidden',view!=='edu');if(view==='daily')renderDailyEditor();else if(view==='issues')renderIssues();else if(view==='forecast')renderForecast();else if(view==='edu')renderEdu();else if(view!=='settings')renderTable();}
+function setView(view){if(view==='dev'&&!devUnlocked()){devAskPw();return;}if(view==='trainee'){view='people';setTimeout(()=>{const d=$('trainee-board');if(d){d.open=true;try{d.scrollIntoView({block:'center'});}catch{}}},60);}state.view=view;state.filter='전체';try{actView(view);}catch{}document.querySelectorAll('#nav button,#nav2 button,.nav-group [data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===view));try{window.__navCloseSync&&window.__navCloseSync(view);}catch{}const other=['settings','daily','issues','forecast','edu','ot','trainee','rt','macro','ext','handover','im','sop','clist','roster','leave','newbie','approve','otsign','guide','sheets','elist','tsnap','dev','xpage'].includes(view);$('ext-view').classList.toggle('hidden',view!=='ext');if($('xpage-view')){$('xpage-view').classList.toggle('hidden',view!=='xpage');if(view==='xpage')try{window.__xpRender&&window.__xpRender();}catch{}}if(view==='ext')renderExt();$('dev-view').classList.toggle('hidden',view!=='dev');if(view==='dev'){devRender();try{dmRender();}catch{}}$('ho-view').classList.toggle('hidden',view!=='handover');if(view==='handover')hoRender();$('im-view').classList.toggle('hidden',view!=='im');if(view==='im')imRender();$('cl-view').classList.toggle('hidden',view!=='clist');if(view==='clist')clRender();$('sop-view').classList.toggle('hidden',view!=='sop');if(view==='sop')sopRender();$('ts-view').classList.toggle('hidden',view!=='tsnap');if(view==='tsnap')tsRender();$('el-view').classList.toggle('hidden',view!=='elist');if(view==='elist')elRender();$('nb-view').classList.toggle('hidden',view!=='newbie');if(view==='newbie')nbTabSet(nbTab);$('ap-view').classList.toggle('hidden',view!=='approve');if(view==='approve')apRender();$('ots-vdate').classList.toggle('hidden',view!=='otsign');if(view==='otsign')otsRender();$('gd-view').classList.toggle('hidden',view!=='guide');if(view==='guide'){gdRender();setTimeout(()=>$('gd-q').focus(),0);}$('sh-view').classList.toggle('hidden',view!=='sheets');if(view==='sheets'){shRender();setTimeout(()=>$('sh-q').focus(),0);}$('leave-view').classList.toggle('hidden',view!=='leave');if(view==='leave')lvPageRender();$('ro-view').classList.toggle('hidden',view!=='roster');if(view==='roster'){roRender();$('ro-paste-box').open=!roLoad().rows.length;setTimeout(()=>$('ro-q').focus(),0);}$('macro-view').classList.toggle('hidden',view!=='macro');if(view==='macro'){renderMacros();setTimeout(()=>$('macro-q').focus(),0);}$('rt-view').classList.toggle('hidden',view!=='rt');if(view==='rt')setTimeout(()=>{try{renderRT();}catch(e){console.error(e);}},0);if(view==='people'){try{renderOverview();renderTraineeSoon();}catch(error){}}$('ot-view').classList.toggle('hidden',view!=='ot');if(view==='ot')renderOT();$('dashboard').classList.toggle('hidden',other);$('settings').classList.toggle('show',view==='settings');$('daily-editor').classList.toggle('hidden',view!=='daily');$('issues-view').classList.toggle('hidden',view!=='issues');$('forecast-view').classList.toggle('hidden',view!=='forecast');$('edu-view').classList.toggle('hidden',view!=='edu');if(view==='daily')renderDailyEditor();else if(view==='issues')renderIssues();else if(view==='forecast')renderForecast();else if(view==='edu')renderEdu();else if(view!=='settings')renderTable();}
 function statusClass(status){return status==='대화 가능'?'green':['회의','교육'].includes(status)?'purple':status==='오프라인'?'red':['식사','휴식','자리에 없음'].includes(status)?'amber':'';}
 function updateBadge(){
  try{devWatch();}catch{}
@@ -8778,6 +8778,98 @@ function navEdItem(k){const c=NAV_DRAFT.cats.find(x=>x.items.includes(k));return
  try{const s=navStruct();if(s.rev)navApply(s);}catch{}
  setTimeout(()=>{navPull().catch(()=>{});},1500);setInterval(()=>{navPull().catch(()=>{});},20000);
  window.__v98=Object.assign(window.__v98||{},{navPull,navStruct});
+})();
+/* ===== v.98-6: 엑셀로 페이지 만들기 (마스터 전용). 페이지마다 공유 폴더 '페이지/<id>.json' 한 파일, 받은 사본은 IndexedDB 'ginjo-pages'.
+   저장 순서: 페이지 파일 → 메뉴. 삭제 순서: 메뉴에서 빼기 → 파일에 삭제 표시(30일 뒤 마스터 PC가 정리) ===== */
+const XP_MAX=180000;
+let XP_DRAFT=null,XP_PEND=null;
+function xpIdb(){return new Promise((res,rej)=>{const r=indexedDB.open('ginjo-pages',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function xpAll(){try{const db=await xpIdb();return await new Promise((res,rej)=>{const out=[],q=db.transaction('p').objectStore('p').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.push(c.value);c.continue();}else res(out);};q.onerror=()=>rej(q.error);});}catch{return [];}}
+async function xpPut(pg){const db=await xpIdb();await new Promise((res,rej)=>{const tx=db.transaction('p','readwrite');tx.objectStore('p').put(pg,pg.id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
+function xpValid(p){return !!p&&typeof p.id==='string'&&/^[\w-]{1,24}$/.test(p.id)&&Number(p.rev)>0&&(p.deleted||Array.isArray(p.rows));}
+/* 사이드바 버튼 맞추기: 살아 있는 페이지는 버튼(처음엔 숨은 보관함에), 지워진 페이지는 버튼 제거 */
+async function xpSync(){
+ const all=await xpAll(),live=new Map(all.filter(p=>!p.deleted).map(p=>[p.id,p]));
+ for(const b of [...document.querySelectorAll('[data-xpage]')]){const p=live.get(b.dataset.xpage);if(!p)b.remove();else b.textContent=p.name||'(이름 없음)';}
+ for(const [id,p] of live)if(!document.querySelector('[data-xpage="'+id+'"]')){const b=document.createElement('button');b.dataset.view='xpage';b.dataset.xpage=id;b.textContent=p.name||'(이름 없음)';$('nav-hold').appendChild(b);}
+ navApply(navStruct());
+}
+async function xpPull(){
+ const d=await navDir(false);if(!d)return false;const mine=new Map((await xpAll()).map(p=>[p.id,p]));let ch=false;
+ try{for await(const [name,fh] of d.entries()){if(!name.endsWith('.json')||name===NAV_FILE||fh.kind!=='file')continue;
+  let p=null;try{p=JSON.parse(await (await fh.getFile()).text());}catch{continue;}if(!xpValid(p)||name!==p.id+'.json')continue;
+  if(p.deleted&&isMaster()&&Date.now()-(p.at||0)>30*864e5){try{await d.removeEntry(name);}catch{}}
+  const m=mine.get(p.id);if(!m||p.rev>m.rev){await xpPut(p);ch=true;}}}catch{}
+ if(ch){await xpSync();if(state.view==='xpage')xpRender();}return ch;
+}
+async function xpRender(){
+ const v=$('xpage-view');if(!v)return;const id=window.__xpCur,p=(await xpAll()).find(x=>x.id===id&&!x.deleted);
+ const noF=(window.__v98&&window.__v98.xpNoFolder)||!(await kpHandle(false));
+ $('xp-title').textContent=p?p.name:'자료 없음';
+ $('xp-sub').textContent=p?('마지막 갱신: '+new Date(p.at).toLocaleString('ko-KR')+(p.sheet?' · 시트 '+p.sheet:'')):'이 페이지의 자료를 아직 받지 못했습니다.';
+ $('xp-nofolder').classList.toggle('hidden',!noF);
+ const q=$('xp-q').value.trim().toLowerCase(),rows=p?p.rows:[],head=rows[0]||[],body=rows.slice(1).filter(r=>!q||r.join(' ').toLowerCase().includes(q));
+ $('xp-table').innerHTML='<thead><tr>'+head.map(h=>'<th>'+navEsc(h)+'</th>').join('')+'</tr></thead><tbody>'+body.slice(0,2000).map(r=>'<tr>'+head.map((_,i)=>'<td>'+navEsc(r[i]??'')+'</td>').join('')+'</tr>').join('')+'</tbody>';
+ $('xp-count').textContent=p?(body.length+'줄'+(q?' (검색)':'')):'';
+}
+function xpPreview(){
+ const x=XP_DRAFT,el=$('xp-preview');if(!x){el.innerHTML='';return;}
+ const rows=x.rows.slice(0,40),w=Math.max(0,...rows.map(r=>r.length));
+ el.innerHTML='<table class="xp-pv"><thead><tr><th></th>'+Array.from({length:w},(_,i)=>'<th>'+colLetter(x.c0+i)+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,ri)=>'<tr><th>'+(x.r0+ri)+'</th>'+Array.from({length:w},(_,i)=>'<td>'+navEsc(r[i]??'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(x.rows.length>40?'<p class="tiny">… 모두 '+x.rows.length+'줄 중 40줄만 미리 보여 줍니다</p>':'');
+ $('xp-sheets').innerHTML=x.sheets.length>1?x.sheets.map(s=>'<button type="button" class="quiet'+(s===x.sheet?' on':'')+'" data-xp-sheet="'+navEsc(s)+'">'+navEsc(s)+'</button>').join(''):'';
+}
+async function xpFillTargets(){
+ const all=(await xpAll()).filter(p=>!p.deleted),t=$('xp-target'),cur=t.value;
+ t.innerHTML='<option value="">새 페이지</option>'+all.map(p=>'<option value="'+navEsc(p.id)+'">'+navEsc(p.name)+' (바꾸기)</option>').join('');t.value=all.some(p=>p.id===cur)?cur:'';
+ const s=navNormalize(navStruct());$('xp-cat').innerHTML=s.cats.map(c=>'<option value="'+navEsc(c.id)+'">'+navEsc(c.id==='top'?'기본 메뉴(맨 위)':c.name||c.id)+'</option>').join('');
+ $('xp-del').classList.toggle('hidden',!t.value);
+}
+/* 메뉴 구조에 페이지 넣기/빼기 후 공유 */
+async function xpNav(id,cat){const s=navNormalize(navStruct());for(const c of s.cats)c.items=c.items.filter(k=>k!=='page:'+id);if(cat){const c=s.cats.find(x=>x.id===cat)||s.cats[0];c.items.push('page:'+id);}return navShare({...s,base:s.rev||0});}
+async function xpSave(force){
+ const note=$('xp-note'),x=XP_DRAFT;$('xp-save-ok').classList.add('hidden');
+ if(!isMaster()){note.textContent='마스터 권한이 필요합니다.';return false;}
+ if(!x||!x.rows.length){note.textContent='먼저 엑셀 파일을 고르세요.';return false;}
+ const all=await xpAll(),tid=$('xp-target').value,old=all.find(p=>p.id===tid&&!p.deleted);
+ const name=($('xp-name').value.trim()||(old&&old.name)||'').slice(0,20);if(!name){note.textContent='페이지 이름을 적어 주세요.';return false;}
+ const id=old?old.id:'p'+Date.now().toString(36),prev=all.find(p=>p.id===id);
+ const f={names:(x.rows[0]||[]).map(roNorm),disp:(x.rows[0]||[]).map(v=>String(v).trim())};
+ if(old&&!force){const fc=fmtCheck('page-'+id,f,x.rows.length);if(fc.level==='warn'){note.textContent=fc.msg;$('xp-save-ok').classList.remove('hidden');return false;}}
+ const page={id,rev:(prev?prev.rev:0)+1,at:Date.now(),name,sheet:x.sheet,r0:x.r0,c0:x.c0,rows:x.rows},txt=JSON.stringify(page);
+ if(new Blob([txt]).size>XP_MAX){note.textContent='페이지가 너무 큽니다('+Math.round(new Blob([txt]).size/1000)+'KB, 180KB까지). 엑셀에서 필요 없는 행·열을 줄여 저장한 뒤 다시 올려 주세요.';return false;}
+ const d=await navDir(true);if(!d){note.textContent='공유 폴더가 연결되지 않았습니다. 오른쪽 위 공유 연결을 먼저 눌러 주세요.';return false;}
+ if(!isMaster()){note.textContent='마스터 권한이 필요합니다.';return false;}
+ note.textContent='저장하는 중…';
+ try{await pgWrite(d,id+'.json',txt);const chk=await pgReadJson(d,id+'.json');if(!chk||chk.rev!==page.rev)throw Error('다시 읽기 실패');}catch(e){note.textContent='공유 폴더에 쓰지 못했습니다: '+(e&&e.message||e);return false;}
+ await xpPut(page);fmtSave('page-'+id,f,x.rows.length);await xpSync();
+ const r=old?{ok:true}:await xpNav(id,$('xp-cat').value);
+ note.textContent=r.ok?('"'+name+'" 페이지를 '+(old?'바꿨':'만들었')+'습니다. 다른 팀장님 화면에도 잠시 뒤 나타납니다.'):('페이지는 저장했지만 메뉴 공유에 실패했습니다: '+r.msg+' 메뉴 구조 편집에서 다시 공유하세요.');
+ XP_DRAFT=null;xpPreview();$('xp-name').value='';await xpFillTargets();try{devLogAdd('normal','엑셀 페이지 저장 · '+page.rev+'판');}catch{}return r.ok;
+}
+async function xpDelete(){
+ const note=$('xp-note'),id=$('xp-target').value;if(!isMaster()||!id)return;
+ const p=(await xpAll()).find(x=>x.id===id);if(!p||!confirm('"'+p.name+'" 페이지를 지울까요? 모든 팀장님 화면에서 사라집니다.'))return;
+ const r=await xpNav(id,null);if(!r.ok){note.textContent='메뉴에서 빼지 못했습니다: '+r.msg;return;}
+ const d=await navDir(true),del={id,rev:p.rev+1,at:Date.now(),deleted:true};
+ try{await pgWrite(d,id+'.json',JSON.stringify(del));}catch{note.textContent='메뉴에서는 뺐지만 파일 삭제 표시를 쓰지 못했습니다.';return;}
+ await xpPut(del);await xpSync();await xpFillTargets();note.textContent='"'+p.name+'" 페이지를 지웠습니다.';
+}
+(function(){
+ if($('ext-view')&&!$('xpage-view')){const s=document.createElement('section');s.id='xpage-view';s.className='hidden';s.innerHTML='<article class="panel"><div class="panel-heading"><div><div class="step">PAGE</div><h2 id="xp-title"></h2><p class="sub" id="xp-sub"></p></div></div><div class="panel-body"><p class="tiny hidden" id="xp-nofolder" style="color:#a15c00">공유 폴더 연결 필요 · 지난번에 받은 자료를 보여 줍니다. 오른쪽 위 공유 연결을 눌러 주세요.</p><input id="xp-q" placeholder="검색" autocomplete="off" style="padding:6px 8px;border:1px solid var(--line);border-radius:6px;min-width:240px"> <span class="tiny" id="xp-count"></span><div class="xp-wrap"><table class="nb-table" id="xp-table"></table></div></div></article>';$('ext-view').after(s);}
+ const hb=$('health-box');
+ if(hb&&!$('xp-make-box')){const b=document.createElement('details');b.id='xp-make-box';b.className='v98mb';b.innerHTML='<summary>엑셀로 페이지 만들기 (마스터)</summary><div class="xp-make"><label>바꿀 페이지 <select id="xp-target"></select></label> <button type="button" class="quiet hidden" id="xp-del">이 페이지 지우기</button><div><input type="file" id="xp-file" accept=".xlsx"></div><div class="ts-chips" id="xp-sheets"></div><div id="xp-preview" class="xp-wrap"></div><label>페이지 이름 <input id="xp-name" maxlength="20"></label> <label>넣을 묶음 <select id="xp-cat"></select></label> <button type="button" class="primary" id="xp-save">저장</button><button type="button" class="quiet hidden" id="xp-save-ok">확인했고 그대로 저장</button><p class="tiny" id="xp-note">엑셀 파일을 고르면 시트를 그대로 미리 보여 줍니다.</p></div>';hb.parentElement.insertBefore(b,hb);}
+ if(!$('xp-make-box'))return;
+ const pick=async(sheet)=>{if(!isMaster())return;const f=XP_DRAFT&&XP_DRAFT.file;if(!f)return;try{const x=await xlsxRead(f,{sheet});XP_DRAFT={...x,file:f};}catch(e){$('xp-note').textContent=String(e&&e.message||e);XP_DRAFT=null;}xpPreview();};
+ $('xp-file').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!isMaster())return;$('xp-note').textContent='엑셀을 읽는 중…';try{const x=await xlsxRead(f);XP_DRAFT={...x,file:f};$('xp-note').textContent='시트 '+x.sheet+' · '+x.rows.length+'줄. 이름과 묶음을 정하고 저장하세요.';}catch(err){XP_DRAFT=null;$('xp-note').textContent=String(err&&err.message||err);}xpPreview();});
+ $('xp-sheets').addEventListener('click',e=>{const b=e.target.closest('[data-xp-sheet]');if(b)pick(b.dataset.xpSheet);});
+ $('xp-save').addEventListener('click',()=>xpSave(false));$('xp-save-ok').addEventListener('click',()=>xpSave(true));
+ $('xp-del').addEventListener('click',xpDelete);$('xp-target').addEventListener('change',()=>{$('xp-del').classList.toggle('hidden',!$('xp-target').value);});
+ $('xp-make-box').addEventListener('toggle',()=>{if($('xp-make-box').open)xpFillTargets();});
+ $('xp-q').addEventListener('input',()=>xpRender());
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xpage]');if(b){window.__xpCur=b.dataset.xpage;$('xp-q').value='';}},true);
+ window.__xpRender=xpRender;
+ xpSync().catch(()=>{});setTimeout(()=>{xpPull().catch(()=>{});},2000);setInterval(()=>{xpPull().catch(()=>{});},20000);
+ window.__v98=Object.assign(window.__v98||{},{xpPull});
 })();
 /* ===== v.97: 백업 복원 연습(실제로 바꾸지 않음) · 파일 크기·속도 기록 · 자료 보관 방침 표 ===== */
 function drillReport(obj,label){
