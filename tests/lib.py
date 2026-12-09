@@ -4,6 +4,12 @@ from playwright.sync_api import sync_playwright
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'))
 TEMPLATES={'gj':os.path.join(ROOT,'긴급조치_투입률','템플릿','긴조웹_템플릿.txt'),'ia':os.path.join(ROOT,'인앱귀책_투입률','템플릿','인앱귀책웹_템플릿.txt')}
 FIX=os.path.join(os.path.dirname(__file__),'fixtures','daily_sanitized.json')
+def run_repair(pg,sec=120):
+    pg.evaluate("document.querySelector('#repair-box').open=true");pg.click('#repair-run')
+    for _ in range(sec*2):
+        if pg.evaluate("document.querySelector('#repair-note').textContent.startsWith('끝')"):return
+        pg.wait_for_timeout(500)
+    raise AssertionError('수리가 끝나지 않음')
 def daily():return json.load(open(FIX,encoding='utf-8'))
 def html(which='gj',extra=None):
     d=daily();d.update(extra or {})

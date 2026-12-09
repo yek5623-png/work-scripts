@@ -22,7 +22,7 @@ def run():
         tot=pg.evaluate("(()=>{const rs=Array.from(document.querySelectorAll('#chk-body tbody tr')).filter(r=>r.querySelector('td'));let c=0,w=0;rs.forEach(r=>{const t=r.querySelectorAll('td');c+=Number(t[4].textContent);w+=Number(t[5].textContent);});return [rs.length,c,w,document.querySelector('#chk-body').innerText.includes('IM이관 2줄')]})()")
         assert tot[0]>=3 and tot[1]>=1 and tot[2]>=1 and tot[3],tot
         # 공유(종류 im 파일)
-        p.connect_folder();pg.evaluate("window.__kqGap=300");p.view('dev');p.master();pg.evaluate("document.querySelector('#kind-box').open=true");pg.click('#kind-all');pg.wait_for_timeout(6000)
+        p.connect_folder();pg.evaluate("window.__kqGap=300");p.view('dev');p.master();run_repair(pg)
         names=[f.split(' ')[0].split('__')[0] for f in p.files() if '__' in f.split(' ')[0]];assert 'im' in names,names
         # OUT 열
         p.view('newbie');pg.click('[data-nbt=out]');pg.wait_for_timeout(500)

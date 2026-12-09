@@ -17,8 +17,8 @@ def run():
         assert any(x['m']=='원격 오류' for x in p.ls('ginjo-devlog')['list'])
     # 보내기: 5종류가 파일 하나씩, 공유 입력(share-*)에는 분리 항목이 없음
     with Page('gj',{'sharedItems':[]},seed=SEED) as p:
-        p.pg.evaluate("window.__devLive('error','시험 오류')");p.connect_folder();p.view('dev');p.master();p.pg.evaluate("document.querySelector('#kind-box').open=true")
-        p.pg.click('#kind-all');p.pg.wait_for_timeout(6000)
+        p.pg.evaluate("window.__devLive('error','시험 오류')");p.connect_folder();p.view('dev');p.master();pass
+        run_repair(p.pg)
         names=[f.split(' ')[0].split('__')[0] for f in p.files() if '__' in f.split(' ')[0]]
         for k in ('devlog','lib','ext','act'):assert k in names,(k,names)
         main=[f for f in p.files() if f.startswith('share-')]
