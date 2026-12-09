@@ -3,7 +3,7 @@ from lib import *
 def run():
     with Page('gj') as p:
         pg=p.pg;pg.on('dialog',lambda d:d.accept())
-        p.view('dev');p.master();pg.evaluate("document.querySelector('#lab-box').open=true");pg.wait_for_timeout(500)
+        p.view('dev');p.master(mode='dev');pg.evaluate("document.querySelector('#lab-box').open=true");pg.wait_for_timeout(500)
         # ① 시뮬: 사람/인원수
         t=pg.inner_text('#lab-body');assert '변경 후' in t and '목표' in t,t[:200]
         pg.select_option('#lab-sim-from','8');pg.select_option('#lab-sim-to','12');pg.fill('#lab-sim-n','2');pg.dispatch_event('#lab-sim-n','change');pg.wait_for_timeout(300)
@@ -33,7 +33,7 @@ def run():
     old=int(datetime.datetime.fromisoformat(daily()['capturedAt'].replace('Z','+00:00')).timestamp()*1000)-10*864e5
     seed={'ginjo-ho-leaders':{'list':[{'id':'l1','name':'가팀장'}],'at':1},'ginjo-im':[{'i':'r1','d':'2026-11-28','y':'크리티컬','p':'홍민원','l':'','t':'x','w':'a','k':{'l1':'O'},'ct':old,'x':0,'a':old}]}
     with Page('gj',seed=seed) as p:
-        pg=p.pg;p.view('dev');p.master();pg.evaluate("document.querySelector('#lab-box').open=true");pg.wait_for_timeout(300)
+        pg=p.pg;p.view('dev');p.master(mode='dev');pg.evaluate("document.querySelector('#lab-box').open=true");pg.wait_for_timeout(300)
         pg.click('[data-lab=sig]');pg.wait_for_timeout(300);t=pg.inner_text('#lab-body')
         assert 'IM이관 2026-11-28 크리티컬 / 홍민원' in t and '일째' in t and not p.errors,(t,p.errors)
     return 'ok'

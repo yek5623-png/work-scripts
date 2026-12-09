@@ -5,7 +5,7 @@ def run():
     with Page('gj') as p:
         pg=p.pg
         # 보관 방침·파일 크기·백업 연습
-        p.view('dev');p.master()
+        p.view('dev');p.master(mode='dev')
         pg.evaluate("for(const i of ['keep-box','size-box','dev-bk-box'])document.getElementById(i).open=true");pg.wait_for_timeout(500)
         assert '30개' in pg.inner_text('#keep-body') and '14일' in pg.inner_text('#keep-body')
         assert 'ms' in pg.inner_text('#size-body'),pg.inner_text('#size-body')
@@ -32,7 +32,7 @@ def run():
         pg.click('#sop-add');pg.wait_for_timeout(300);pg.fill('#sop-ask-input','sop12');pg.click('#sop-ask-ok');pg.wait_for_timeout(600)
         assert len([k for k in pg.evaluate('[...window.__sop.keys()]') if not k.endswith('.json')])==1
         # 마스터가 SOP 잠금 풀기
-        p.view('dev');p.master();pg.evaluate("document.querySelector('[data-dv=dev-pw-box]').click()");pg.wait_for_timeout(300);pg.click('#mpw-sop');pg.wait_for_timeout(400)
+        p.view('dev');p.master(mode='dev');pg.evaluate("document.querySelector('[data-dv=dev-pw-box]').click()");pg.wait_for_timeout(300);pg.click('#mpw-sop');pg.wait_for_timeout(400)
         assert '잠금.json' not in pg.evaluate('[...window.__sop.keys()]')
         assert not p.errors,p.errors
     # 공유 폴더 정리: 한 종류가 30개를 넘으면 20개만 남김

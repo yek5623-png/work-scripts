@@ -5,7 +5,7 @@ def run():
     rows=[['2026-10-05','ID1','A','x','y',NOW],['2026-11-05','ID2','A','x','y',NOW]]
     with Page('gj',{'sharedItems':[]},seed={'ginjo-appr':{'rows':rows}}) as p:
         p.pg.on('dialog',lambda d:d.accept())
-        p.view('dev');p.master();p.pg.evaluate("document.querySelector('#reset-box').open=true;document.querySelector('#ap-reset-box').open=true")
+        p.view('dev');p.master(mode='dev');p.pg.evaluate("document.querySelector('#reset-box').open=true;document.querySelector('#ap-reset-box').open=true")
         p.pg.select_option('#ap-reset-m','2026-10');p.pg.click('#ap-reset-go');p.pg.wait_for_timeout(500)
         left=[r[0] for r in p.ls('ginjo-appr')['rows']];assert not [x for x in left if x.startswith('2026-10')] and '2026-11-05' in left,left
         p.pg.click('#ap-reset-undo');p.pg.wait_for_timeout(300)

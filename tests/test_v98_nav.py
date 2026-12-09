@@ -18,6 +18,8 @@ def run():
         connect(p)
         p.view('ext')
         p.view('dev');p.master()
+        assert not pg.is_visible('aside #nav-struct-edit'),'v1.01: 사이드바에는 없음'
+        pg.click('[data-dv=nav-struct-box]');pg.wait_for_timeout(100)
         assert pg.is_visible('#nav-struct-edit')
         pg.click('#nav-struct-edit');pg.wait_for_timeout(200)
         assert pg.is_visible('#nav-struct-dlg')

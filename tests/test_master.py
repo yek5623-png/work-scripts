@@ -8,7 +8,10 @@ def run():
         pg.keyboard.type('master');pg.wait_for_timeout(200);pg.fill('#master-input','틀림');pg.click('#master-ok')
         assert shown(pg)==[False]*3
         pg.fill('#master-input','test-master');pg.click('#master-ok');pg.wait_for_timeout(300)
+        assert pg.is_visible('#master-pick'),'v1.01: 비밀번호 뒤 마스터 메뉴/개발 테스트 로그 고르기'
+        pg.click('#master-pick [data-m=master]');pg.wait_for_timeout(300)
         assert shown(pg)==[True]*3 and pg.is_visible('#repair-copy')
+        assert not pg.is_visible('[data-dv=chk-box]') and pg.inner_text('#dev-view h2')=='마스터 메뉴','마스터 메뉴에는 마스터 항목만'
         on="[...document.querySelectorAll('.dv-list button.on')].map(b=>b.dataset.dv)"
         seen=[]
         for i in range(6):seen.append(pg.evaluate(on));pg.wait_for_timeout(70)

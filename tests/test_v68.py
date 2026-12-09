@@ -21,7 +21,7 @@ def run():
         assert not pg.evaluate("Array.from(document.querySelectorAll('#im-body tbody tr')).some(t=>t.querySelector('[data-f=p]').value==='나')")
         rows={r['p']:r for r in p.ls('ginjo-im')};assert rows['나']['hd']==1
         # 확인 현황: 대기는 미완료 줄만, 독촉 문구
-        p.view('dev');p.master();pg.evaluate("document.querySelector('#chk-box').open=true");pg.wait_for_timeout(400)
+        p.view('dev');p.master(mode='dev');pg.evaluate("document.querySelector('#chk-box').open=true");pg.wait_for_timeout(400)
         t=pg.inner_text('#chk-body');assert '팀장 (' in t,t
         w=pg.evaluate("(()=>{const r=Array.from(document.querySelectorAll('#chk-body tbody tr')).filter(x=>x.querySelector('td'));const o={};r.forEach(x=>{o[x.querySelector('th').textContent]=Array.from(x.querySelectorAll('td')).map(c=>c.textContent)});return o})()")
         l2=[v for v in w.values() if v[0]=='0' and v[1]=='1']  # l2: r1에서 O(미완료) 1건, r2는 완료라 대기 제외

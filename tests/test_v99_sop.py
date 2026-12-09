@@ -27,8 +27,10 @@ def run():
 def run_shade():
     with Page() as p:
         pg=p.pg;p.view('dev');p.master()
-        bg=pg.evaluate("getComputedStyle(document.querySelector('.dv-master')).backgroundColor")
-        assert bg=='rgb(239, 231, 251)',bg
+        # v1.01: 덮어씌우는 음영 대신 마스터 메뉴 전체를 보라 줄·선택 색으로 구분(채도 10% 낮춤)
+        bg=pg.evaluate("getComputedStyle(document.querySelector('.dv-list button.on')).backgroundColor")
+        assert bg=='rgb(126, 97, 191)',bg
+        assert pg.evaluate("getComputedStyle(document.querySelector('.dv-list button.on'),'::before').content")=='none'
     return 'ok'
 
 _sop=run

@@ -3,9 +3,9 @@ from lib import *
 def run():
     with Page() as p:
         pg=p.pg;p.view('dev');p.master()
-        ids=pg.evaluate("[...document.querySelectorAll('.dv-list button')].map(b=>b.dataset.dv)");assert len(ids)==19,ids
+        ids=pg.evaluate("[...document.querySelectorAll('.dv-list button')].map(b=>b.dataset.dv)");assert len(ids)==21,ids
         for i in ids:
-            pg.click('.dv-list button[data-dv=%s]'%i,force=True);pg.wait_for_timeout(120)
+            p.mode('master' if pg.evaluate("i=>document.querySelector('.dv-list button[data-dv='+i+']').classList.contains('dv-master')",i) else 'dev');pg.click('.dv-list button[data-dv=%s]'%i,force=True);pg.wait_for_timeout(120)
             vis=pg.evaluate("[...document.querySelectorAll('.dv-box')].filter(b=>b.offsetParent).length");assert vis==1,(i,vis)
         p.view('people');pg.wait_for_timeout(300)
         n=pg.evaluate("document.querySelectorAll('.hm-bar button').length");assert n>=3,n

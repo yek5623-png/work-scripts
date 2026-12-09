@@ -48,9 +48,12 @@ class Page:
     def files(self):return self.pg.evaluate('window.__files')
     def view(self,name):
         self.pg.evaluate("v=>document.querySelector('[data-view='+v+']').click()",name);self.pg.wait_for_timeout(400)
-    def master(self,frame=None):
-        """개발 화면에서 마스터 권한 켜기(시험용 비밀번호)"""
+    def master(self,frame=None,mode='master'):
+        """개발 화면에서 마스터 권한 켜기(시험용 비밀번호). v1.01: 비밀번호 뒤 고르는 창에서 mode('master'|'dev') 선택"""
         t=frame or self.pg
-        t.evaluate("(()=>{for(const c of 'MASTER')document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'Key'+c,bubbles:true}));document.getElementById('master-input').value='test-master';document.getElementById('master-ok').click();})()")
+        t.evaluate("m=>{for(const c of 'MASTER')document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'Key'+c,bubbles:true}));document.getElementById('master-input').value='test-master';document.getElementById('master-ok').click();const b=document.querySelector('#master-pick [data-m=\"'+m+'\"]');if(b)b.click();}",mode)
         self.pg.wait_for_timeout(400)
+    def mode(self,m):
+        """v1.01: 마스터 메뉴('master') / 개발 테스트 로그('dev') 전환"""
+        self.pg.evaluate("m=>{const v=document.getElementById('dev-view'),b=document.getElementById('dev-mode-sw');if(b&&v.classList.contains('master')!==(m==='master'))b.click();}",m);self.pg.wait_for_timeout(200)
     def ls(self,key):return self.pg.evaluate("k=>JSON.parse(localStorage.getItem(k)||'null')",key)
