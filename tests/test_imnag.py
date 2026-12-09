@@ -21,7 +21,8 @@ def run():
         q="[...document.querySelector('#im-body tr[data-id=%s]').querySelectorAll('.ho-sel')].map(s=>s.disabled)"
         d=pg.evaluate(q%'b');assert len(d)>1 and d.count(False)==1,d
         assert not any(pg.evaluate(q%'a'))
-        assert pg.evaluate("document.getElementById('im-nag').classList.contains('hidden')")  # 긴조 현황에는 알림 없음
+        p.view('people');pg.clock.run_for(8000)
+        assert pg.evaluate("document.getElementById('im-nag-text').textContent")=='체크해야 할 IM 1건' and not pg.evaluate("document.getElementById('im-nag').classList.contains('hidden')")  # 긴조 현황에도 알림
         assert not p.errors,p.errors
     return 'ok'
 if __name__=='__main__':print(run())

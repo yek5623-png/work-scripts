@@ -5,7 +5,7 @@ import json, re, sys, os
 SRC = '/home/claude/work-scripts/긴급조치_투입률/템플릿/긴조웹_템플릿.txt'
 SRC_TS = '/home/claude/work-scripts/긴급조치_투입률/데일리/데일리_읽기_스크립트.ts'
 OUT_DIR = '/home/claude/work-scripts/인앱귀책_투입률'
-VERSION = '20261201.94'
+VERSION = '20261201.95'
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
@@ -192,7 +192,7 @@ def make_inner():
     t = rep(t, "devCopy('[긴조 로그 · 최근 '", "devCopy('['+APP_CONFIG.name+' 로그 · 최근 '")
     t = rep(t, "download('긴조_백업_'+", "download(APP_CONFIG.name+'_백업_'+")
 
-    t = rep(t, '<span>GINJO DESK / html만 20261201.94</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
+    t = rep(t, '<span>GINJO DESK / html만 20261201.95</span>', '<span>인앱귀책 투입률 / html만 %s</span>' % VERSION)
 
 
     # 화면 바꿀 때 껍데기에 알림
@@ -337,6 +337,8 @@ function call(key,view){
 const LK_EMPTY='<button type="button" disabled>등록된 링크 없음 (개발 테스트 로그에서 등록)</button>';
 window.__shellLinks=function(key,list){const box=side.querySelector('[data-lkbox="'+key+'"]');if(box)box.innerHTML=list.length?list.map(x=>'<button type="button" data-url="'+esc(x[1])+'">'+esc(x[0])+' ↗</button>').join(''):LK_EMPTY;};
 window.__shellImOpen=function(){try{return state.frame.common.contentWindow.__imOpen()||0;}catch(e){return 0;}};
+window.__shellHoDue=function(){try{return state.frame.common.contentWindow.__hoDue();}catch(e){return {n:0,sig:''};}};
+window.__repairFrames=function(){const nm={inapp:'인앱',gwijaek:'귀책',common:'공용'},out=[];for(const k of ['inapp','gwijaek','common']){try{const w=state.frame[k].contentWindow;if(w&&w.__repairExec)out.push({name:nm[k],win:w});}catch(e){}}return out;};
 window.__shellLeaders=function(){const out=[];for(const k of ['inapp','gwijaek']){try{for(const n of state.frame[k].contentWindow.__leaderNames())if(!out.includes(n))out.push(n);}catch(e){}}return out;};
 function buildSide(){
  let h='<div class="title"><b>투입률</b>운영 메뉴</div><div class="switch">';
