@@ -18,7 +18,7 @@ def run():
         assert pg.evaluate("!document.querySelector('#ro-staff').classList.contains('hidden')"),'팀장 출근 표 없음'
         assert '팀장 출근 · 12월' in pg.inner_text('#ro-staff h3')
         body=pg.evaluate("[...document.querySelectorAll('#ro-staff tbody tr:not(.wl-team)')].map(tr=>[...tr.cells].map(c=>c.textContent))")
-        assert body==[['가상장','cssp-x1','출','휴','연','시차'],['가상팀','cssp-x2','오후','출','','오전']],body
+        assert body==[['가상장','cssp-x1','출근','휴무','연차','시차'],['가상팀','cssp-x2','오후반차','출근','','오전반차']],body
         tm=pg.evaluate("[...document.querySelectorAll('#ro-staff tr.wl-team')].map(x=>x.textContent)")
         assert tm==['센터장 · 1명','긴급조치 팀장 · 1명'],tm
         for _ in range(8):pg.clock.run_for(10000);pg.wait_for_timeout(100)

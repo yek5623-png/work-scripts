@@ -15,8 +15,8 @@ def run():
         body=p.pg.evaluate("[...document.querySelectorAll('#ro-wl tbody tr:not(.wl-team)')].map(tr=>[...tr.cells].map(c=>c.textContent))")
         assert head[0]=='이름' and head[1]=='사번' and len(head)==7 and head[2].startswith('1') and '12월' in p.pg.evaluate("document.querySelector('#ro-wl h3').textContent"),head
         got={r[0]:r[1:] for r in body}
-        assert got['가상일']==['K1001','휴','출','연','반1','시차'],got
-        assert got['가상이']==['K1002','출','주','','휴','출'],got
+        assert got['가상일']==['K1001','휴무','출근','연차','반차1','시차'],got
+        assert got['가상이']==['K1002','출근','주말','','휴무','출근'],got
         tm=p.pg.evaluate("[...document.querySelectorAll('#ro-wl tr.wl-team')].map(x=>x.textContent)")
         assert tm==['팀장갑 팀 · 1명','팀장을 팀 · 1명'],tm
         p.pg.evaluate("(()=>{const s=document.querySelector('#ro-team');s.value='팀장을';s.dispatchEvent(new Event('change'));})()");p.pg.wait_for_timeout(400)
