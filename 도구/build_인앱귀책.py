@@ -6,8 +6,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 저장소 
 SRC = os.path.join(ROOT, '긴급조치_투입률', '템플릿', '긴조웹_템플릿.txt')
 SRC_TS = os.path.join(ROOT, '긴급조치_투입률', '데일리', '데일리_읽기_스크립트.ts')
 OUT_DIR = os.path.join(ROOT, '인앱귀책_투입률')
-VERSION = '20261210.109'
-LABEL = 'v1.09'  # v1.01부터 화면 표시용 (끝자리 101=1.01, 102=1.02 …)
+VERSION = '20261210.111'
+LABEL = 'v1.11'  # v1.01부터 화면 표시용 (끝자리 101=1.01, 102=1.02 …)
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
@@ -236,7 +236,7 @@ def make_inner():
     t = rep(t, '<button data-view="ext">외부 팀즈</button>', '<!-- <button data-view="ext">외부 팀즈</button> -->')
     # 첫 </style> 앞에 규칙 추가
     k = t.index('</style><script>try{if(localStorage')
-    t = t[:k] + '.slim-side{display:none!important}#ro-wl{display:none!important}#ro-staff{display:none!important}#wl-bar{display:none!important}#wl-none{display:none!important}[data-view="att"]{display:none!important}.app{display:block!important}.rtduty-card{display:none!important}#links-box{display:none!important}@media(min-width:1100px){#dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}#dashboard .workspace{grid-template-columns:300px minmax(0,1fr)!important;gap:18px!important}}' + t[k:]
+    t = t[:k] + '.slim-side{display:none!important}#ro-wl{display:none!important}#ro-staff{display:none!important}#wl-bar{display:none!important}#wl-none{display:none!important}.app{display:block!important}.rtduty-card{display:none!important}#links-box{display:none!important}@media(min-width:1100px){#dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}#dashboard .workspace{grid-template-columns:300px minmax(0,1fr)!important;gap:18px!important}}' + t[k:]
 
     # ---- IN / OUT(IN 표): 인앱귀책은 '17000/17001 권한 신청' 열을 화면에서 숨기고(자료 칸 순서는 그대로),
     #      '3주 후 인센 프로모션 설명'은 '5일 후 …'로 이름만 바꿈
@@ -304,7 +304,7 @@ const APPS=[
 const COMMON_MENU=[{g:'인수인계',items:[['handover','인수인계'],['im','IM이관']]},/* 숨김: {g:'시트 바로가기',links:1},['sop','SOP 한 장 정리'], */null,{g:'관리',items:[['settings','연결·저장']]}];
 function defView(k){const a=APPS.find(x=>x.key===k);return (a&&a.defView)||'people';}
 const MENU=[
- ['people','현황'],['issues','문제 예상 인원'],['ot','OT 현황'],/* ['handover','인수인계'], */ ['forecast','10일 예상'],['macro','매크로 모음'],/* 숨김: {g:'시트 바로가기',links:1}, */
+ ['people','현황'],['att','근태 이슈','inapp'],['issues','문제 예상 인원'],['ot','OT 현황'],/* ['handover','인수인계'], */ ['forecast','10일 예상'],['macro','매크로 모음'],/* 숨김: {g:'시트 바로가기',links:1}, */
  {g:'재직 관련',items:[['roster','재직 리스트'],['leave','장기 휴무 인원'],['newbie','IN / OUT'],['tsnap','월별 팀 구성'],['approve','품의상신'],['elist','교육 리스트']]},/* 숨김: ['sop','SOP 한 장 정리'], */
  /* ['rt','실시간 배정'], */['edu','교육 인원'],['ext','외부 팀즈','inapp'],null,{g:'관리',items:[['daily','데일리 수정'],['settings','연결·저장'],['@last','↺ 마지막 데일리']]}
 ];

@@ -30,6 +30,6 @@ def run():
     with Page('gj',{'sharedItems':[{'k':'k_att','p':json.dumps(other,ensure_ascii=False)}]}) as p:
         p.view('att');p.pg.fill('#at-month','2020-01');assert '가상사' in p.pg.inner_text('#at-rows')
         assert not p.errors,p.errors
-    assert '[data-view="att"]{display:none!important}' in html('ia')
+    assert "['att','근태 이슈','inapp']" in html('ia')
     return 'ok'
 if __name__=='__main__':print(run())
