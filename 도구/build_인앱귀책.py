@@ -6,8 +6,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 저장소 
 SRC = os.path.join(ROOT, '긴급조치_투입률', '템플릿', '긴조웹_템플릿.txt')
 SRC_TS = os.path.join(ROOT, '긴급조치_투입률', '데일리', '데일리_읽기_스크립트.ts')
 OUT_DIR = os.path.join(ROOT, '인앱귀책_투입률')
-VERSION = '20261211.114'
-LABEL = 'v1.14'  # v1.01부터 화면 표시용 (끝자리 101=1.01, 102=1.02 …)
+VERSION = '20261211.115'
+LABEL = 'v1.15'  # v1.01부터 화면 표시용 (끝자리 101=1.01, 102=1.02 …)
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
