@@ -29,15 +29,11 @@ def run():
         big={f'A{i}':(i,'n') for i in range(1,5002)}
         r=rd(pg,make([('큰',big)]));assert '너무' in r['err'],r
         assert not p.errors,p.errors
-    # Task 3: 마스터 전용 첨부
+    # Task 3: 재직 엑셀 첨부 (v1.22부터 누구나)
     f=os.path.join(tempfile.mkdtemp(),'재직.xlsx');open(f,'wb').write(make([('메모',{'A1':'빈 시트'}),('재직',roster_cells(H,P,'C',6))]))
     with Page('gj') as p:
         pg=p.pg;p.view('roster');pg.evaluate("document.getElementById('ro-paste-box').open=true")
-        assert not pg.is_visible('#ro-xlsx'),'마스터 아니면 버튼 안 보임'
-        pg.set_input_files('#ro-xlsx-in',f);pg.wait_for_timeout(800)
-        assert not (p.ls('ginjo-roster') or {}).get('rows'),'마스터 아니면 저장 안 됨'
-        p.view('dev');p.master();p.view('roster')
-        assert pg.is_visible('#ro-xlsx'),'마스터면 보임'
+        assert pg.is_visible('#ro-xlsx'),'마스터 아니어도 보임'
         pg.set_input_files('#ro-xlsx-in',f);pg.wait_for_timeout(1000)
         rows=(p.ls('ginjo-roster') or {}).get('rows',[])
         assert sorted(r['n'] for r in rows)==[r[3] for r in P],(rows,pg.inner_text('#ro-note'))

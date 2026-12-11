@@ -6,8 +6,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 저장소 
 SRC = os.path.join(ROOT, '긴급조치_투입률', '템플릿', '긴조웹_템플릿.txt')
 SRC_TS = os.path.join(ROOT, '긴급조치_투입률', '데일리', '데일리_읽기_스크립트.ts')
 OUT_DIR = os.path.join(ROOT, '인앱귀책_투입률')
-VERSION = '20261211.121'
-LABEL = 'v1.21'  # v1.01부터 화면 표시용 (끝자리 101=1.01, 102=1.02 …)
+VERSION = '20261211.122'
+LABEL = 'v1.22'  # v1.01부터 화면 표시용 (끝자리 101=1.01, 102=1.02 …)
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
@@ -194,7 +194,7 @@ def make_inner():
     t = rep(t, "devCopy('[긴조 로그 · 최근 '", "devCopy('['+APP_CONFIG.name+' 로그 · 최근 '")
     t = rep(t, "download('긴조_백업_'+", "download(APP_CONFIG.name+'_백업_'+")
 
-    t = rep(t, "const V98_PAGES=true;", "const V98_PAGES=false;")  # v.98: 메뉴 구조 편집·엑셀 페이지·엑셀 첨부는 긴조만
+    t = rep(t, "const V98_PAGES=true;", "const V98_PAGES=false;")  # v.98: 메뉴 구조 편집·엑셀 페이지는 긴조만 (재직 리스트 엑셀 첨부는 v1.22부터 인앱귀책에도)
     t = rep(t, "indexedDB.open('ginjo-bb',1)", "indexedDB.open('ginjo-bb-'+APP_CONFIG.ns,1)")
     t = rep(t, '<span>GINJO DESK %s / html만 %s</span>' % (LABEL, VERSION), '<span>인앱귀책 투입률 %s / html만 %s</span>' % (LABEL, VERSION))
 
