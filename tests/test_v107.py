@@ -28,6 +28,6 @@ def run():
     with Page('gj',{'sharedItems':[{'k':'k_wls','p':json.dumps({'v':1,'at':1,'wls':wls},ensure_ascii=False)}]}) as p:
         p.view('roster');assert '가상삼' in p.pg.inner_text('#ro-staff')
         assert not p.errors,p.errors
-    assert '#ro-staff{display:none!important}' in html('ia')
+    assert 'html:not(.wl-on) #ro-staff{display:none!important}' in html('ia')
     return 'ok'
 if __name__=='__main__':print(run())

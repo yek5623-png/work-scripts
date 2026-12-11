@@ -26,6 +26,6 @@ def run():
         assert pg.get_attribute('#wl-today','aria-pressed')=='true'
         pg.click('#wl-today');assert len(names('#ro-wl'))==3
         assert not p.errors,p.errors
-    assert '#wl-bar{display:none!important}' in html('ia')
+    assert 'html:not(.wl-on) #wl-bar{display:none!important}' in html('ia')
     return 'ok'
 if __name__=='__main__':print(run())

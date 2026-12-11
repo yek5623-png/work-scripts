@@ -32,6 +32,6 @@ def run():
         p.view('roster');assert '가상삼' in p.pg.evaluate("document.querySelector('#ro-wl').textContent")
         assert not p.errors,p.errors
     # 인앱귀책에서는 숨김(코드만 있음)
-    assert '#ro-wl{display:none!important}' in html('ia')
+    assert 'html:not(.wl-on) #ro-wl{display:none!important}' in html('ia')
     return 'ok'
 if __name__=='__main__':print(run())
