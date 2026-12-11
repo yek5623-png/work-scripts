@@ -1,4 +1,4 @@
-"""v1.19 팀장 업무표(인앱만): 05:00~28:30, 수기 저장·날짜별·공유, 긴조·귀책에는 숨김 (이름은 모두 가짜)"""
+"""v1.19 팀장 업무표(인앱만): 07:00~28:30+05:00, 수기 저장·날짜별·공유, 긴조·귀책에는 숨김 (이름은 모두 가짜)"""
 from lib import *
 import os,tempfile
 
@@ -14,7 +14,7 @@ def run():
         f=frame('inapp')
         assert f.inner_text('#lc-title')=='팀장 업무표 및 체크리스트' and f.is_visible('#wp-box')
         times=f.locator('#wp-table tbody th').all_inner_texts()
-        assert len(times)==48 and times[0]=='05:00' and times[-1]=='28:30' and '24:30' in times,times
+        assert len(times)==45 and times[0]=='07:00' and times[-2:]==['28:30','05:00'] and '24:30' in times,times
         a='#wp-table input[aria-label="07:00 인앱 질의"]'
         f.fill(a,'가상갑');f.press(a,'Enter')
         assert f.evaluate("document.activeElement.getAttribute('aria-label')")=='07:30 인앱 질의'
