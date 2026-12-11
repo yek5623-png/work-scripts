@@ -13,7 +13,7 @@ def run():
         f=pg.frame_locator('iframe[title="인앱 화면"]')
         f.locator('#at-id').fill('cssp-test01');f.locator('#at-name').fill('가상일');f.locator('#at-kind').select_option('식사 초과')
         f.locator('#at-time').fill('10분');f.locator('#at-reason').fill('통화가 길어짐');f.locator('#at-add').click();pg.wait_for_timeout(500)
-        row=f.locator('#at-rows').inner_text();assert '식사 초과' in row and '10분' in row and '통화가 길어짐' in row,row
+        row=f.locator('#at-rows').inner_text();assert '식사 초과' in row and '10분' in row and f.locator('#at-rows input.at-why-in').input_value()=='통화가 길어짐',row
         cards=f.locator('#at-cards').inner_text();assert '식사 초과' in cards,cards
         assert not p.errors,p.errors
     return 'ok'
