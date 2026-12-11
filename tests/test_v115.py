@@ -22,7 +22,7 @@ def run():
         import re,glob
         src=open(glob.glob(os.path.join(os.path.dirname(__file__),'..','*','템플릿','긴조웹_템플릿.txt'))[0],encoding='utf-8').read()
         rank=re.search(r"HO_LEAD=\['([^']+)'",src).group(1)
-        pg.evaluate('actFill()');assert rank in pg.evaluate("[...document.querySelectorAll('#actor-sel option')].map(o=>o.value)"),'선임도 작업자 목록에서 선택 가능'
+        pg.clock.run_for(31000);pg.wait_for_timeout(200);assert rank in pg.evaluate("[...document.querySelectorAll('#actor-sel option')].map(o=>o.value)"),'선임도 작업자 목록에서 선택 가능'
         me(rank);assert pg.locator('#sr-list textarea').is_enabled(),'선임·실장은 체크 안 돼도 수정'
         assert not p.errors,p.errors
     return 'ok'
