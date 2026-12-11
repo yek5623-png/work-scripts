@@ -6,7 +6,7 @@ def run():
     with Page('gj',{'sharedItems':[{'k':'k_im','p':json.dumps({'v':1,'at':NOW,'im':[['r9','2026-12-07','크리티컬','홍길동','2026-12-20','원격 내용','직원A','l1:O',NOW,0,NOW]]},ensure_ascii=False)}]}) as p:
         pg=p.pg;pg.on('dialog',lambda d:d.accept())
         # 메뉴 묶음
-        txt=pg.evaluate("Array.from(document.querySelectorAll('#nav-ho .nav-group-body button')).map(b=>b.textContent)");assert txt==['인수인계','IM이관','투입률 사유서'],txt
+        txt=pg.evaluate("Array.from(document.querySelectorAll('#nav-ho .nav-group-body button')).map(b=>b.textContent)");assert txt==['인수인계','팀장 체크리스트','IM이관','투입률 사유서'],txt
         assert pg.evaluate("!document.querySelector('#nav > button[data-view=handover]')")
         # 받기
         rows=p.ls('ginjo-im');assert rows and rows[0]['p']=='홍길동' and rows[0]['k']=={'l1':'O'},rows

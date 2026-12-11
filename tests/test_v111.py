@@ -39,7 +39,7 @@ def run():
     with Page('ia') as p:
         pg=p.pg;pg.wait_for_timeout(2500)
         menu=lambda k:pg.evaluate("k=>[...document.querySelectorAll('#side .grp[data-app='+k+'] button[data-view]')].map(b=>b.textContent)",k)
-        assert menu('inapp')[:2]==['인앱현황','근태 이슈'] and '근태 이슈' not in menu('gwijaek') and '근태 이슈' not in menu('common'),(menu('inapp'),menu('gwijaek'))
+        assert menu('inapp')[:3]==['인앱현황','근태 이슈','팀장 체크리스트'] and '근태 이슈' not in menu('gwijaek') and '근태 이슈' not in menu('common'),(menu('inapp'),menu('gwijaek'))
         assert not any('사유서' in x for k in ('inapp','gwijaek','common') for x in menu(k))
         assert not p.errors,p.errors
     return 'ok'
