@@ -18,12 +18,17 @@ def run():
         a='#wp-table input[aria-label="07:00 인앱 질의"]'
         f.fill(a,'가상갑');f.press(a,'Enter')
         assert f.evaluate("document.activeElement.getAttribute('aria-label')")=='07:30 인앱 질의'
-        f.fill('#wp-adm input[aria-label="주간 이름 1"]','가상을');f.fill('#wp-box textarea','가상을(07-16)');f.dispatch_event('#wp-box textarea','change')
-        assert '1명' in f.inner_text('#wp-adm')
-        d=f.input_value('#lc-date');f.click('[data-lc-move="1"]');assert f.input_value(a)=='' and f.input_value('#wp-box textarea')=='','날짜별로 따로'
-        f.click('[data-lc-move="-1"]');assert f.input_value('#lc-date')==d and f.input_value(a)=='가상갑' and f.input_value('#wp-box textarea')=='가상을(07-16)'
-        part=f.evaluate("JSON.parse(localStorage.getItem('ginjo-wp')).d")
-        assert any(x[0]=='가상갑' for x in part[d].values()),part
+        d=f.input_value('#lc-date');f.click('[data-lc-move="1"]');assert f.input_value(a)=='','날짜별로 따로'
+        f.click('[data-lc-move="-1"]');assert f.input_value('#lc-date')==d and f.input_value(a)=='가상갑'
+        part=f.evaluate("JSON.parse(localStorage.getItem('ginjo-wp')).d");assert any(x[0]=='가상갑' for x in part[d].values()),part
+        # v1.26: 근무 시간 → 주간·야간·근무 팀장 자동, 휴무는 빠짐
+        f.evaluate("d=>{localStorage.setItem('ginjo-ls',JSON.stringify({'가상주':['07-16',1],'가상야':['15-24',1],'가상휴':['09-18',1]}));localStorage.setItem('ginjo-wls',JSON.stringify({at:1,ds:[d],rows:[['c','k','가상휴','t','휴무']]}))}",d)
+        f.click('[data-lc-move="1"]');f.click('[data-lc-move="-1"]')
+        adm=f.locator('#wp-adm tbody tr').nth(0).locator('td').all_inner_texts();assert adm==['가상주','가상야'],adm
+        assert f.locator('#wp-adm tbody tr').count()>=6 and '가상휴' not in f.inner_text('#wp-adm')
+        lead=f.inner_text('#wp-lead');assert '가상주(07-16), 가상야(15-24)' in lead and '가상휴' not in lead,lead
+        assert '근무 팀장' in f.inner_text('#wp-lead-title') and '월' in f.inner_text('#wp-lead-title')
+        assert not f.is_visible('#ls-box')
         g=frame('gwijaek');assert g.inner_text('#lc-title')=='팀장 체크리스트' and not g.is_visible('#wp-box')
         f=frame('inapp');f.locator('#lc-view').screenshot(path=os.path.join(tempfile.gettempdir(),'ginjo_wp.png'))
         assert not p.errors,p.errors

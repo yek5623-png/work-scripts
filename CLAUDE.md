@@ -17,7 +17,7 @@
    (2026-12-08 사용자 지시) 요청하지 않은 기능은 임의로 추가하지 않는다. 있으면 좋겠다 싶으면 먼저 물어본다.
 2. 버전 올리기: build.py의 VERSION·LABEL과 긴조 원본 푸터 `GINJO DESK v1.0x / html만 YYYYMMDD.1xx` 같이 (v1.01부터 101=1.01·102=1.02 …, 2026-12-10 사용자 지시)
 3. `python3 build.py` → 인앱귀책 템플릿 생성
-4. 시험: (2026-12-11 사용자 지시) 평소에는 바꾼 부분의 관련 시험만 돌린다. 전체 `python3 tests/run_all.py`는 약 5개 버전마다 한 번, 뭔가 안 되거나 사용자가 요청할 때만(마지막 전체 검수: v1.22 → 다음은 v1.27쯤). 돌린 시험은 전부 PASS여야 함. 새 기능은 `tests/test_*.py`에 시험을 추가한다. 시험 자료는 이름을 가린 `tests/fixtures/daily_sanitized.json` (실제 데일리로 새로 만들려면 `tests/make_fixture.py`, 실명 원본은 저장소에 올리지 않음). 화면 시험은 `tests/lib.py`의 `Page`(https://test.local로 서비스, 가짜 공유 폴더 포함) 사용. `state`는 IIFE 안이라 DOM으로 확인.
+4. 시험: (2026-12-11 사용자 지시) 평소에는 바꾼 부분의 관련 시험만 돌린다. 전체 `python3 tests/run_all.py`는 약 5개 버전마다 한 번, 뭔가 안 되거나 사용자가 요청할 때만(마지막 전체 검수: v1.26 → 다음은 v1.31쯤). 돌린 시험은 전부 PASS여야 함. 새 기능은 `tests/test_*.py`에 시험을 추가한다. 시험 자료는 이름을 가린 `tests/fixtures/daily_sanitized.json` (실제 데일리로 새로 만들려면 `tests/make_fixture.py`, 실명 원본은 저장소에 올리지 않음). 화면 시험은 `tests/lib.py`의 `Page`(https://test.local로 서비스, 가짜 공유 폴더 포함) 사용. `state`는 IIFE 안이라 DOM으로 확인.
    정리: `python3 도구/미사용_함수_찾기.py` → 사용처 없는 함수가 0개여야 한다(생기면 지우고 시험).
 5. 커밋(마지막에 Co-Authored-By·Claude-Session 줄) → `git pull --rebase origin main` → push
    (단, Orca 공동작업 중이면 자기 브랜치에만 커밋하고 `main` 병합·push는 사용자가 정한다 — AGENTS.md)

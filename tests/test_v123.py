@@ -8,10 +8,10 @@ def run():
     grp="[...document.querySelectorAll('aside .nav-group')].map(g=>g.id)"
     ho="[...document.querySelectorAll('#nav-ho .nav-group-body>button')].map(b=>b.dataset.view)"
     def check(pg):
-        t=pg.evaluate(top);assert t[:9]==['people','issues','ot','ext','roster','handover','im','sop','forecast'],t
-        g=pg.evaluate(grp);assert g==['nav-links','nav-ho','nav-search','nav-emp','nav-close'],g
+        t=pg.evaluate(top);assert t[:8]==['people','issues','ot','ext','roster','handover','im','forecast'],t
+        g=pg.evaluate(grp);assert g==['nav-emp','nav-search','nav-ho','nav-close','nav-sop','nav-links'],g
         assert pg.evaluate(ho)==['lchk','srep'] and pg.inner_text('#nav-ho-head span')=='체크리스트'
-        pg.click('#nav>button[data-view=sop]');assert pg.is_visible('#sop-view')
+        pg.click('#nav-sop [data-view=sop]');assert pg.is_visible('#sop-view')
     with Page('gj') as p:
         pg=p.pg;check(pg)
         pg.evaluate("navigator.clipboard.writeText=async t=>{window.__clip=t}")
