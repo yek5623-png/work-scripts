@@ -16,7 +16,7 @@ def run():
         rows=p.ls('ginjo-att')['rows']
         assert sorted(r['t'] for r in rows)==['조퇴','지각'],rows
         late=next(r for r in rows if r['t']=='지각');early=next(r for r in rows if r['t']=='조퇴')
-        assert late['d']==daily()['date'] and late['id'] and late['tm']=='09:00~09:30 (30분)' and early['tm']=='개인사유 조퇴',(late,early)
+        assert late['d']==daily()['date'] and late['id'] and late['tm']=='09:00~09:30 (30분)' and early['tm']=='' and early['rs']=='개인사유 조퇴' and late['rs']=='지각',(late,early)
         p.view('att');assert pg.inner_text('#at-count')=='2건'
         pg.click('#at-rows tr:first-child button');assert pg.inner_text('#at-count')=='1건'
         pg.reload();pg.wait_for_timeout(1500);p.view('att')

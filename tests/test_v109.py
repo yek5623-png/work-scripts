@@ -15,7 +15,7 @@ def run():
         assert pg.input_value('#at-month')=='2020-01' and pg.inner_text('#at-count')=='1건' and '2020년 1월' in pg.inner_text('#at-cards')
         pg.fill('#at-month',month)
         cards=pg.evaluate("[...document.querySelectorAll('#at-cards b')].map(x=>x.textContent)")
-        assert cards==['2건','1건','1건'] and pg.inner_text('#at-count')=='2건',cards
+        assert cards==['2건','1건','1건','0건'] and pg.inner_text('#at-count')=='2건',cards
         pg.fill('#at-q','bb2');assert pg.inner_text('#at-count')=='1건' and '가상이' in pg.inner_text('#at-rows')
         pg.fill('#at-q','');pg.select_option('#at-filter','지각');assert pg.inner_text('#at-count')=='1건'
         pg.select_option('#at-filter','')
