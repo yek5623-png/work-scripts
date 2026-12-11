@@ -9,7 +9,8 @@ def run():
     ho="[...document.querySelectorAll('#nav-ho .nav-group-body>button')].map(b=>b.dataset.view)"
     def check(pg):
         t=pg.evaluate(top);assert t[:8]==['people','issues','ot','ext','roster','handover','im','forecast'],t
-        g=pg.evaluate(grp);assert g==['nav-emp','nav-search','nav-ho','nav-close','nav-sop','nav-links'],g
+        g=pg.evaluate(grp);assert g==['nav-emp','nav-search','nav-ho','nav-sop','nav-links','nav-close'],g
+        gap=pg.evaluate("(()=>{const r=i=>document.querySelector(i).getBoundingClientRect();return [r('#nav-close').top-r('#nav-links').bottom,r('#nav2').top-r('#nav-close').bottom]})()");assert gap[0]>40 and gap[1]<40,('마감업무와 아래 메뉴는 바닥 고정',gap)
         assert pg.evaluate(ho)==['lchk','srep'] and pg.inner_text('#nav-ho-head span')=='체크리스트'
         pg.click('#nav-sop [data-view=sop]');assert pg.is_visible('#sop-view')
     with Page('gj') as p:
