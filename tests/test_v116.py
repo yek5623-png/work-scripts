@@ -1,13 +1,17 @@
 """v1.17 팀장 체크리스트(한 화면): 일괄·단일 항목, 휴무일 닫힘, 저장·공유, 인앱·귀책 메뉴 (이름은 모두 가짜)"""
 from lib import *
 from test_v111 import blocks
-import json
+import json,os,re,glob
 
 def run():
     with Page('gj',{'sharedItems':[],'blocks':blocks()}) as p:
         pg=p.pg;pg.on('dialog',lambda d:d.accept());p.connect_folder()
         m=pg.evaluate("(()=>{const d=new Date();return d.toISOString().slice(0,7)})()")
         p.view('lchk');m=pg.input_value('#lc-date')[:7]
+        assert not pg.is_visible('#lc-add') and pg.is_visible('#lc-lock'),'일반 팀장은 항목 추가 불가'
+        src=open(glob.glob(os.path.join(os.path.dirname(__file__),'..','*','템플릿','긴조웹_템플릿.txt'))[0],encoding='utf-8').read()
+        senior=re.search(r"HO_LEAD=\['([^']+)'",src).group(1)
+        pg.evaluate("n=>localStorage.setItem('ginjo-me',n)",senior)
         wls={'at':1,'ds':[m+'-01',m+'-02',m+'-03'],'rows':[['cssp-x1','K1','가상팀장갑','가상팀','휴무|8|연차'],['cssp-x2','K2','가상팀장을','가상팀','8|8|8']]}
         pg.evaluate("v=>localStorage.setItem('ginjo-wls',v)",json.dumps(wls,ensure_ascii=False))
         p.view('people');p.view('lchk')
