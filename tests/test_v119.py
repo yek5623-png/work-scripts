@@ -1,0 +1,31 @@
+"""v1.19 팀장 업무표(인앱만): 05:00~28:30, 수기 저장·날짜별·공유, 긴조·귀책에는 숨김 (이름은 모두 가짜)"""
+from lib import *
+import os,tempfile
+
+def run():
+    with Page('gj',{'sharedItems':[]}) as p:
+        p.view('lchk');assert not p.pg.is_visible('#wp-box') and p.pg.inner_text('#lc-title')=='팀장 체크리스트'
+        assert not p.errors,p.errors
+    with Page('ia') as p:
+        pg=p.pg;pg.wait_for_timeout(2500)
+        def frame(app):
+            pg.evaluate("a=>document.querySelector('#side .grp[data-app='+a+'] button[data-view=lchk]').click()",app);pg.wait_for_timeout(2500)
+            return next(f for f in pg.frames[1:] if f.locator('#wp-box').count() and f.locator('#lc-title').is_visible())
+        f=frame('inapp')
+        assert f.inner_text('#lc-title')=='팀장 업무표 및 체크리스트' and f.is_visible('#wp-box')
+        times=f.locator('#wp-table tbody th').all_inner_texts()
+        assert len(times)==48 and times[0]=='05:00' and times[-1]=='28:30' and '24:30' in times,times
+        a='#wp-table input[aria-label="07:00 인앱 질의"]'
+        f.fill(a,'가상갑');f.press(a,'Enter')
+        assert f.evaluate("document.activeElement.getAttribute('aria-label')")=='07:30 인앱 질의'
+        f.fill('#wp-adm input[aria-label="주간 이름 1"]','가상을');f.fill('#wp-box textarea','가상을(07-16)');f.dispatch_event('#wp-box textarea','change')
+        assert '1명' in f.inner_text('#wp-adm')
+        d=f.input_value('#lc-date');f.click('[data-lc-move="1"]');assert f.input_value(a)=='' and f.input_value('#wp-box textarea')=='','날짜별로 따로'
+        f.click('[data-lc-move="-1"]');assert f.input_value('#lc-date')==d and f.input_value(a)=='가상갑' and f.input_value('#wp-box textarea')=='가상을(07-16)'
+        part=f.evaluate("JSON.parse(localStorage.getItem('ginjo-wp')).d")
+        assert any(x[0]=='가상갑' for x in part[d].values()),part
+        g=frame('gwijaek');assert g.inner_text('#lc-title')=='팀장 체크리스트' and not g.is_visible('#wp-box')
+        f=frame('inapp');f.locator('#lc-view').screenshot(path=os.path.join(tempfile.gettempdir(),'ginjo_wp.png'))
+        assert not p.errors,p.errors
+    return 'ok'
+if __name__=='__main__':print(run())

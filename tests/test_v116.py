@@ -45,8 +45,8 @@ def run():
     with Page('ia') as p:
         pg=p.pg;pg.wait_for_timeout(2500)
         menu=lambda k:pg.evaluate("k=>[...document.querySelectorAll('#side .grp[data-app='+k+'] button[data-view]')].map(b=>b.textContent)",k)
-        assert menu('inapp')[menu('inapp').index('외부 팀즈')+1]=='팀장 체크리스트' and menu('gwijaek')[menu('gwijaek').index('교육 인원')+1]=='팀장 체크리스트','메뉴 위치'
-        assert '팀장 체크리스트' in menu('inapp') and '팀장 체크리스트' in menu('gwijaek') and '팀장 체크리스트' not in menu('common'),(menu('inapp'),menu('gwijaek'))
+        assert menu('inapp')[menu('inapp').index('외부 팀즈')+1]=='팀장 업무표 및 체크리스트' and menu('gwijaek')[menu('gwijaek').index('교육 인원')+1]=='팀장 체크리스트','메뉴 위치'
+        assert '팀장 업무표 및 체크리스트' in menu('inapp') and '팀장 체크리스트' in menu('gwijaek') and '팀장 체크리스트' not in menu('common'),(menu('inapp'),menu('gwijaek'))
         for app in ('inapp','gwijaek'):
             pg.evaluate("a=>document.querySelector('#side .grp[data-app='+a+'] button[data-view=lchk]').click()",app);pg.wait_for_timeout(2000)
         assert not p.errors,p.errors
