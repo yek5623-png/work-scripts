@@ -28,6 +28,7 @@ def run():
         assert f.locator('#wp-adm tbody tr').count()>=6 and '가상휴' not in f.inner_text('#wp-adm')
         lead=f.inner_text('#wp-lead');assert '가상주(07-16), 가상야(15-24)' in lead and '가상휴' not in lead,lead
         assert '근무 팀장' in f.inner_text('#wp-lead-title') and '월' in f.inner_text('#wp-lead-title')
+        form=f.inner_text('#wp-box .wp-form');assert '[00시 업무분배]' in form and '포상불, 음상불' in form and '운영방 공유 필수' in form,form
         assert not f.is_visible('#ls-box')
         g=frame('gwijaek');assert g.inner_text('#lc-title')=='팀장 체크리스트' and not g.is_visible('#wp-box')
         f=frame('inapp');f.locator('#lc-view').screenshot(path=os.path.join(tempfile.gettempdir(),'ginjo_wp.png'))
