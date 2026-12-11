@@ -28,6 +28,12 @@ def run():
         day('01');assert not box('공지 확인','가상팀장을').is_checked(),'날짜별로 따로'
         day('02');assert box('공지 확인','가상팀장갑').is_checked()
         assert pg.evaluate("document.querySelectorAll('#lc-wrap tbody tr:not(.lc-sep)').length")==2
+        # v1.25: CP 는 팀장 칸에 나오고, 선임은 항목별로 대상을 뺄 수 있음
+        cp=re.search(r"HO_CP=\['([^']+)'",src).group(1)
+        assert cp in cols(),cols()
+        pg.locator('#lc-wrap [data-lc-pick]').first.click();pg.locator('#lc-wrap input[data-ex="가상팀장을"]').uncheck()
+        assert box('공지 확인','가상팀장을').count()==0 and box('공지 확인','가상팀장갑').count()==1 and '제외' in pg.inner_text('#lc-wrap')
+        pg.locator('#lc-wrap input[data-ex="가상팀장을"]').check();assert box('공지 확인','가상팀장을').count()==1
         for _ in range(8):pg.clock.run_for(10000);pg.wait_for_timeout(100)
         f=p.files();assert any(x.startswith('lci__') and '공지 확인' in x for x in f) and any(x.startswith('lcc__') for x in f),'공유 파일 없음'
         pg.locator('#lc-wrap [data-lc-del]').nth(1).click();assert pg.locator('#lc-wrap [data-lc-del]').count()==1

@@ -16,7 +16,7 @@ def run():
         pg=p.pg;check(pg)
         pg.evaluate("navigator.clipboard.writeText=async t=>{window.__clip=t}")
         p.view('settings');pg.fill('#req-text','가짜 요청');pg.click('#req-copy');pg.wait_for_timeout(300)
-        c=pg.evaluate("window.__clip");assert '가짜 요청' in c and '1.23' not in c.split('요청:')[1] and '124' in c and '품의상신' not in c and '[체크리스트] 팀장 체크리스트, 투입률 사유서' in c,c
+        c=pg.evaluate("window.__clip");assert '가짜 요청' in c and '1.23' not in c.split('요청:')[1] and '버전 2026' in c and '품의상신' not in c and '[체크리스트] 팀장 체크리스트, 투입률 사유서' in c,c
         pg.screenshot(path=os.path.join(tempfile.gettempdir(),'ginjo_nav.png'))
         assert not p.errors,p.errors
     old={'rev':3,'at':1000,'hidden':[],'cats':[{'id':'top','name':'','items':['people','issues','ot','ext','forecast']},{'id':'links','name':'','items':[]},{'id':'ho','name':'인수인계','items':['handover','lchk','im','srep']},{'id':'search','name':'','items':['macro','guide','sheets']},{'id':'emp','name':'','items':['roster']},{'id':'sop','name':'','items':[]},{'id':'close','name':'','items':['rt','edu','clist']}]}
