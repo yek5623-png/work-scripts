@@ -1,4 +1,4 @@
-"""v1.23 긴조 메뉴 정리(인수인계·IM이관 밖으로, 체크리스트 묶음, 시트 바로가기 위치), 추가 요청 복사 (이름은 모두 가짜)"""
+"""v1.24 긴조 메뉴 순서(재직 리스트·SOP 밖으로, 시트 바로가기 위치), 추가 요청 복사 (이름은 모두 가짜)"""
 from lib import *
 import os,tempfile
 import json
@@ -8,14 +8,15 @@ def run():
     grp="[...document.querySelectorAll('aside .nav-group')].map(g=>g.id)"
     ho="[...document.querySelectorAll('#nav-ho .nav-group-body>button')].map(b=>b.dataset.view)"
     def check(pg):
-        t=pg.evaluate(top);i=t.index('forecast');assert t[i+1:i+3]==['handover','im'],t
-        g=pg.evaluate(grp);assert g.index('nav-links')==g.index('nav-sop')+1 and g[0]=='nav-ho',g
+        t=pg.evaluate(top);assert t[:9]==['people','issues','ot','ext','roster','handover','im','sop','forecast'],t
+        g=pg.evaluate(grp);assert g==['nav-links','nav-ho','nav-search','nav-emp','nav-close'],g
         assert pg.evaluate(ho)==['lchk','srep'] and pg.inner_text('#nav-ho-head span')=='체크리스트'
+        pg.click('#nav>button[data-view=sop]');assert pg.is_visible('#sop-view')
     with Page('gj') as p:
         pg=p.pg;check(pg)
         pg.evaluate("navigator.clipboard.writeText=async t=>{window.__clip=t}")
         p.view('settings');pg.fill('#req-text','가짜 요청');pg.click('#req-copy');pg.wait_for_timeout(300)
-        c=pg.evaluate("window.__clip");assert '가짜 요청' in c and '1.23' not in c.split('요청:')[1] and '123' in c and '[체크리스트] 팀장 체크리스트, 투입률 사유서' in c,c
+        c=pg.evaluate("window.__clip");assert '가짜 요청' in c and '1.23' not in c.split('요청:')[1] and '124' in c and '품의상신' not in c and '[체크리스트] 팀장 체크리스트, 투입률 사유서' in c,c
         pg.screenshot(path=os.path.join(tempfile.gettempdir(),'ginjo_nav.png'))
         assert not p.errors,p.errors
     old={'rev':3,'at':1000,'hidden':[],'cats':[{'id':'top','name':'','items':['people','issues','ot','ext','forecast']},{'id':'links','name':'','items':[]},{'id':'ho','name':'인수인계','items':['handover','lchk','im','srep']},{'id':'search','name':'','items':['macro','guide','sheets']},{'id':'emp','name':'','items':['roster']},{'id':'sop','name':'','items':[]},{'id':'close','name':'','items':['rt','edu','clist']}]}
