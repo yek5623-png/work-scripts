@@ -6,8 +6,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 저장소 
 SRC = os.path.join(ROOT, '긴급조치_투입률', '템플릿', '긴조웹_템플릿.txt')
 SRC_TS = os.path.join(ROOT, '긴급조치_투입률', '데일리', '데일리_읽기_스크립트.ts')
 OUT_DIR = os.path.join(ROOT, '인앱귀책_투입률')
-VERSION = '20261212.130'
-LABEL = 'v1.30'  # v1.01부터 화면 표시용 (끝자리 101=1.01, 102=1.02 …)
+VERSION = '20261212.131'
+LABEL = 'v1.31'  # v1.01부터 화면 표시용 (끝자리 101=1.01, 102=1.02 …)
 
 LAST_ROW = 180   # 데일리에서 읽는 마지막 행 (사번·이름·시프트 등)
 
@@ -149,7 +149,7 @@ def make_inner():
     t = t[:a] + 'const APP_CONFIG=window.__CFG;const RESOURCES={"daily":APP_CONFIG.dailyScript};' + t[end+1:]
 
     # 저장소 분리(껍데기가 이름표를 붙여 줍니다)
-    shim = ('<script>window.__CFG=__CFG_JSON__;(function(){try{var C=window.__CFG,P=C.ns+":",SH={"ginjo-theme":1,"ginjo-zoom":1,"ginjo-me":1,"ginjo-me-lock":1,"ginjo-ho-leaders":1,"ginjo-devpw":1};'
+    shim = ('<script>window.__CFG=__CFG_JSON__;(function(){try{var C=window.__CFG,P=C.ns+":",SH={"ginjo-theme":1,"ginjo-zoom":1,"ginjo-me":1,"ginjo-me-lock":1,"ginjo-ho-leaders":1,"ginjo-devpw":1,"ginjo-my":1};'
             'function wrap(S,share){var k=function(n){n=String(n);return share&&SH[n]?n:P+n};'
             'function keys(){var o=[];for(var i=0;i<S.length;i++){var x=S.key(i);if(x&&x.indexOf(P)===0)o.push(x.slice(P.length));}return o;}'
             'return {getItem:function(n){return S.getItem(k(n))},setItem:function(n,v){S.setItem(k(n),String(v))},'
@@ -289,6 +289,12 @@ body{display:grid;grid-template-columns:max-content minmax(0,1fr);font-family:sy
 .grp{display:none;border:0;border-radius:0;overflow:visible}.grp.cur{display:block}
 .grp .grp-body,.grp:hover .grp-body,.grp:focus-within .grp-body{display:flex;padding:0 2px}
 .grp-body button{padding:6px 8px}
+.side-foot button[data-menubtn]{margin-bottom:6px}
+#nm-panel{position:fixed;top:0;bottom:0;width:380px;overflow:auto;z-index:90;background:var(--side);color:var(--ink);border-right:1px solid var(--line);box-shadow:12px 0 28px rgba(10,25,45,.22);padding:14px;font-size:12.5px}
+#nm-panel h4{margin:14px 0 4px;font-size:13px}#nm-panel p{margin:0 0 6px;font-size:11px;color:var(--mut)}#nm-panel .nm-top{display:flex;gap:6px;align-items:center}#nm-panel .nm-top b{flex:1;font-size:15px}
+#nm-panel button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:6px;padding:4px 9px}
+.nm-list{display:grid;gap:4px;min-height:34px;padding:6px;border:1px dashed var(--mut);border-radius:8px}.nm-list[data-list=all]{grid-template-columns:1fr 1fr}
+.nm-row{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:grab}.nm-row span{flex:1}.nm-row.nm-fix{opacity:.55;cursor:default}.nm-row.nm-over{box-shadow:0 -3px 0 var(--accent)}
 """
 
 SHELL_JS = r"""
@@ -369,17 +375,93 @@ function buildSide(){
   }
   h+='</div></div>';
  }
- h+='<div class="side-foot"><button type="button" data-devbtn="1">개발 테스트 로그</button></div>';
+ h+='<div class="side-foot"><button type="button" data-menubtn="1">메뉴 순서</button><button type="button" data-devbtn="1">개발 테스트 로그</button></div>';
  side.innerHTML=h;
 }
 function paint(){
  side.querySelectorAll('.grp').forEach(g=>{g.classList.toggle('cur',g.dataset.app===state.cur);});
  side.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b.dataset.head===state.cur));{const n=side.querySelector('#swname'),ap=appOf(state.cur);if(n&&ap)n.textContent=ap.full;}
+ if(document.getElementById('nm-panel'))myPanelRender();
  const dv=side.querySelector('[data-devbtn]');if(dv)dv.classList.toggle('act',state.view[state.cur]==='dev');
  side.querySelectorAll('.grp-body button[data-view]').forEach(b=>{b.classList.toggle('act',b.dataset.app===state.cur&&b.dataset.view===(state.view[state.cur]||defView(state.cur))&&b.dataset.view!=='@last'&&state.view[state.cur]!=='dev');});
  side.querySelectorAll('.sgrp').forEach(g=>g.classList.toggle('has-act',!!g.querySelector('button.act')));
  for(const a of APPS)state.frame[a.key]&&(state.frame[a.key].hidden=a.key!==state.cur);
 }
+/* ---- 개인 메뉴(○○ 메뉴)와 사이드바 순서: 긴조와 같은 저장(ginjo-my)을 씀. f=담은 메뉴, so=사이드바 순서(이 화면용) ---- */
+function myAll(){try{const v=JSON.parse(localStorage.getItem('ginjo-my')||'null');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}}
+function myWho(){try{return (localStorage.getItem('ginjo-me')||'').trim();}catch(e){return '';}}
+function myCur(){const x=myAll()[myWho()]||{};return {f:Array.isArray(x.f)?x.f:[],o:Array.isArray(x.o)?x.o:[],so:Array.isArray(x.so)?x.so:[],at:Number(x.at)||0};}
+function myTitle(){const n=myWho();return (n.length>=3?n.slice(1):n)+' 메뉴';}
+function myLabel(b){const c=b.cloneNode(true);c.querySelectorAll('.badge').forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').trim();}
+function mySave(x){
+ const v=myAll();x.at=Math.max(Date.now(),(x.at||0)+1);v[myWho()]=x;
+ try{localStorage.setItem('ginjo-my',JSON.stringify(v));}catch(e){return;}
+ for(const a of APPS){try{state.frame[a.key].contentWindow.__myShare();}catch(e){}}
+ myPaint();
+}
+function myBody(){return side.querySelector('.grp[data-app="'+state.cur+'"] .grp-body');}
+/* 위에서부터 움직일 수 있는 칸(현황은 맨 위 고정, 구분선 아래 관리는 맨 아래 고정) */
+function myTop(body){
+ const out=[];let fixed=false;
+ for(const c of body.children){
+  if(c.tagName==='HR'){fixed=true;continue;}
+  if(fixed||c.dataset.my)continue;
+  if(c.matches('button[data-view]'))out.push({e:c,id:'v:'+c.dataset.view,name:myLabel(c)});
+  else if(c.classList.contains('sgrp'))out.push({e:c,id:'g:'+c.querySelector('.sgrp-head span').textContent.trim(),name:c.querySelector('.sgrp-head span').textContent.trim()});
+ }
+ return out;
+}
+function myOrdered(body){const top=myTop(body),so=myCur().so,fix=top.filter(t=>t.id==='v:people'),rest=top.filter(t=>t.id!=='v:people');if(so.length)rest.sort((a,b)=>{const i=so.indexOf(a.id),j=so.indexOf(b.id);return (i<0?999:i)-(j<0?999:j);});return [...fix,...rest];}
+function myItems(body){const m=new Map();body.querySelectorAll('button[data-view]').forEach(b=>{const k=b.dataset.view;if(['daily','settings','dev','@last'].includes(k)||b.closest('.sgrp[data-my]'))return;if(b.closest('hr~*'))return;if(!m.has(k))m.set(k,b);});return m;}
+function myPaint(){
+ const who=myWho(),cur=myCur();
+ side.querySelectorAll('.sgrp[data-my]').forEach(g=>g.remove());
+ for(const a of APPS){
+  if(a.key==='common')continue;
+  const body=side.querySelector('.grp[data-app="'+a.key+'"] .grp-body');if(!body)continue;
+  for(const c of body.children)c.style.order='';
+  if(who){
+   const items=myItems(body),g=document.createElement('div');g.className='sgrp';g.dataset.sg=a.key;g.dataset.my='1';
+   const list=cur.f.filter(k=>items.has(k)).map(k=>'<button type="button" data-app="'+a.key+'" data-view="'+k+'">'+esc(myLabel(items.get(k)))+'</button>').join('');
+   g.innerHTML='<button type="button" class="sgrp-head" data-sghead="1"><span>'+esc(myTitle())+'</span><i>▸</i></button><div class="sgrp-body">'+(list||'<button type="button" disabled>메뉴 순서에서 담아 주세요</button>')+'</div>';
+   body.insertBefore(g,body.querySelector(':scope>.sgrp'));
+  }
+  if(cur.so.length){const ord=myOrdered(body);ord.forEach((t,i)=>{t.e.style.order=String(i);});if(who){const g=body.querySelector(':scope>.sgrp[data-my]');if(g&&!ord.some(t=>t.e===g))g.style.order='0';}}
+  let fixed=false;for(const c of body.children){if(c.tagName==='HR')fixed=true;if(fixed&&cur.so.length)c.style.order='900';}
+ }
+ paint();
+}
+function myPanelRender(){
+ const p=document.getElementById('nm-panel');if(!p)return;
+ const body=myBody(),who=myWho(),cur=myCur();
+ if(!body){p.innerHTML='<div class="nm-top"><b>메뉴 순서</b><button type="button" data-nm="close">완료</button></div><p>공용 화면에는 개인 메뉴가 없습니다. 인앱이나 귀책을 선택해 주세요.</p>';return;}
+ const items=myItems(body),row=(k,name,btn,cls)=>'<div class="nm-row'+(cls||'')+'" draggable="'+(cls?'false':'true')+'" data-k="'+esc(k)+'"><span>'+esc(name)+'</span>'+btn+'</div>';
+ const ord=cur.so.length?myOrdered(body):[...myTop(body).filter(t=>t.id==='v:people'),...myTop(body).filter(t=>t.id!=='v:people')];
+ p.innerHTML='<div class="nm-top"><b>메뉴 순서</b><button type="button" data-nm="reset">처음 순서로</button><button type="button" data-nm="close">완료</button></div>'
+  +(who?'<h4>'+esc(myTitle())+'</h4><p>아래 전체 메뉴에서 끌어다 놓거나 + 를 누르세요. 원래 자리에도 그대로 있습니다.</p><div class="nm-list" data-list="f">'+cur.f.filter(k=>items.has(k)).map(k=>row(k,myLabel(items.get(k)),'<button type="button" data-nm="del">빼기</button>')).join('')+'</div>'
+   +'<h4>전체 메뉴</h4><div class="nm-list" data-list="all">'+[...items].map(([k,b])=>row(k,myLabel(b),cur.f.includes(k)?'<small>담음</small>':'<button type="button" data-nm="add">+</button>')).join('')+'</div>'
+   :'<p>오른쪽 위에서 작업자(내 이름)를 고르면 개인 메뉴를 만들 수 있습니다.</p>')
+  +'<h4>사이드바 순서</h4><p>끌어서 옮기세요. 현황은 맨 위, 구분선 아래 관리 메뉴는 맨 아래 고정입니다.</p><div class="nm-list" data-list="o">'+ord.map(t=>row(t.id,t.name,'',t.id==='v:people'?' nm-fix':'')).join('')+'</div>';
+}
+function myMove(list,k,before){const a=list.filter(x=>x!==k),i=a.indexOf(before);a.splice(i<0?a.length:i,0,k);return a;}
+function myPanelToggle(){
+ const old=document.getElementById('nm-panel');if(old){old.remove();return;}
+ const p=document.createElement('div');p.id='nm-panel';p.style.left=side.getBoundingClientRect().right+'px';document.body.appendChild(p);
+ let drag=null;const clear=()=>p.querySelectorAll('.nm-over').forEach(x=>x.classList.remove('nm-over'));
+ p.addEventListener('click',e=>{const b=e.target.closest('[data-nm]');if(!b)return;const a=b.dataset.nm,k=b.closest('.nm-row')?b.closest('.nm-row').dataset.k:'',x=myCur();
+  if(a==='close'){p.remove();return;}
+  if(a==='reset'){x.so=[];mySave(x);return;}
+  x.f=a==='add'?x.f.filter(y=>y!==k).concat(k):x.f.filter(y=>y!==k);mySave(x);});
+ p.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.nm-row');if(!r)return;drag={k:r.dataset.k,from:r.parentElement.dataset.list};e.dataTransfer.effectAllowed='copyMove';try{e.dataTransfer.setData('text/plain',drag.k);}catch(x){}});
+ p.addEventListener('dragover',e=>{const l=e.target.closest&&e.target.closest('[data-list]');if(!drag||!l)return;const to=l.dataset.list;if(!((to==='f'&&drag.from!=='o')||(to==='o'&&drag.from==='o')))return;e.preventDefault();clear();const r=e.target.closest('.nm-row:not(.nm-fix)');if(r)r.classList.add('nm-over');});
+ p.addEventListener('drop',e=>{const l=e.target.closest&&e.target.closest('[data-list]');if(!drag||!l)return;e.preventDefault();const r=e.target.closest('.nm-row'),before=r?r.dataset.k:'',x=myCur();
+  if(l.dataset.list==='f')x.f=myMove(x.f,drag.k,before);
+  else{if(before==='v:people'){clear();return;}x.so=myMove(myOrdered(myBody()).map(t=>t.id),drag.k,before);}
+  drag=null;mySave(x);});
+ p.addEventListener('dragend',()=>{drag=null;clear();});
+ myPanelRender();
+}
+let mySig='';
 function go(key,view){
  state.cur=key;if(view!=='@last')state.view[key]=view;paint();call(key,view);
 }
@@ -387,6 +469,7 @@ side.addEventListener('click',e=>{
  const sg=e.target.closest('[data-sghead]');if(sg){const g=sg.parentNode;g.classList.toggle('pin');flyPlace(g);return;}
  const u=e.target.closest('button[data-url]');if(u){window.open(u.dataset.url,'_blank','noopener,noreferrer');return;}
  const head=e.target.closest('[data-head]');
+ if(e.target.closest('[data-menubtn]')){myPanelToggle();return;}
  if(e.target.closest('[data-devbtn]')){go(state.cur,'dev');return;}
  if(head){const k=head.dataset.head;go(k,state.view[k]&&state.view[k]!=='dev'?state.view[k]:defView(k));return;}
  const b=e.target.closest('button[data-view]');if(b){go(b.dataset.app,b.dataset.view);side.querySelectorAll('.sgrp.pin,.sgrp.fly').forEach(g=>g.classList.remove('pin','fly'));}
@@ -453,6 +536,8 @@ buildSide();applyTheme();
 for(const a of APPS)makeFrame(a);
 state.view[state.cur]='people';paint();
 setInterval(sync,1500);sync();
+function mySync(){const s=localStorage.getItem('ginjo-my')+'|'+myWho();if(s!==mySig){mySig=s;myPaint();}}
+setInterval(mySync,1500);mySync();
 """
 
 def make_shell(inner, ts):

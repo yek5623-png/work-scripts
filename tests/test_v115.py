@@ -7,7 +7,7 @@ def run():
     with Page('gj',{'sharedItems':[],'blocks':blocks()}) as p:
         pg=p.pg;pg.on('dialog',lambda d:d.accept());p.connect_folder()
         shown=lambda v:pg.evaluate("v=>{const b=document.querySelector('[data-view=\"'+v+'\"]');return !!b&&getComputedStyle(b).display!=='none'}",v)
-        assert not shown('approve'),'긴조에서 품의상신은 숨김'
+        assert shown('approve'),'긴조에서 품의상신은 다시 보임(v1.31)'
         p.view('srep')
         a,b=pg.evaluate("[...document.querySelectorAll('#sr-leaders input')].map(x=>x.value)")[:2]
         def me(n):pg.evaluate("n=>{localStorage.setItem('ginjo-me',n);document.querySelector('#sr-month button').click()}",n)
