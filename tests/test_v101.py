@@ -39,6 +39,6 @@ def run():
         assert not p.errors,p.errors
     with Page('gj') as p:  # 마스터가 아니면 엑셀 고르기 버튼 없음
         pg=p.pg;p.view('roster');pg.evaluate("document.getElementById('ro-x-box').open=true")
-        assert not pg.is_visible('#ro-x-xlsx') and not p.errors
+        assert pg.is_visible('#ro-x-xlsx') and not p.errors  # v1.32: 마스터가 아니어도 보임
     return 'ok'
 if __name__=='__main__':print(run())

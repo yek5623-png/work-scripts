@@ -13,6 +13,7 @@ def run():
             f.evaluate("v=>{localStorage.setItem('ginjo-wl',v);localStorage.setItem('ginjo-wls',v)}",wl)
             pg.evaluate("a=>{document.querySelector('#side .grp[data-app='+a+'] button[data-view=people]').click()}",app);pg.wait_for_timeout(500)
             pg.evaluate("a=>document.querySelector('#side .grp[data-app='+a+'] button[data-view=roster]').click()",app);pg.wait_for_timeout(1000)
+            f.evaluate("document.querySelector('#ro-mode [data-mode=cal]').click()")
             return f
         f=frame('inapp');assert f.is_visible('#ro-wl') and f.is_visible('#ro-staff') and f.is_visible('#wl-bar') and '가상갑' in f.inner_text('#ro-wl')
         g=frame('gwijaek');assert not any(g.is_visible(x) for x in ('#ro-wl','#ro-staff','#wl-bar'))

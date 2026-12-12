@@ -4,7 +4,7 @@ import datetime
 
 def run():
     with Page('gj') as p:
-        pg=p.pg;p.view('roster')
+        pg=p.pg;p.view('roster');pg.evaluate("document.querySelector('#ro-mode [data-mode=cal]').click()")
         assert pg.evaluate("document.querySelector('#wl-bar').classList.contains('hidden')"),'자료 없으면 검색 줄 숨김'
         # 업무일이 어느 쪽이든 되도록 브라우저 오늘 앞뒤 사흘에 같은 값
         today=datetime.date.fromisoformat(pg.evaluate("new Date(Date.now()+9*3600000).toISOString().slice(0,10)"))

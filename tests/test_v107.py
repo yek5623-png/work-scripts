@@ -15,10 +15,11 @@ def run():
         f=os.path.join(tempfile.mkdtemp(),'재직.xlsx');open(f,'wb').write(make([('Staff',roster_cells(SH,SR)),('긴급',roster_cells(H,P))]))
         pg.set_input_files('#ro-xlsx-in',f);pg.wait_for_timeout(1500)
         assert len(p.ls('ginjo-roster')['rows'])==5,pg.inner_text('#ro-note')
+        pg.evaluate("document.querySelector('#ro-mode [data-mode=cal]').click()")
         assert pg.evaluate("!document.querySelector('#ro-staff').classList.contains('hidden')"),'팀장 출근 표 없음'
-        assert '팀장 출근 · 12월' in pg.inner_text('#ro-staff h3')
+        assert '팀장 스케줄 · 12월' in pg.inner_text('#ro-staff h3')
         body=pg.evaluate("[...document.querySelectorAll('#ro-staff tbody tr:not(.wl-team)')].map(tr=>[...tr.cells].map(c=>c.textContent))")
-        assert body==[['가상장','cssp-x1','출근','휴무','연차','시차'],['가상팀','cssp-x2','오후반차','출근','','오전반차']],body
+        assert body==[['가상장','cssp-x1','8','휴무','연차','시차'],['가상팀','cssp-x2','오후반차','8','','오전반차']],body
         tm=pg.evaluate("[...document.querySelectorAll('#ro-staff tr.wl-team')].map(x=>x.textContent)")
         assert tm==['센터장 · 1명','긴급조치 팀장 · 1명'],tm
         for _ in range(8):pg.clock.run_for(10000);pg.wait_for_timeout(100)
@@ -26,7 +27,7 @@ def run():
         assert not p.errors,p.errors
     wls={'at':1796600000000,'ds':['2026-12-01'],'rows':[['K9','K9','가상삼','실장','8']]}
     with Page('gj',{'sharedItems':[{'k':'k_wls','p':json.dumps({'v':1,'at':1,'wls':wls},ensure_ascii=False)}]}) as p:
-        p.view('roster');assert '가상삼' in p.pg.inner_text('#ro-staff')
+        p.view('roster');p.pg.evaluate("document.querySelector('#ro-mode [data-mode=cal]').click()");assert '가상삼' in p.pg.inner_text('#ro-staff')
         assert not p.errors,p.errors
     assert 'html:not(.wl-on) #ro-staff{display:none!important}' in html('ia')
     return 'ok'
