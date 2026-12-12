@@ -10,7 +10,7 @@
 <script>
 const XLSX_LIM={file:10e6,unz:50e6,rows:5000,cols:200};
 function colLetter(i){let s='';i++;while(i){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26);}return s;}
-function xlsxBad(){return Error("읽을 수 없는 형식입니다(.xls 옛 형식 등). 엑셀에서 '다른 이름으로 저장 → .xlsx'로 저장해 올려 주세요.");}
+function xlsxBad(c){return Error("읽을 수 없는 형식입니다(.xls 옛 형식 등). 엑셀에서 '다른 이름으로 저장 → .xlsx'로 저장해 올려 주세요."+(c?" [진단 "+c+"]":""));}
 async function xlsxRead(file,opt){
  opt=opt||{};const buf=file instanceof ArrayBuffer?file:await file.arrayBuffer();
  if(buf.byteLength>XLSX_LIM.file)throw Error('파일이 너무 큽니다(10MB까지). 필요 없는 시트를 지우고 저장해 올려 주세요.');
@@ -22,13 +22,13 @@ async function xlsxRead(file,opt){
   if(buf.byteLength<3000||/^(\[InternetShortcut|<)/i.test(head))throw Error('이 파일은 엑셀이 아니라 바로가기나 웹 페이지입니다('+hx+', '+sz+'). 실제 엑셀 파일(크기가 수백KB)을 고르세요.');
   throw Error('엑셀 형식이 아닙니다(앞 4바이트 '+hx+', '+sz+'). 이 숫자를 알려 주세요.');}
  let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-66000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break;}
- if(e<0)throw xlsxBad();
+ if(e<0)throw xlsxBad(1);
  const ents=new Map();let p=dv.getUint32(e+16,true);
- for(let k=0,n=dv.getUint16(e+10,true);k<n;k++){if(p+46>u.length||dv.getUint32(p,true)!==0x02014b50)throw xlsxBad();const nl=dv.getUint16(p+28,true);ents.set(td.decode(u.subarray(p+46,p+46+nl)),{m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),us:dv.getUint32(p+24,true),off:dv.getUint32(p+42,true)});p+=46+nl+dv.getUint16(p+30,true)+dv.getUint16(p+32,true);}
+ for(let k=0,n=dv.getUint16(e+10,true);k<n;k++){if(p+46>u.length||dv.getUint32(p,true)!==0x02014b50)throw xlsxBad(2);const nl=dv.getUint16(p+28,true);ents.set(td.decode(u.subarray(p+46,p+46+nl)),{m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),us:dv.getUint32(p+24,true),off:dv.getUint32(p+42,true)});p+=46+nl+dv.getUint16(p+30,true)+dv.getUint16(p+32,true);}
  let total=0;
  const getU=async name=>{const x=ents.get(name);if(!x)return null;const at=x.off+30+dv.getUint16(x.off+26,true)+dv.getUint16(x.off+28,true),raw=u.subarray(at,at+x.cs);total+=x.us;if(total>XLSX_LIM.unz)throw Error('파일이 너무 큽니다(풀었을 때 50MB 넘음).');
-  if(x.m===0)return raw;if(x.m!==8)throw xlsxBad();if(typeof DecompressionStream!=='function')throw Error('이 브라우저는 엑셀 파일을 읽지 못합니다. 크롬이나 엣지 최신판을 쓰세요.');
-  try{return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());}catch{throw xlsxBad();}};
+  if(x.m===0)return raw;if(x.m!==8)throw xlsxBad(3);if(typeof DecompressionStream!=='function')throw Error('이 브라우저는 엑셀 파일을 읽지 못합니다. 크롬이나 엣지 최신판을 쓰세요.');
+  try{return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());}catch{throw xlsxBad(4);}};
  const get=async name=>{const b=await getU(name);return b?td.decode(b):null;};
  const xml=s=>new DOMParser().parseFromString(s,'application/xml');
  const relMap=s=>{const m=new Map();if(s)for(const r of xml(s).getElementsByTagName('Relationship'))m.set(r.getAttribute('Id'),r.getAttribute('Target'));return m;};
@@ -44,12 +44,12 @@ async function xlsxRead(file,opt){
   const wbU=await getU('xl/workbook.bin'),shl=[];
   for(const [t,o,l,v] of xbRecs(wbU)){if(t===153&&l>=4)d1904=!!(v.getUint32(o,true)&1);if(t===156){const a=xbStr(wbU,o+8),n=xbStr(wbU,o+8+a.n);shl.push({rid:a.s,name:n.s});}}
   const rel=relMap(await get('xl/_rels/workbook.bin.rels'));
-  sheets=shl.map(s=>({name:s.name,path:xlPath(rel.get(s.rid))}));if(!sheets.length)throw xlsxBad();
+  sheets=shl.map(s=>({name:s.name,path:xlPath(rel.get(s.rid))}));if(!sheets.length)throw xlsxBad(5);
   pick=sheets.find(s=>s.name===opt.sheet)||sheets[0];
   const ssU=await getU('xl/sharedStrings.bin'),ss=[];if(ssU)for(const [t,o] of xbRecs(ssU))if(t===19)ss.push(xbStr(ssU,o+1).s);
   const stU=await getU('xl/styles.bin'),dateXf=[];
   if(stU){const fm=new Map();let inX=false;for(const [t,o,l,v] of xbRecs(stU)){if(t===44)fm.set(v.getUint16(o,true),xbStr(stU,o+2).s);else if(t===617)inX=true;else if(t===618)inX=false;else if(t===47&&inX){const id=v.getUint16(o+2,true);dateXf.push(isDateFmt(id,fm.get(id)));}}}
-  const shU=await getU(pick.path);if(!shU)throw xlsxBad();let row=0;
+  const shU=await getU(pick.path);if(!shU)throw xlsxBad(6);let row=0;
   for(const [t,o,l,v] of xbRecs(shU)){
    if(t===0){row=v.getUint32(o,true);continue;}if(t<2||t>11||l<9)continue;
    const ci=v.getUint32(o,true),s=v.getUint32(o+4,true)&0xffffff,p=o+8;let out='';
@@ -61,17 +61,17 @@ async function xlsxRead(file,opt){
    else out='#오류';
    put(row,ci,out);}
  }else{
- const wbS=await get('xl/workbook.xml');if(!wbS)throw xlsxBad();const wb=xml(wbS);
+ const wbS=await get('xl/workbook.xml');if(!wbS)throw xlsxBad(7);const wb=xml(wbS);
  d1904=[...wb.getElementsByTagName('workbookPr')].some(x=>['1','true'].includes(x.getAttribute('date1904')));
  const rel=relMap(await get('xl/_rels/workbook.xml.rels'));
  sheets=[...wb.getElementsByTagName('sheet')].map(s=>({name:s.getAttribute('name')||'',path:xlPath(rel.get(s.getAttribute('r:id')))}));
- if(!sheets.length)throw xlsxBad();
+ if(!sheets.length)throw xlsxBad(8);
  pick=sheets.find(s=>s.name===opt.sheet)||sheets[0];
  const ssS=await get('xl/sharedStrings.xml'),ss=ssS?[...xml(ssS).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
  const stS=await get('xl/styles.xml'),dateXf=[];
  if(stS){const st=xml(stS),fm=new Map([...st.getElementsByTagName('numFmt')].map(f=>[f.getAttribute('numFmtId'),f.getAttribute('formatCode')||'']));const xfs=st.getElementsByTagName('cellXfs')[0];
   if(xfs)for(const xf of xfs.getElementsByTagName('xf')){const id=Number(xf.getAttribute('numFmtId')||0);dateXf.push(isDateFmt(id,fm.get(String(id))));}}
- const shS=await get(pick.path);if(!shS)throw xlsxBad();
+ const shS=await get(pick.path);if(!shS)throw xlsxBad(9);
  for(const c of xml(shS).getElementsByTagName('c')){
   const mm=(c.getAttribute('r')||'').match(/^([A-Z]+)(\d+)$/);if(!mm)continue;
   let ci=0;for(const ch of mm[1])ci=ci*26+ch.charCodeAt(0)-64;ci--;const ri=Number(mm[2])-1;
@@ -92,9 +92,9 @@ async function xlsxRead(file,opt){
 /* xlsb 기록: [종류, 내용 시작, 길이, DataView] */
 function xbRecs(u){const out=[],v=new DataView(u.buffer,u.byteOffset,u.byteLength);let p=0;
  while(p<u.length){let t=u[p++];if(t&0x80)t=(t&0x7f)|((u[p++]&0x7f)<<7);let len=0;for(let k=0,sh=0;k<4;k++,sh+=7){const b=u[p++];len|=(b&0x7f)<<sh;if(!(b&0x80))break;}
-  if(len<0||p+len>u.length)throw xlsxBad();out.push([t,p,len,v]);p+=len;}
+  if(len<0||p+len>u.length)throw xlsxBad(10);out.push([t,p,len,v]);p+=len;}
  return out;}
-function xbStr(u,p){const v=new DataView(u.buffer,u.byteOffset,u.byteLength);if(p+4>u.length)return {s:'',n:4};const n=v.getUint32(p,true);if(n===0xffffffff)return {s:'',n:4};if(p+4+n*2>u.length)throw xlsxBad();return {s:new TextDecoder('utf-16le').decode(u.subarray(p+4,p+4+n*2)),n:4+n*2};}
+function xbStr(u,p){const v=new DataView(u.buffer,u.byteOffset,u.byteLength);if(p+4>u.length)return {s:'',n:4};const n=v.getUint32(p,true);if(n===0xffffffff)return {s:'',n:4};if(p+4+n*2>u.length)throw xlsxBad(11);return {s:new TextDecoder('utf-16le').decode(u.subarray(p+4,p+4+n*2)),n:4+n*2};}
 try{window.xlsxRead=xlsxRead;}catch{}
 /* ===== v.98-3: 마스터 권한 (개발 화면의 마스터 비밀번호, 새로고침하면 다시 잠김) ===== */
 function isMaster(){try{return !!(window.parent!==window?window.parent:window).__master;}catch{return false;}}
