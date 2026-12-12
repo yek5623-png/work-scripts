@@ -34,7 +34,7 @@ async function readNow(why){
   logRow([hm(Date.now()),hm(f.lastModified),(f.size/1024).toFixed(0)+'KB',(ms/1000).toFixed(1)+'초',x.sheets.length,'읽음'+(why==='auto'?(changed?' · 파일이 바뀐 것을 감지':' · 변화 없음'):'')]);
  }catch(e){logRow([hm(Date.now()),'','','','','실패: '+String(e&&e.message||e).slice(0,80)]);$('st').textContent='읽지 못했습니다: '+String(e&&e.message||e);}
 }
-$('pick').onclick=async function(){try{var r=await showOpenFilePicker({multiple:false,types:[{description:'엑셀',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx','.xlsm']}}]});H=r[0];sheetName=null;lastMod=0;$('again').disabled=false;await readNow('pick');}catch(e){}};
+$('pick').onclick=async function(){try{var r=await showOpenFilePicker({multiple:false,types:[{description:'엑셀',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx','.xlsm'],'application/vnd.ms-excel.sheet.binary.macroEnabled.12':['.xlsb']}}]});H=r[0];sheetName=null;lastMod=0;$('again').disabled=false;await readNow('pick');}catch(e){}};
 $('again').onclick=function(){readNow('click');};
 $('sh').onchange=function(e){sheetName=e.target.value;readNow('click');};
 setInterval(function(){if(H&&$('auto').checked)readNow('auto');},60000);
