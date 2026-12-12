@@ -52,9 +52,9 @@ def run():
         hh=f.evaluate("()=>String(new Date().getHours()).padStart(2,'0')")
         assert f.inner_text('#wp-rep-h')=='['+hh+'시 업무분배]',f.inner_text('#wp-rep-h')
         rep=f.locator('#wp-rep li').all_inner_texts()
-        assert rep==['가상갑 - 1번/3번','가상을 - 2번','공통 업무 - 5번/7번'],rep
+        assert rep==['가상갑 - 투입률 확인·보고 / 포상불, 음상불','가상을 - 보기뷰 모니터링','공통 업무 - 귀책 질의 / 이전사'],rep
         w=f.evaluate("()=>[getComputedStyle(document.querySelector('#wp-table td')).width,document.querySelector('#wp-table').offsetWidth]")
-        assert float(w[0][:-2])>=80,w
+        assert float(w[0][:-2])>=110,w
         assert not p.errors,p.errors
     return 'ok'
 if __name__=='__main__':print(run())
