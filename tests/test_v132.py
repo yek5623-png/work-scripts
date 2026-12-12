@@ -30,7 +30,7 @@ def run():
         assert pg.is_visible('#sc-save'),pg.inner_text('#sc-note')
         assert '팀장 3명' in pg.inner_text('#sc-note'),pg.inner_text('#sc-note')
         pg.click('#sc-save');pg.wait_for_timeout(500)
-        w=p.ls('ginjo-wls');assert len(w['ds'])==7 and [r[2] for r in w['rows']]==['가상갑','가상을','가상병'],w
+        w=p.ls('ginjo-wls');assert len(w['ds'])==7 and [r[2] for r in w['rows']]==['가상갑','가상을 D','가상병'],w
         assert w['rows'][0][4]=='|'.join(V1),w['rows'][0]
         # 전환: 처음엔 재직 리스트, 월력을 누르면 월력(팀장 스케줄)만
         assert pg.evaluate("document.getElementById('ro-view').classList.contains('m-list')")
@@ -47,10 +47,13 @@ def run():
         pg.evaluate("n=>localStorage.setItem('ginjo-me',n)",re.search(r"HO_LEAD=\['([^']+)'",open(glob.glob(os.path.join(os.path.dirname(__file__),'..','*','템플릿','긴조웹_템플릿.txt'))[0],encoding='utf-8').read()).group(1))
         pg.click('#ro-mode [data-mode=cal]');pg.click('#ro-mode [data-mode=sch]');pg.evaluate("document.getElementById('sc-team').open=true")
         pg.select_option('[data-sct="가상갑"]','b');pg.wait_for_timeout(300)
-        pg.select_option('[data-sct="가상을"]','g');pg.select_option('[data-sct="가상병"]','x');pg.wait_for_timeout(300)
+        pg.select_option('[data-sct="가상을 D"]','g');pg.select_option('[data-sct="가상병"]','x');pg.wait_for_timeout(300)
         heads=pg.locator('#sc-cols .sc-col h4').all_inner_texts();assert heads[0].startswith('긴급조치 팀장 1명') and heads[1].startswith('인앱 전담 팀장 1명'),heads
         assert pg.locator('#sc-bars .sb-row').count()==2 and '가상병' not in pg.inner_text('#ro-staff'),'제외는 빠짐'
-        order=pg.locator('#sc-bars .sb-n').all_inner_texts();assert order==['가상을','가상갑'],order  # 긴급조치가 먼저
+        txt=pg.inner_text('#sc-open-text')
+        assert re.fullmatch(r'\[\d+/\d+\] \(9-18\)가상을 D, \(7-16\)가상갑',txt),txt  # 긴급조치 → 인앱, (시작-끝)이름
+        pg.evaluate("navigator.clipboard.writeText=async t=>{window.__cp=t}");pg.click('#sc-copy');assert pg.evaluate('window.__cp')==txt
+        order=pg.locator('#sc-bars .sb-n').all_inner_texts();assert order==['가상을 D','가상갑'],order  # 긴급조치가 먼저
         pg.click('#ro-mode [data-mode=list]');pg.wait_for_timeout(300)
         assert not pg.is_visible('#ro-staff') and pg.get_attribute('#ro-mode [data-mode=list]','aria-pressed')=='true'
         assert not p.errors,p.errors
@@ -84,7 +87,7 @@ def run_link():
         pg.evaluate("""async b=>{const d=await navigator.storage.getDirectory(),fh=await d.getFileHandle('스케줄.xlsx',{create:true}),w=await fh.createWritable();await w.write(Uint8Array.from(atob(b),c=>c.charCodeAt(0)));await w.close();window.showOpenFilePicker=async()=>[fh];}""",b64)
         assert pg.is_visible('#sc-link') and not pg.is_visible('#sc-now')
         pg.click('#sc-link');pg.wait_for_timeout(2500)
-        w=p.ls('ginjo-wls');assert [r[2] for r in w['rows']]==['가상갑','가상을','가상병'],(w,pg.inner_text('#sc-link-state'))
+        w=p.ls('ginjo-wls');assert [r[2] for r in w['rows']]==['가상갑','가상을 D','가상병'],(w,pg.inner_text('#sc-link-state'))
         assert '연결됨: 스케줄.xlsx' in pg.inner_text('#sc-link-state') and pg.is_visible('#sc-now') and not pg.is_visible('#sc-link')
         pg.evaluate("localStorage.removeItem('ginjo-wls')");pg.click('#sc-now');pg.wait_for_timeout(2000)
         assert len(p.ls('ginjo-wls')['rows'])==3,'지금 읽기'
