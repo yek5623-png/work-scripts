@@ -1,19 +1,20 @@
 """v1.32 재직 리스트/월력 전환 버튼, 타팀 엑셀 고르기(마스터 아니어도), 팀장 스케줄 엑셀(월 탭), 업무 분배 보고 자동 (이름은 모두 가짜)"""
 from lib import *
-import os,tempfile,json,datetime
+import os,tempfile,json,datetime,re,glob
 MO=PM=0
 from xlsx_maker import make
 
 D=1;V1=[];
 def sched():
     global V1
-    s0=max(1,D-5);days=list(range(s0,s0+6));ix=D-s0
-    v1=['대휴','10.21','필휴','오전반차','대휴','필휴'];v1[ix]='7';v1[0 if ix else 1]='10.21'
-    v2=['9','12','연차','12','9','12'];v2[ix]='9'
+    s0=max(1,D-5);days=list(range(s0,s0+7));ix=D-s0
+    v1=['대휴','10.21','필휴','오전반차','대휴','필휴','대휴'];v1[ix]='7';v1[ix-1]='7';v1[0 if ix>1 else 6]='10.21'
+    v2=['9','12','연차','12','9','12','9'];v2[ix]='9';v2[ix-1]='9'
     V1=v1
     c={'A1':'스케줄','A3':'이름'}
-    for i,d in enumerate(days):c['BCDEFG'[i]+'3']='%d월 %d일'%(MO,d);c['BCDEFG'[i]+'4']=v1[i];c['BCDEFG'[i]+'5']=v2[i]
-    c.update({'A4':'가상갑(독산)','A5':'가상을 D(부산)','A6':'','B6':'5','C6':'5'})
+    for i,d in enumerate(days):c['BCDEFGH'[i]+'3']='%d월 %d일'%(MO,d);c['BCDEFGH'[i]+'4']=v1[i];c['BCDEFGH'[i]+'5']=v2[i]
+    c.update({'A4':'가상갑(독산)','A5':'가상을 D(부산)','A6':'가상병(부산)'})
+    for i in range(7):c['BCDEFGH'[i]+'6']='10.21'
     return make([('%d월스케줄'%PM,{'A1':'x'}),('%d월스케줄'%MO,c),('Sheet1',{'A1':'y'})])
 
 def run():
@@ -27,9 +28,9 @@ def run():
         pg.set_input_files('#sc-xlsx-in',x);pg.wait_for_timeout(1500)
         assert pg.input_value('#sc-sheet')=='%d월스케줄'%MO,pg.input_value('#sc-sheet')
         assert pg.is_visible('#sc-save'),pg.inner_text('#sc-note')
-        assert '팀장 2명' in pg.inner_text('#sc-note'),pg.inner_text('#sc-note')
+        assert '팀장 3명' in pg.inner_text('#sc-note'),pg.inner_text('#sc-note')
         pg.click('#sc-save');pg.wait_for_timeout(500)
-        w=p.ls('ginjo-wls');assert len(w['ds'])==6 and [r[2] for r in w['rows']]==['가상갑','가상을'],w
+        w=p.ls('ginjo-wls');assert len(w['ds'])==7 and [r[2] for r in w['rows']]==['가상갑','가상을','가상병'],w
         assert w['rows'][0][4]=='|'.join(V1),w['rows'][0]
         # 전환: 처음엔 재직 리스트, 월력을 누르면 월력(팀장 스케줄)만
         assert pg.evaluate("document.getElementById('ro-view').classList.contains('m-list')")
@@ -37,9 +38,19 @@ def run():
         pg.click('#ro-mode [data-mode=cal]');pg.wait_for_timeout(300)
         assert pg.is_visible('#ro-wl') is False
         pg.click('#ro-mode [data-mode=sch]');pg.wait_for_timeout(300)
-        assert '가상갑(7~16)' in pg.inner_text('#sc-lead-list') or '가상을(9~18)' in pg.inner_text('#sc-lead-list'),pg.inner_text('#sc-lead')
+        cols=pg.inner_text('#sc-cols')
+        assert '7~16' in cols and '9~18' in cols and '10~14' in cols and '21~1' in cols,cols  # 10.21 = 4시간씩 두 번
         assert pg.is_visible('#ro-staff') and '팀장 스케줄 · %d월'%MO in pg.inner_text('#ro-staff h3')
-        assert '10.21' in pg.inner_text('#ro-staff') and not pg.is_visible('#ro-list')
+        assert '10·21' in pg.inner_text('#ro-staff') and not pg.is_visible('#ro-list')
+        assert pg.locator('#sc-bars .sb-row').count()==3 and pg.locator('#sc-bars .sb-b').count()==4,'막대: 3명, 김보형형은 두 토막'
+        ax=pg.locator('#sc-bars .sb-ax span').all_inner_texts();assert ax[:3]==['7','8','9'] and '0' in ax,ax  # 1시간 단위
+        pg.evaluate("n=>localStorage.setItem('ginjo-me',n)",re.search(r"HO_LEAD=\['([^']+)'",open(glob.glob(os.path.join(os.path.dirname(__file__),'..','*','템플릿','긴조웹_템플릿.txt'))[0],encoding='utf-8').read()).group(1))
+        pg.click('#ro-mode [data-mode=cal]');pg.click('#ro-mode [data-mode=sch]');pg.evaluate("document.getElementById('sc-team').open=true")
+        pg.select_option('[data-sct="가상갑"]','b');pg.wait_for_timeout(300)
+        pg.select_option('[data-sct="가상을"]','g');pg.select_option('[data-sct="가상병"]','x');pg.wait_for_timeout(300)
+        heads=pg.locator('#sc-cols .sc-col h4').all_inner_texts();assert heads[0].startswith('긴급조치 팀장 1명') and heads[1].startswith('인앱 전담 팀장 1명'),heads
+        assert pg.locator('#sc-bars .sb-row').count()==2 and '가상병' not in pg.inner_text('#ro-staff'),'제외는 빠짐'
+        order=pg.locator('#sc-bars .sb-n').all_inner_texts();assert order==['가상을','가상갑'],order  # 긴급조치가 먼저
         pg.click('#ro-mode [data-mode=list]');pg.wait_for_timeout(300)
         assert not pg.is_visible('#ro-staff') and pg.get_attribute('#ro-mode [data-mode=list]','aria-pressed')=='true'
         assert not p.errors,p.errors

@@ -21,7 +21,7 @@ def run():
         body=pg.evaluate("[...document.querySelectorAll('#ro-staff tbody tr:not(.wl-team)')].map(tr=>[...tr.cells].map(c=>c.textContent))")
         assert body==[['가상장','cssp-x1','8','휴무','연차','시차'],['가상팀','cssp-x2','오후반차','8','','오전반차']],body
         tm=pg.evaluate("[...document.querySelectorAll('#ro-staff tr.wl-team')].map(x=>x.textContent)")
-        assert tm==['센터장 · 1명','긴급조치 팀장 · 1명'],tm
+        assert tm==['미분류 · 2명'],tm  # v1.36: 팀 구분은 엑셀 Staff 탭이 아니라 설정에서
         for _ in range(8):pg.clock.run_for(10000);pg.wait_for_timeout(100)
         assert any(x.startswith('wls__') and '가상장' in x for x in p.files()),'공유 파일 없음'
         assert not p.errors,p.errors
