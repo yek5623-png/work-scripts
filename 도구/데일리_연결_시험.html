@@ -15,7 +15,12 @@ async function xlsxRead(file,opt){
  opt=opt||{};const buf=file instanceof ArrayBuffer?file:await file.arrayBuffer();
  if(buf.byteLength>XLSX_LIM.file)throw Error('파일이 너무 큽니다(10MB까지). 필요 없는 시트를 지우고 저장해 올려 주세요.');
  const u=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();
- if(u.length<22||u[0]!==0x50||u[1]!==0x4b)throw xlsxBad();
+ if(u.length<22||u[0]!==0x50||u[1]!==0x4b){
+  /* v1.42: 왜 못 읽는지 파일 머리말로 알려 줌 */
+  const hx=Array.from(u.subarray(0,4),b=>b.toString(16).padStart(2,'0').toUpperCase()).join(' '),sz=Math.round(buf.byteLength/1024)+'KB',head=td.decode(u.subarray(0,200)).trimStart();
+  if(u[0]===0xD0&&u[1]===0xCF)throw Error('이 파일은 암호·보호(민감도 레이블)가 걸렸거나 옛 .xls 형식입니다('+hx+', '+sz+'). 엑셀에서 열어 “다른 이름으로 저장 → 엑셀 통합 문서(.xlsx)”로 저장하거나, 보호가 없는 복사본을 쓰세요.');
+  if(buf.byteLength<3000||/^(\[InternetShortcut|<)/i.test(head))throw Error('이 파일은 엑셀이 아니라 바로가기나 웹 페이지입니다('+hx+', '+sz+'). 실제 엑셀 파일(크기가 수백KB)을 고르세요.');
+  throw Error('엑셀 형식이 아닙니다(앞 4바이트 '+hx+', '+sz+'). 이 숫자를 알려 주세요.');}
  let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-66000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break;}
  if(e<0)throw xlsxBad();
  const ents=new Map();let p=dv.getUint32(e+16,true);
