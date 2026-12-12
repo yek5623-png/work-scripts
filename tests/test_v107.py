@@ -15,7 +15,7 @@ def run():
         f=os.path.join(tempfile.mkdtemp(),'재직.xlsx');open(f,'wb').write(make([('Staff',roster_cells(SH,SR)),('긴급',roster_cells(H,P))]))
         pg.set_input_files('#ro-xlsx-in',f);pg.wait_for_timeout(1500)
         assert len(p.ls('ginjo-roster')['rows'])==5,pg.inner_text('#ro-note')
-        pg.evaluate("document.querySelector('#ro-mode [data-mode=cal]').click()")
+        pg.evaluate("document.querySelector('#ro-mode [data-mode=cal]').click();document.querySelector('#ro-sub [data-sub=sch]').click()")
         assert pg.evaluate("!document.querySelector('#ro-staff').classList.contains('hidden')"),'팀장 출근 표 없음'
         assert '팀장 스케줄 · 12월' in pg.inner_text('#ro-staff h3')
         body=pg.evaluate("[...document.querySelectorAll('#ro-staff tbody tr:not(.wl-team)')].map(tr=>[...tr.cells].map(c=>c.textContent))")
@@ -27,7 +27,7 @@ def run():
         assert not p.errors,p.errors
     wls={'at':1796600000000,'ds':['2026-12-01'],'rows':[['K9','K9','가상삼','실장','8']]}
     with Page('gj',{'sharedItems':[{'k':'k_wls','p':json.dumps({'v':1,'at':1,'wls':wls},ensure_ascii=False)}]}) as p:
-        p.view('roster');p.pg.evaluate("document.querySelector('#ro-mode [data-mode=cal]').click()");assert '가상삼' in p.pg.inner_text('#ro-staff')
+        p.view('roster');p.pg.evaluate("document.querySelector('#ro-mode [data-mode=cal]').click();document.querySelector('#ro-sub [data-sub=sch]').click()");assert '가상삼' in p.pg.inner_text('#ro-staff')
         assert not p.errors,p.errors
     assert 'html:not(.wl-on) #ro-staff{display:none!important}' in html('ia')
     return 'ok'

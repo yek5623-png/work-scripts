@@ -31,6 +31,8 @@ def run():
         assert pg.evaluate("document.getElementById('ro-view').classList.contains('m-list')")
         assert not pg.is_visible('#ro-staff')
         pg.click('#ro-mode [data-mode=cal]');pg.wait_for_timeout(300)
+        assert pg.is_visible('#ro-wl') is False and pg.is_visible('#ro-sub')
+        pg.click('#ro-sub [data-sub=sch]');pg.wait_for_timeout(300)
         assert pg.is_visible('#ro-staff') and '팀장 스케줄 · %d월'%MO in pg.inner_text('#ro-staff h3')
         assert '10.21' in pg.inner_text('#ro-staff') and not pg.is_visible('#ro-list')
         pg.click('#ro-mode [data-mode=list]');pg.wait_for_timeout(300)
