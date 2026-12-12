@@ -70,5 +70,24 @@ def run():
         w=f.evaluate("()=>[getComputedStyle(document.querySelector('#wp-table td')).width,document.querySelector('#wp-table').offsetWidth]")
         assert float(w[0][:-2])>=110,w
         assert not p.errors,p.errors
-    return 'ok'
+    return run_link()
 if __name__=='__main__':print(run())
+
+def run_link():
+    """v1.37 동기화된 엑셀 파일 연결 → 읽기 (브라우저 안 임시 파일 핸들로 흉내)"""
+    import base64
+    with Page('gj') as p:
+        pg=p.pg;p.view('roster')
+        global MO,PM,D;D=int(pg.evaluate("new Date(Date.now()+9*3600000).toISOString().slice(8,10)"));MO=int(pg.evaluate("new Date(Date.now()+9*3600000).toISOString().slice(5,7)"));PM=MO-1 or 12
+        b64=base64.b64encode(sched()).decode()
+        pg.evaluate("document.getElementById('sc-box').open=true")
+        pg.evaluate("""async b=>{const d=await navigator.storage.getDirectory(),fh=await d.getFileHandle('스케줄.xlsx',{create:true}),w=await fh.createWritable();await w.write(Uint8Array.from(atob(b),c=>c.charCodeAt(0)));await w.close();window.showOpenFilePicker=async()=>[fh];}""",b64)
+        assert pg.is_visible('#sc-link') and not pg.is_visible('#sc-now')
+        pg.click('#sc-link');pg.wait_for_timeout(2500)
+        w=p.ls('ginjo-wls');assert [r[2] for r in w['rows']]==['가상갑','가상을','가상병'],(w,pg.inner_text('#sc-link-state'))
+        assert '연결됨: 스케줄.xlsx' in pg.inner_text('#sc-link-state') and pg.is_visible('#sc-now') and not pg.is_visible('#sc-link')
+        pg.evaluate("localStorage.removeItem('ginjo-wls')");pg.click('#sc-now');pg.wait_for_timeout(2000)
+        assert len(p.ls('ginjo-wls')['rows'])==3,'지금 읽기'
+        pg.click('#sc-unlink');pg.wait_for_timeout(500);assert pg.is_visible('#sc-link')
+        assert not p.errors,p.errors
+    return 'ok'
