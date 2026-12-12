@@ -21,15 +21,19 @@ def run():
         d=f.input_value('#lc-date');f.click('[data-lc-move="1"]');assert f.input_value(a)=='','날짜별로 따로'
         f.click('[data-lc-move="-1"]');assert f.input_value('#lc-date')==d and f.input_value(a)=='가상갑'
         part=f.evaluate("JSON.parse(localStorage.getItem('ginjo-wp')).d");assert any(x[0]=='가상갑' for x in part[d].values()),part
-        # v1.26: 근무 시간 → 주간·야간·근무 팀장 자동, 휴무는 빠짐
-        f.evaluate("d=>{localStorage.setItem('ginjo-ls',JSON.stringify({'가상주':['07-16',1],'가상야':['15-24',1],'가상휴':['09-18',1]}));localStorage.setItem('ginjo-wls',JSON.stringify({at:1,ds:[d],rows:[['c','k','가상휴','t','휴무']]}))}",d)
+        # v1.35: 팀장 스케줄(엑셀)에서만 읽음. 7 → 7~16, 20 → 20~5, 필휴는 빠짐
+        import re,glob
+        src=open(glob.glob(os.path.join(os.path.dirname(__file__),'..','*','템플릿','긴조웹_템플릿.txt'))[0],encoding='utf-8').read()
+        f.evaluate("n=>localStorage.setItem('ginjo-me',n)",re.search(r"HO_LEAD=\['([^']+)'",src).group(1))
+        names=['가상팀장갑','가상팀장을','가상팀장병']
+        f.evaluate("ns=>{const v=JSON.parse(localStorage.getItem('ginjo-lc')||'null')||{items:[],ck:{}};v.items=v.items||[];ns.forEach((n,i)=>v.items.push({i:'t'+i,t:'시험'+i,ld:n,at:Date.now()+i}));localStorage.setItem('ginjo-lc',JSON.stringify(v));}",names)
+        f.evaluate("([d,n])=>{localStorage.setItem('ginjo-wls',JSON.stringify({at:1,ds:[d],rows:[['','',n[0],'팀장','7'],['','',n[1],'팀장','20'],['','',n[2],'팀장','필휴']]}))}",[d,names])
         f.click('[data-lc-move="1"]');f.click('[data-lc-move="-1"]')
-        adm=f.locator('#wp-adm tbody tr').nth(0).locator('td').all_inner_texts();assert adm==['가상주','가상야'],adm
-        assert f.locator('#wp-adm tbody tr').count()>=6 and '가상휴' not in f.inner_text('#wp-adm')
-        lead=f.inner_text('#wp-lead');assert '가상주(07-16), 가상야(15-24)' in lead and '가상휴' not in lead,lead
+        adm=f.locator('#wp-adm tbody tr').nth(0).locator('td').all_inner_texts();assert adm==[names[0],names[1]],adm
+        assert f.locator('#wp-adm tbody tr').count()>=6 and names[2] not in f.inner_text('#wp-adm')
+        lead=f.inner_text('#wp-lead');assert names[0]+'(7~16), '+names[1]+'(20~5)' in lead and names[2] not in lead,lead
         assert '근무 팀장' in f.inner_text('#wp-lead-title') and '월' in f.inner_text('#wp-lead-title')
         form=f.inner_text('#wp-box .wp-form');assert '시 업무분배]' in form and '운영방 공유 필수' in form,form
-        assert not f.is_visible('#ls-box')
         g=frame('gwijaek');assert g.inner_text('#lc-title')=='팀장 체크리스트' and not g.is_visible('#wp-box')
         f=frame('inapp');f.locator('#lc-view').screenshot(path=os.path.join(tempfile.gettempdir(),'ginjo_wp.png'))
         assert not p.errors,p.errors

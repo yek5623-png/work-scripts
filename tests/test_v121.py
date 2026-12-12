@@ -16,7 +16,7 @@ def run():
             f.evaluate("document.querySelector('#ro-mode [data-mode=cal]').click()")
             return f
         f=frame('inapp');assert f.is_visible('#ro-wl') and not f.is_visible('#ro-staff') and f.is_visible('#wl-bar') and '가상갑' in f.inner_text('#ro-wl')
-        f.evaluate("document.querySelector('#ro-sub [data-sub=sch]').click()");assert f.is_visible('#ro-staff') and not f.is_visible('#ro-wl')
+        f.evaluate("document.querySelector('#ro-mode [data-mode=sch]').click()");assert f.is_visible('#ro-staff') and not f.is_visible('#ro-wl')
         g=frame('gwijaek');assert not any(g.is_visible(x) for x in ('#ro-wl','#ro-staff','#wl-bar'))
         import tempfile,os
         from test_v98_xlsx import make,roster_cells
@@ -24,7 +24,7 @@ def run():
         x=os.path.join(tempfile.mkdtemp(),'재직.xlsx');open(x,'wb').write(make([('인앱',roster_cells(H,P)),('Staff',roster_cells(['계정','K사번','TCK 사번(신)','이름','근무시간','Shift','팀명','입사일','총 휴무','총 근무','11/01 일','11/02 월'],[['cssp-x9','K9','T9','가상병','0','09:00~18:00','가상팀','2020-01-01','1','1','8','휴무']]))]))
         f=frame('inapp');f.evaluate("document.getElementById('ro-paste-box').open=true");assert f.is_visible('#ro-xlsx')
         f.set_input_files('#ro-xlsx-in',x);pg.wait_for_timeout(2000)
-        f.evaluate("document.querySelector('#ro-sub [data-sub=sch]').click()")
+        f.evaluate("document.querySelector('#ro-mode [data-mode=sch]').click()")
         assert '가상병' in f.inner_text('#ro-staff'),f.inner_text('#ro-note')+f.inner_text('#ro-hdr')
         assert not p.errors,p.errors
     return 'ok'
